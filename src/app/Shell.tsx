@@ -1,0 +1,173 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useStored } from '../lib/storage'
+import { SECTIONS, findPage, neighbours, type Section } from './curriculum'
+
+export function useDonePages() {
+  return useStored<string[]>('done-pages', [])
+}
+
+/** The app's mark: the block as seen from the red side, one sticker lit. */
+function Mark() {
+  return (
+    <svg viewBox="0 0 34 23" width="34" height="23" aria-hidden>
+      {[0, 1, 2].flatMap((c) =>
+        [0, 1].map((r) => (
+          <rect
+            key={`${c}${r}`}
+            x={c * 11.5}
+            y={r * 11.5}
+            width="10"
+            height="10"
+            rx="2"
+            fill={c === 1 && r === 0 ? 'var(--color-st-red)' : 'var(--color-ink)'}
+          />
+        )),
+      )}
+    </svg>
+  )
+}
+
+function SectionNav({ section, done, onNavigate }: { section: Section; done: string[]; onNavigate: () => void }) {
+  return (
+    <div>
+      <p className="flex items-center gap-2 px-3 text-[0.8rem] font-semibold text-ink-3">
+        <span
+          className="grid size-[1.15rem] place-items-center rounded-[4px] text-[0.68rem] font-bold text-white"
+          style={{ background: section.color, color: section.key === 'cmll' ? 'var(--color-ink)' : undefined }}
+        >
+          {section.step ?? ''}
+        </span>
+        {section.title}
+      </p>
+      <ul className="mt-1.5">
+        {section.pages.map((p) => (
+          <li key={p.path}>
+            <NavLink
+              to={p.path}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-md px-3 py-[0.32rem] text-[0.9rem] leading-snug transition-colors ${
+                  isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'
+                }`
+              }
+            >
+              <span className="flex-1">{p.title}</span>
+              {p.kind === 'tool' && (
+                <span className="rounded-[4px] border border-current px-1 text-[0.66rem] font-semibold">Tool</span>
+              )}
+              {done.includes(p.path) && <span aria-label="done" className="size-2 rounded-[2px] bg-st-green" />}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export function Shell() {
+  const [done] = useDonePages()
+  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [pathname])
+
+  return (
+    <div className="min-h-screen wide:grid wide:grid-cols-[17rem_minmax(0,1fr)]">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur wide:hidden">
+        <Link to="/" className="flex items-center gap-2.5 font-semibold">
+          <Mark /> Roux Trainer
+        </Link>
+        <button type="button" className="btn btn-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Close' : 'Contents'}
+        </button>
+      </header>
+
+      <nav
+        aria-label="Contents"
+        className={`${
+          open ? 'block' : 'hidden'
+        } border-b border-line bg-paper px-3 py-5 wide:sticky wide:top-0 wide:block wide:h-screen wide:overflow-y-auto wide:border-r wide:border-b-0 wide:py-7`}
+      >
+        <Link to="/" className="mb-7 hidden items-center gap-3 px-3 wide:flex" onClick={() => setOpen(false)}>
+          <Mark />
+          <span className="text-[1.05rem] leading-tight font-semibold">
+            Roux Trainer
+            <span className="block text-[0.78rem] font-normal text-ink-3">Block by block</span>
+          </span>
+        </Link>
+        <div className="flex flex-col gap-6">
+          <NavLink
+            to="/"
+            end
+            onClick={() => setOpen(false)}
+            className={({ isActive }) =>
+              `rounded-md px-3 py-[0.32rem] text-[0.9rem] ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+            }
+          >
+            Overview
+          </NavLink>
+          {SECTIONS.map((s) => (
+            <SectionNav key={s.key} section={s} done={done} onNavigate={() => setOpen(false)} />
+          ))}
+        </div>
+      </nav>
+
+      <main className="min-w-0 px-5 py-8 wide:px-12 wide:py-12">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+
+/** Standard frame for a reading page: heading, body, and the way onward. */
+export function LessonPage({ path, lead, children }: { path: string; lead: ReactNode; children: ReactNode }) {
+  const page = findPage(path)
+  const { prev, next } = neighbours(path)
+  const [done, setDone] = useDonePages()
+  if (!page) return null
+  const isDone = done.includes(path)
+  const index = page.section.pages.findIndex((p) => p.path === path)
+  return (
+    <article className="mx-auto max-w-[62rem]">
+      <header className="prose">
+        <p className="flex items-center gap-2 text-[0.88rem] font-medium text-ink-3">
+          <span className="size-3 rounded-[3px]" style={{ background: page.section.color }} />
+          {page.section.step ? `Step ${page.section.step}: ` : ''}
+          {page.section.title}
+          {page.section.pages.length > 1 && `, part ${index + 1} of ${page.section.pages.length}`}
+        </p>
+        <h1 className="!mt-3 text-[2.5rem] font-bold wide:text-[3rem]">{page.title}</h1>
+        <p className="text-[1.18rem] leading-[1.5] text-ink-2">{lead}</p>
+      </header>
+
+      <div className="prose mt-8 [&>figure]:max-w-none">{children}</div>
+
+      <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+                  <button
+            type="button"
+            className="btn btn-quiet"
+            aria-pressed={isDone}
+            onClick={() => setDone(isDone ? done.filter((p) => p !== path) : [...done, path])}
+          >
+            <span className={`size-3 rounded-[3px] ${isDone ? 'bg-st-green' : 'bg-masked'}`} />
+            {isDone ? 'Marked as done' : 'Mark as done'}
+          </button>
+        <span className="flex-1" />
+        {prev && (
+          <Link to={prev.path} className="btn btn-quiet">
+            Back: {prev.title}
+          </Link>
+        )}
+        {next && (
+          <Link to={next.path} className="btn btn-primary">
+            Next: {next.title}
+          </Link>
+        )}
+      </footer>
+    </article>
+  )
+}

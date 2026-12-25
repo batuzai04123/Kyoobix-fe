@@ -1,0 +1,277 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * One rule runs through the whole design, and it is the same rule the cube
+ * follows: whatever does not matter right now is grey, and only the pieces
+ * you are working on carry sticker colour. Red is the First Block (the red
+ * side), orange the Second Block, yellow CMLL, green the last six edges.
+ * The cube always sits on a dark navy "mat"; reading happens on cool paper.
+ */
+@theme {
+  --font-sans: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', monospace;
+
+  --color-paper: #eceef1;
+  --color-panel: #f8f9fa;
+  --color-ink: #141a26;
+  --color-ink-2: #454d5c;
+  --color-ink-3: #6b7482;
+  --color-line: #cfd4db;
+  --color-masked: #b4bac4;
+
+  --color-mat: #18233b;
+  --color-mat-2: #223150;
+  --color-mat-line: #34456b;
+  --color-mat-ink: #dfe5f1;
+  --color-mat-ink-2: #9aa7c2;
+
+  --color-st-red: #d7322c;
+  --color-st-orange: #ee8419;
+  --color-st-yellow: #f1c81b;
+  --color-st-green: #13a05a;
+  --color-st-blue: #2569d9;
+  --color-st-white: #ffffff;
+
+  --breakpoint-wide: 72rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-st-blue);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: var(--color-st-yellow);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* The surface a cube sits on: navy with a faint measuring grid. */
+  .mat {
+    background-color: var(--color-mat);
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: center;
+    color: var(--color-mat-ink);
+  }
+
+  /* Move notation. */
+  .alg {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.94em;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0.05em 0.42em 0.08em;
+  }
+  .mat .alg {
+    background: var(--color-mat-2);
+    border-color: var(--color-mat-line);
+    color: #fff;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    font-weight: 600;
+    min-width: 1.7em;
+    display: inline-block;
+    text-align: center;
+    background: var(--color-ink);
+    color: #fff;
+    border-radius: 4px;
+    padding: 0.05em 0.4em;
+  }
+
+  /* Long-form lesson text. */
+  /* Text keeps a readable measure; figures (cubes, tables of moves) may run wider. */
+  .prose > * {
+    max-width: 66ch;
+  }
+  .prose > figure,
+  .prose > .wide-block {
+    max-width: none;
+  }
+  .prose figure ol,
+  .prose figure ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .prose figure li + li {
+    margin-top: 0;
+  }
+  .prose > * + * {
+    margin-top: 1.05em;
+  }
+  .prose h2 {
+    font-size: 1.55rem;
+    font-weight: 650;
+    margin-top: 2.4em;
+  }
+  .prose h3 {
+    font-size: 1.14rem;
+    font-weight: 650;
+    margin-top: 1.9em;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.3em;
+  }
+  .prose ul {
+    list-style: square;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.45em;
+  }
+  .prose li::marker {
+    color: var(--color-ink-3);
+  }
+  .prose a {
+    color: var(--color-st-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose strong {
+    font-weight: 650;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    font-weight: 550;
+    font-size: 0.92rem;
+    line-height: 1.2;
+    padding: 0.6em 1em;
+    border-radius: 7px;
+    border: 1.5px solid var(--color-ink);
+    background: #fff;
+    color: var(--color-ink);
+    transition:
+      background-color 0.12s,
+      transform 0.06s;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-paper);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #2a3346;
+  }
+  .btn-quiet {
+    border-color: var(--color-line);
+  }
+  .mat .btn {
+    background: transparent;
+    border-color: var(--color-mat-line);
+    color: var(--color-mat-ink);
+  }
+  .mat .btn:hover:not(:disabled) {
+    background: var(--color-mat-2);
+  }
+
+  .seg {
+    display: inline-flex;
+    max-width: 100%;
+    border: 1.5px solid var(--color-line);
+    border-radius: 7px;
+    overflow-x: auto;
+    background: #fff;
+  }
+  /* On phones a long row of choices breaks onto a second line. */
+  @media (max-width: 40rem) {
+    .seg {
+      flex-wrap: wrap;
+    }
+    .seg > button {
+      flex: 1 1 auto;
+    }
+  }
+  .seg > button {
+    font-size: 0.84rem;
+    font-weight: 550;
+    padding: 0.42em 0.8em;
+    color: var(--color-ink-2);
+    border-right: 1.5px solid var(--color-line);
+  }
+  .seg > button:last-child {
+    border-right: 0;
+  }
+  .seg > button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .mat .seg {
+    background: transparent;
+    border-color: var(--color-mat-line);
+  }
+  .mat .seg > button {
+    color: var(--color-mat-ink-2);
+    border-color: var(--color-mat-line);
+  }
+  .mat .seg > button[aria-pressed='true'] {
+    background: var(--color-mat-ink);
+    color: var(--color-mat);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
