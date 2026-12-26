@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Key } from '../../components/Bits'
 import { InlineLink, Panel, ScrambleBar, Toggle, TrainerPage } from '../../components/trainer/Layout'
+import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
 import { SOLVE_STEPS, STEP_NAME } from '../../cube/coach'
+import { parseAlg } from '../../cube/moves'
 import { randomFullScramble } from '../../cube/scramble'
 import { averageOf, clock, solveTime, splitMeans, type Solve } from '../../lib/solveStats'
 import { isTypingTarget } from '../../lib/keys'
 import { STEP_VIEW } from '../../lib/stepView'
+import { useScrambles } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 
 const INSPECTION = 15000
@@ -24,11 +27,24 @@ export default function Timer() {
   const [phase, setPhase] = useState<Phase>({ name: 'idle' })
   const [now, setNow] = useState(0)
 
+  const scrambles = useScrambles('timer')
+  const { add, last: lastSaved, select, change } = scrambles
+  const request = useRef(0)
   const newScramble = useCallback(() => {
     setScramble(null)
-    void randomFullScramble().then(setScramble)
-  }, [])
-  useEffect(newScramble, [newScramble])
+    const id = ++request.current
+    void randomFullScramble().then((s) => {
+      if (id !== request.current) return
+      add(s, 'solve')
+      setScramble(s)
+    })
+  }, [add])
+  useEffect(() => {
+    // Come back to the scramble this page was left with, unless it is already solved.
+    const entry = lastSaved()
+    if (entry && !entry.result) setScramble(parseAlg(entry.scramble))
+    else newScramble()
+  }, [lastSaved, newScramble])
 
   const ticking = phase.name === 'inspect' || phase.name === 'run'
   useEffect(() => {
@@ -61,9 +77,11 @@ export default function Timer() {
       }
       setPhase({ name: 'done', solve })
       setSolves((prev) => [...prev, solve].slice(-1000))
+      const entry = lastSaved()
+      if (entry) change(entry.id, { result: clock(solveTime(solve)) })
       newScramble()
     }
-  }, [phase, scramble, settings, setSolves, newScramble])
+  }, [phase, scramble, settings, setSolves, newScramble, lastSaved, change])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -106,16 +124,16 @@ export default function Timer() {
           : '0.00'
   const say =
     phase.name === 'inspect'
-      ? 'Plan your First Block. Tap or press Space when your hands start turning.'
+      ? 'Plan your First Block. Tap here or press Space when you start to turn.'
       : running
         ? settings.splits
           ? running.splits.length < 3
-            ? `Tap or press Space when this is done: ${STEP_NAME[SOLVE_STEPS[running.splits.length]]}`
-            : 'Tap or press Space when the cube is solved'
-          : 'Tap or press Space when the cube is solved'
+            ? `Tap here or press Space when you finish: ${STEP_NAME[SOLVE_STEPS[running.splits.length]]}`
+            : 'Tap here or press Space when the cube is solved'
+          : 'Tap here or press Space when the cube is solved'
         : settings.inspection
-          ? 'Scramble your cube, then tap here or press Space to start inspection'
-          : 'Scramble your cube, then tap here or press Space to start'
+          ? 'Scramble your cube. Then tap here or press Space to start the inspection time'
+          : 'Scramble your cube. Then tap here or press Space to start'
 
   const stats = useMemo(() => {
     const times = solves.map(solveTime)
@@ -131,17 +149,28 @@ export default function Timer() {
   return (
     <TrainerPage
       color="var(--color-st-blue)"
-      kicker="Whole solves"
+      kicker="Full solves"
       title="Timer"
       intro={
         <>
-          For your real cube. Press Space at the end of each step and see where your time goes. To look at the moves
-          themselves, use the <InlineLink to="/solve/reconstruct">solve splitter</InlineLink>.
+          Use this with your real cube. Press Space at the end of each step to see how long it takes. To check your moves, use{' '}
+          <InlineLink to="/solve/reconstruct">Check a solve</InlineLink>.
         </>
       }
       left={
         <>
-          <ScrambleBar scramble={scramble} waiting="Making a scramble..." />
+          <ScrambleBar scramble={scramble} waiting="Making a scramble...">
+            <ScrambleHistory
+              scrambles={scrambles}
+              disabled={ticking}
+              onOpen={(e) => {
+                request.current++
+                select(e.id)
+                setScramble(parseAlg(e.scramble))
+                setPhase({ name: 'idle' })
+              }}
+            />
+          </ScrambleBar>
           <button
             type="button"
             onClick={press}
@@ -177,7 +206,7 @@ export default function Timer() {
             </Toggle>
             <span className="flex-1" />
             <span className="text-[0.82rem] text-ink-3">
-              <Key>Esc</Key> stops without saving
+              Press <Key>Esc</Key> to stop without saving
             </span>
             <button type="button" className="btn btn-quiet" disabled={ticking} onClick={newScramble}>
               New scramble
@@ -203,22 +232,22 @@ export default function Timer() {
               ))}
             </dl>
             <p className="mt-2 text-[0.8rem] text-ink-3">
-              Averages leave out the best and the worst, as in competitions. {solves.length} solves saved in this browser.
+              The averages do not count your best and worst times, like in competitions. Solves saved in this browser: {solves.length}.
             </p>
           </Panel>
 
-          <Panel title="Where the time goes">
+          <Panel title="Time for each step">
             {last && last.splits.length === 4 && <SplitBar title="Last solve" splits={last.splits} />}
             {stats.splits ? (
               <SplitBar title={`Average of the last ${stats.splits.count}`} splits={stats.splits.splits} />
             ) : (
               <p className="text-[0.88rem] text-ink-3">
-                Do a solve with "Time each step" on and the four steps appear here.
+                Turn on "Time each step" and do a solve. Then you will see your time for the four steps here.
               </p>
             )}
             <p className="mt-3 text-[0.84rem] text-ink-3">
-              Counted in moves, the way the lessons teach is about 19% First Block, 28% Second Block, 23% corners and 30% last
-              six edges. A step that takes a much bigger share of your time than that is where you pause.
+              About 19% of the moves are for the First Block, 28% for the Second Block, 23% for the corners and 30% for the last six
+              edges. If one step takes a much bigger part of your time, you probably stop to think there. Practise that step.
             </p>
           </Panel>
 

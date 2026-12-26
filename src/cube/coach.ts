@@ -103,23 +103,23 @@ export async function planStep(
     const found = recognise(puzzle, corners)
     const moves = found && algFor(puzzle, corners, found.algs[0])
     if (!found || !moves) return null
-    return { step, moves, chunks: [{ moves, note: `The case is ${caseTitle(found)}. One sequence solves all four corners.` }] }
+    return { step, moves, chunks: [{ moves, note: `The case is ${caseTitle(found)}. This algorithm solves all four corners.` }] }
   }
 
   const state = lseFromCube(cube)
   if (!state) return null
   if (style === 'short') {
     const moves = solveLse(tools.lse, '4c', state, 0, 1)[0] ?? []
-    return { step, moves, chunks: [{ moves, note: 'The shortest finish from here, all three parts at once.' }] }
+    return { step, moves, chunks: [{ moves, note: 'The shortest way to finish from here. It does all three parts together.' }] }
   }
   const o = readOrientation(state)
   const bad = o.badTop.length + o.badBottom.length
   const notes = {
     '4a': !o.centersReady
-      ? 'Orient. The yellow or white centre comes back to the top and every edge is turned the right way.'
-      : `Orient. ${bad} edges were turned the wrong way (${o.badTop.length} on top, ${o.badBottom.length} below); now none are.`,
-    '4b': 'Left and right edges. Yellow-red and yellow-orange join their corners.',
-    '4c': 'The middle slice, and the last turn of the top. Solved.',
+      ? 'Fix the bad edges. The yellow or white centre goes back to the top, and all six edges become good.'
+      : `Fix the bad edges. There were ${bad} (${o.badTop.length} on top and ${o.badBottom.length} on the bottom). Now all six are good.`,
+    '4b': 'Solve the left and right edges. The yellow-red and yellow-orange edges go between their corners.',
+    '4c': 'Solve the middle slice, then turn the top layer if needed. The cube is solved.',
   }
   const chunks: Chunk[] = []
   for (const part of lseRoute(tools.lse, state)) {

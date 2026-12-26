@@ -91,7 +91,7 @@ export default function Reconstruct() {
   return (
     <LessonPage
       path="/solve/reconstruct"
-      lead="Write down a solve, or paste one you found, and see where each step ends and how many moves it took."
+      lead="Enter the moves of a solve. You will see where each step ends and how many moves it needed."
     >
       <div className="wide-block rounded-xl border border-line bg-white p-5">
         <label className="block text-[0.9rem] font-semibold">
@@ -116,16 +116,15 @@ export default function Reconstruct() {
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" className="btn btn-quiet" disabled={!tools} onClick={() => void fillExample()}>
-            Fill in an example
+            Show an example
           </button>
           <p className="min-w-0 flex-1 basis-60 text-[0.84rem] text-ink-3">
-            Cube rotations and wide turns are fine. Anything after // on a line is ignored. Any colours, any way of holding
-            the cube.
+            You can use cube rotations and wide turns. You can start with any colour. The app does not read text after //.
           </p>
         </div>
         {problem && (
           <p role="alert" className="mt-3 rounded-lg bg-st-orange/15 px-3 py-2 text-[0.92rem]">
-            Cannot read "{problem}". Use standard notation, such as R U2 M' r.
+            The app cannot read "{problem}". Write the moves like this: R U2 M' r.
           </p>
         )}
       </div>
@@ -135,8 +134,8 @@ export default function Reconstruct() {
           {!result.solved && (
             <Callout tone="warn" title="These moves do not solve the cube">
               <p>
-                The steps that were finished are shown below. Check for a missed or mistyped turn after the last one, and
-                that the solution starts with any rotation you made before the first turn.
+                Below you can see the steps that are finished. Check the moves after the last finished step. One may be missing
+                or wrong. If you turned the whole cube before you started, write that rotation (x, y or z) first.
               </p>
             </Callout>
           )}
@@ -147,7 +146,7 @@ export default function Reconstruct() {
                   <th className="px-4 py-2.5 font-medium">Step</th>
                   <th className="px-4 py-2.5 font-medium">Moves</th>
                   <th className="px-4 py-2.5 text-right font-medium">Count</th>
-                  {shortest && <th className="px-4 py-2.5 text-right font-medium">Shortest there</th>}
+                  {shortest && <th className="px-4 py-2.5 text-right font-medium">Fewest possible</th>}
                 </tr>
               </thead>
               <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line">
@@ -181,13 +180,13 @@ export default function Reconstruct() {
           </figure>
           <p className="text-[0.88rem] text-ink-3">
             {shortest
-              ? '"Shortest there" is the fewest moves that finish that step from the position you had when it began. Corner sequences are not measured this way.'
-              : 'The shortest possible count for each step is shown when a solve has red on the left, yellow on top, and no cube rotations.'}
+              ? '"Fewest possible" is the shortest solution for that step, from the position you had when the step started. The app does not show this for the corners.'
+              : 'If you solve with red on the left and yellow on top, without cube rotations, you can also see the fewest possible moves for each step.'}
           </p>
           {steps.length > 0 && (
             <AlgDemo
               key={result.key}
-              title="Watch it"
+              title="Watch this solve"
               scramble={scramble.moves.join(' ')}
               steps={steps}
               mask={STEP_MASKS.full}
@@ -201,16 +200,16 @@ export default function Reconstruct() {
       <h2>What to look for</h2>
       <ul>
         <li>
-          <strong>First Block over ten moves:</strong> look at the position before the last pair. Was there a turn that
-          would have joined it earlier?
+          <strong>First Block with more than 10 moves:</strong> look at the position before the last pair. Could you join that
+          pair earlier?
         </li>
         <li>
-          <strong>Second Block over sixteen:</strong> usually a pair taken out and put back, or a bottom edge solved from a
-          bad place.
+          <strong>Second Block with more than 16 moves:</strong> check if you took a pair out and put it back. Also check how many
+          moves you used for the bottom edge.
         </li>
         <li>
-          <strong>Last six edges over eighteen:</strong> check how you oriented. The arrow should come within four or five
-          moves.
+          <strong>Last six edges with more than 18 moves:</strong> check how you fixed the bad edges. Usually you can make the arrow
+          in four or five moves or fewer.
         </li>
       </ul>
     </LessonPage>

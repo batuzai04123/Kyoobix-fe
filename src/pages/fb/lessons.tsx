@@ -11,18 +11,18 @@ export function TheBlock() {
   return (
     <LessonPage
       path="/first-block/the-block"
-      lead="The First Block is five pieces gathered around the red centre. Before learning to build it, get to know the five pieces so well that you can spot them anywhere on a scrambled cube."
+      lead="The First Block has five pieces around the red centre. Before you build it, learn to find these five pieces quickly on a scrambled cube."
     >
       <PieceExplorer />
 
-      <h2>Six parts, one of which never moves</h2>
+      <h2>What is in the block</h2>
       <p>
         Hold the cube with yellow on top, green in front and red on the left. The block is the bottom two rows of the
-        left side, three cubies deep:
+        left side. It has these parts:
       </p>
       <ul>
         <li>
-          the <strong>red centre</strong>, which stays on the left for the whole solve;
+          the <strong>red centre</strong>, which stays on the left during the whole solve;
         </li>
         <li>
           three edges: <Piece id="DL" /> at the bottom, <Piece id="FL" /> at the front and <Piece id="BL" /> at the back;
@@ -32,45 +32,43 @@ export function TheBlock() {
         </li>
       </ul>
       <p>
-        There is a quick way to recognise them. <strong>The block is every red piece that has no yellow on it.</strong>{' '}
-        Red with white, red with green, red with blue: yours. Red with yellow: belongs to the top, ignore it.
+        There is an easy way to remember them. <strong>The block is every red piece that has no yellow on it.</strong>{' '}
+        If a red piece has yellow, it belongs to the top layer. You do not need it in this step.
       </p>
 
-      <h2>Think in pieces, not stickers</h2>
+      <h2>Look at pieces, not at single stickers</h2>
       <p>
-        A sticker never moves alone. The white-red edge is one solid cubie with two coloured sides, and it is home only
-        when both are right: red facing left and white facing down. The same cubie sitting in the right place with white
-        facing left is not half solved. It is flipped, and it will have to come out and go back in.
+        A sticker never moves alone. The white-red edge is one piece with two colours. It is in place only when both
+        colours are correct: red faces left and white faces down. If the piece is in the correct spot but white faces
+        left, it is flipped. A flipped piece is not solved. You have to take it out and put it back the correct way.
       </p>
       <p>
-        So when you search a scrambled cube, look for the colour combination. "Where is white-red-green?" has one
-        answer. "Where is a red sticker?" has nine.
-      </p>
-
-      <h2>Only the red centre matters for now</h2>
-      <p>
-        The centres on the left and right are fixed to the core and stay put. The other four (white, yellow, green,
-        blue) sit on the middle slice and travel with it whenever you turn <Alg>M</Alg> or <Alg>r</Alg>. During the
-        blocks they are allowed to wander; they are put right at the very end of the solve. That is why the block is
-        built around the red centre and nothing else, and why you should not use the white centre as a landmark for
-        "bottom".
+        So when you look for a piece, look for all of its colours. There is only one white-red-green piece on the cube,
+        but there are nine red stickers.
       </p>
 
-      <h2>Why the cube is grey</h2>
+      <h2>Use only the red centre for now</h2>
       <p>
-        Fifteen of the twenty movable pieces have nothing to do with this step, and on a real cube their colours are
-        noise. Here they are grey, so the five that matter are the only colour you see. When you can find them at a
-        glance, switch the trainer to show every colour and do it again with the noise turned on.
+        The left and right centres always stay in the same place. The other four centres (white, yellow, green and blue)
+        are in the middle slice, so they move when you turn <Alg>M</Alg> or <Alg>r</Alg>. This is normal. You will fix
+        them in the last step of the solve. Until then, do not use the white centre to decide which side is the bottom.
+      </p>
+
+      <h2>Why most of the cube is grey</h2>
+      <p>
+        The cube has 20 pieces that move, and you need only five of them in this step. The other 15 are grey so that you
+        can see the five important ones easily. When you can find them fast, change the trainer to show all colours and
+        practise again.
       </p>
       <p>
-        The block lives on the left and the bottom, the faces you see least, so the cube is shown from the left and the
-        hidden faces float behind and beneath it as loose stickers. Drag the cube to look around.
+        The block is on the left and the bottom, and these sides are hard to see. So this app shows the cube from the
+        left. It also shows the stickers of the hidden sides next to the cube. You can drag the cube to look around.
       </p>
 
       <Callout tone="tip">
         <p>
-          Scramble a real cube and time how long it takes to point at all five pieces. Repeat until it takes under five
-          seconds. Nothing else in this step works until that does.
+          Scramble a real cube and point to all five pieces. Measure your time. Practise until you need less than five
+          seconds. Every other lesson in this step is easier when you can do this.
         </p>
       </Callout>
     </LessonPage>
@@ -83,25 +81,26 @@ export function FreeMoves() {
   return (
     <LessonPage
       path="/first-block/free-moves"
-      lead="Block building is mostly one question asked over and over: if I turn this layer, what comes with it? Here is the complete answer for the First Block."
+      lead="When you build the block, always ask one question: if I turn this layer, which pieces move? This lesson gives you the answer for every layer."
     >
       <TurnExplorer />
 
       <h2>Four turns are always safe</h2>
       <p>
-        <Alg>U</Alg>, <Alg>R</Alg>, <Alg>M</Alg> and <Alg>r</Alg> hold none of the block's pieces. Whatever you have
-        built on the left survives any number of them. The top layer, the right layer and the middle slice are your
-        workshop: pieces are brought together there, out of harm's way, and only then moved into the block.
+        <Alg>U</Alg>, <Alg>R</Alg>, <Alg>M</Alg> and <Alg>r</Alg> do not move any piece of the block. You can use them as
+        many times as you want, and the pieces on the left stay in place. So join your pieces in the top layer, the
+        right layer or the middle slice. We call these three layers the <strong>free area</strong>. When the pieces are
+        joined, move them into the block.
       </p>
 
-      <h2>Four turns take pieces with them</h2>
+      <h2>Four turns move pieces of the block</h2>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">
         <table className="w-full border-collapse text-left text-[0.94rem]">
           <thead>
             <tr className="border-b border-line text-ink-3">
               <th className="px-4 py-2.5 font-medium">Turn</th>
-              <th className="px-4 py-2.5 font-medium">Takes</th>
-              <th className="px-4 py-2.5 font-medium">Leaves in place</th>
+              <th className="px-4 py-2.5 font-medium">Pieces it moves</th>
+              <th className="px-4 py-2.5 font-medium">Pieces that stay</th>
             </tr>
           </thead>
           <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
@@ -122,45 +121,45 @@ export function FreeMoves() {
             </tr>
             <tr>
               <td><Alg>L</Alg></td>
-              <td>all five, turned around the red centre</td>
-              <td>nothing, but the block stays whole</td>
+              <td>all five, around the red centre</td>
+              <td>none, but the five pieces stay joined</td>
             </tr>
           </tbody>
         </table>
       </figure>
       <p>
-        Notice what each of them takes: never a random piece, always a group that stays joined. <Alg>F</Alg> lifts the
-        front pair out as a pair. That fact is the whole secret of putting pieces in.
+        These turns never separate the pieces they move. For example, <Alg>F</Alg> moves the front pair out of the block,
+        and its two pieces stay joined.
       </p>
 
-      <Callout title="A turn that takes a pair out is the turn that puts it in">
+      <Callout title="The turn that takes a pair out can also put it in">
         <p>
-          Run <Alg>F</Alg> backwards. A made pair sitting on the front face, one <Alg>F'</Alg> away, is carried into
-          the block in a single turn. So to solve the front pair you do not place a corner and then an edge. You join
-          them somewhere safe, set the pair on the front face, and turn it in. The same goes for <Alg>B</Alg> and the
-          back pair, and for <Alg>D</Alg> and the bottom row.
+          If <Alg>F</Alg> takes the front pair out, then <Alg>F'</Alg> puts it back. This is how you solve a pair. First,
+          join the corner and the edge in the free area. Next, move the pair to the front face. Then turn the front
+          face, and both pieces go in together. <Alg>B</Alg> works the same way for the back pair, and <Alg>D</Alg> for
+          the bottom row.
         </p>
       </Callout>
 
-      <h2>Freedom shrinks as you build</h2>
-      <p>On a fresh scramble nothing is built, so every turn is free. Each thing you finish takes turns away:</p>
+      <h2>You have fewer safe turns as you build</h2>
+      <p>At the start nothing is solved, so every turn is safe. Each part that you finish changes this:</p>
       <ul>
         <li>
-          <strong>Bottom edge placed:</strong> <Alg>L</Alg> and <Alg>D</Alg> now move it. <Alg>F</Alg> and <Alg>B</Alg>{' '}
-          are still free.
+          <strong>The bottom edge is in place:</strong> <Alg>L</Alg> and <Alg>D</Alg> now move it. <Alg>F</Alg> and{' '}
+          <Alg>B</Alg> are still safe.
         </li>
         <li>
-          <strong>Back square finished:</strong> <Alg>B</Alg> joins the list. <Alg>F</Alg> is still free, which is
-          exactly what the front pair needs.
+          <strong>The back square is finished:</strong> now <Alg>B</Alg> moves it too. <Alg>F</Alg> is still safe, and
+          you need <Alg>F</Alg> for the front pair.
         </li>
         <li>
-          <strong>Block finished:</strong> only <Alg>U R M r</Alg> are left, and those are the turns the rest of the
-          solve is made of.
+          <strong>The block is finished:</strong> only <Alg>U R M r</Alg> are safe. You will use only these turns for the
+          Second Block.
         </li>
       </ul>
       <p>
-        "Not free" does not mean forbidden. It means the turn has a price: whatever it carried away has to be brought
-        back. Later lessons use that deliberately.
+        You can still use a turn that is not safe. But then you must bring back the pieces that it moved. A later lesson
+        shows when this is useful.
       </p>
     </LessonPage>
   )
@@ -172,62 +171,61 @@ export function Shapes() {
   return (
     <LessonPage
       path="/first-block/shapes"
-      lead="Nobody solves the block one piece at a time. You join pieces into small shapes and then move the shapes. There are only three to know."
+      lead="You do not need to solve the block one piece at a time. It is easier to join pieces into small shapes and then move the shapes. There are three shapes to know."
     >
       <ShapeGallery />
 
-      <h2>Pair, square, line</h2>
+      <h2>Pair, square and line</h2>
       <ul>
         <li>
-          A <strong>pair</strong> is a corner with the side edge that sits on top of it: two pieces, one unit. The
-          block has a front pair and a back pair.
+          A <strong>pair</strong> is one corner and the side edge above it. The block has a front pair and a back pair.
         </li>
         <li>
-          A <strong>square</strong> is a pair plus the bottom edge beside it, a flat 1x2x2. Square plus the other pair
-          makes the block.
+          A <strong>square</strong> is a pair and the bottom edge next to it. Its size is 1x2x2. A square and the other
+          pair make the block.
         </li>
         <li>
-          The <strong>line</strong> is both corners with the bottom edge between them, a 1x1x3 along the bottom. Line
-          plus the two side edges also makes the block.
+          A <strong>line</strong> is the two corners with the bottom edge between them. Its size is 1x1x3. A line and the
+          two side edges also make the block.
         </li>
       </ul>
 
-      <h2>Joined is not the same as home</h2>
+      <h2>"Joined" and "in place" are different</h2>
       <p>
-        A pair can be made anywhere on the cube: on top, standing on the right, lying along the bottom. It is{' '}
-        <em>joined</em> as soon as the two pieces touch the way they do in the finished block, and it is <em>home</em>{' '}
-        when it also sits in its place beside the red centre. The block diagram in this course shows the difference: an
-        outlined sticker is joined, a filled one is home.
+        You can make a pair anywhere on the cube: on the top, on the right or on the bottom. The two pieces are{' '}
+        <strong>joined</strong> when they touch each other in the same way as in the finished block. They are{' '}
+        <strong>in place</strong> when they are also in the correct spot next to the red centre. The small block picture
+        in this app shows this. A sticker with only an outline is joined. A filled sticker is in place.
       </p>
       <p>
-        You can check a pair by its seam. Where the corner meets the edge, the colours match on both visible sides: red
-        runs into red, green into green. If one side matches and the other does not, the edge is flipped and it is not
-        a pair.
+        To check a pair, look at the line where the corner and the edge touch. The colours must be the same on both sides
+        that you can see: red next to red, and green next to green. If only one side is the same, the edge is flipped,
+        and it is not a pair.
       </p>
 
       <h2>Why shapes save moves</h2>
       <p>
-        Five pieces placed one by one is five separate trips, and each trip has to avoid everything already placed. Two
-        pieces joined in the workshop travel as one and are inserted with one turn. The usual plan is three trips:
-        bottom edge, a square, the last pair. The best solutions often make two shapes with a single turn.
+        If you solve five pieces one by one, you must protect the solved pieces every time. When two pieces are joined,
+        they move together, and one turn puts both in place. So most people solve the block in three parts: the bottom
+        edge, a square and the last pair. The shortest solutions sometimes make two shapes with one turn.
       </p>
 
-      <h2>Three ways to put the block together</h2>
+      <h2>Three ways to build the block</h2>
       <ol>
         <li>
-          <strong>Square, then pair.</strong> The most common, and the one the next lesson teaches.
+          <strong>A square, then a pair.</strong> This is the most common way. The next lesson teaches it.
         </li>
         <li>
-          <strong>Bottom edge and two pairs.</strong> Place the bottom edge, then drop a pair in on each side.
+          <strong>The bottom edge, then two pairs.</strong> Put the bottom edge in place, then add one pair on each side.
         </li>
         <li>
-          <strong>Line, then two edges.</strong> Rarer, and worth it when both corners happen to sit beside the bottom
-          edge.
+          <strong>A line, then two edges.</strong> This is less common. Use it when both corners are already next to the
+          bottom edge.
         </li>
       </ol>
       <p>
-        You do not choose one for life. The scramble chooses: whichever shape is already half made is the one to
-        finish.
+        You do not need to use the same way every time. Look at the scramble. If one shape is almost done, finish that
+        one first.
       </p>
     </LessonPage>
   )
@@ -239,76 +237,74 @@ export function BeginnerRoute() {
   return (
     <LessonPage
       path="/first-block/beginner-route"
-      lead="Bottom edge, then a square, then the last pair. This order always works, never needs a memorised sequence, and is the base that faster solving grows from."
+      lead="First the bottom edge, then a square, then the last pair. This order works on every scramble, and you do not need to memorise any moves."
     >
-      <h2>Stage 1: the bottom edge</h2>
+      <h2>Step 1: the bottom edge</h2>
       <p>
-        Find the white-red edge and take it to the bottom-left, red facing left and white facing down. Nothing is built
-        yet, so any turn is allowed, and it never takes more than three moves. Most of the time it takes one or two.
+        Find the white-red edge. Move it to the bottom-left, with red facing left and white facing down. Nothing is built
+        yet, so you can use any turn. It never needs more than three moves, and most of the time it needs one or two.
       </p>
-      <p>The trap is putting it in flipped. Two rules prevent that:</p>
+      <p>Be careful not to put it in flipped. Two rules help you:</p>
       <ul>
         <li>
-          If the last move is an <Alg>L</Alg> turn, the edge must already be on the left face with{' '}
-          <strong>red facing left</strong>.
+          If your last move is an <Alg>L</Alg> turn, the edge must be on the left face with{' '}
+          <strong>red facing left</strong> before you turn.
         </li>
         <li>
-          If the last move is a <Alg>D</Alg> turn, the edge must already be in the bottom layer with{' '}
-          <strong>white facing down</strong>.
+          If your last move is a <Alg>D</Alg> turn, the edge must be in the bottom layer with{' '}
+          <strong>white facing down</strong> before you turn.
         </li>
       </ul>
       <p>
-        A turn never changes the sticker that faces along its own axis, so if the colour is right before the turn it is
-        right after it. If neither is true, one move first (often <Alg>r</Alg>, <Alg>M</Alg>, <Alg>F</Alg> or{' '}
-        <Alg>B</Alg>) gets the edge into a position where one of them is.
+        Why does this work? When you turn the left face, a sticker that faces left still faces left after the turn. The
+        bottom face works the same way. If the edge is not ready for <Alg>L</Alg> or <Alg>D</Alg>, do one other move
+        first. Often this is <Alg>r</Alg>, <Alg>M</Alg>, <Alg>F</Alg> or <Alg>B</Alg>.
       </p>
 
-      <h2>Stage 2: a square</h2>
+      <h2>Step 2: a square</h2>
       <p>
-        Pick the pair that looks closer to being made, front or back. Join its corner and edge in the workshop (top
-        layer, right layer, middle slice), set the pair on the front or back face, and turn it in beside the bottom
-        edge.
+        Look at the front pair and the back pair. Choose the one that is easier to make. Join its corner and edge in the
+        free area (the top layer, the right layer or the middle slice). Then move the pair to the front or back face, and
+        turn that face to put the pair next to the bottom edge.
       </p>
 
-      <h2>Stage 3: the last pair</h2>
+      <h2>Step 3: the last pair</h2>
       <p>
-        Do the same for the other side. One of <Alg>F</Alg> and <Alg>B</Alg> is still free, the one that belongs to the
-        empty side, and that is the turn that carries the pair in.
+        Do the same for the other side. If the front pair is missing, <Alg>F</Alg> is still safe to use. If the back pair
+        is missing, <Alg>B</Alg> is still safe. Use that turn to put the pair in.
       </p>
 
       <AlgDemo {...demo.ROUTE_BACK_FIRST} />
 
       <p>
-        Read the notes again and notice how little is specific to this scramble. Every stage is the same three verbs:
-        <strong> find</strong> the two pieces, <strong>join</strong> them where it is safe, <strong>turn</strong> the
-        joined shape in.
+        You can do the same three things on every scramble: <strong>find</strong> the two pieces,{' '}
+        <strong>join</strong> them in the free area, and <strong>turn</strong> them into the block.
       </p>
 
       <AlgDemo {...demo.ROUTE_FRONT_FIRST} />
 
-      <Callout tone="warn" title="Right place, wrong way round">
+      <Callout tone="warn" title="The correct spot, but flipped">
         <p>
-          In the second example the green-red edge started in its own place, flipped. It is tempting to leave a piece
-          like that alone because it looks nearly done. It is not: it has to leave and come back. Treat a flipped or
-          twisted piece in its place exactly like a piece that is far away.
+          In the second example, the green-red edge starts in its correct spot, but it is flipped. It looks almost
+          solved, but it is not. You have to take it out and put it back. Do the same with a corner that is twisted in
+          its correct spot.
         </p>
       </Callout>
 
       <AlgDemo {...demo.ROUTE_SHORT} />
 
-      <h2>How good is this route?</h2>
+      <h2>How many moves does this need?</h2>
       <p>
-        If you found the shortest way through every stage, this route would average about 8 moves. The shortest
-        possible block, with no stages at all, averages 6.8. So the route itself costs about a move and a half. What
-        costs beginners is not the order of the stages but wandering inside them, and that goes away with practice.
-        Expect 12 to 15 moves at first.
+        If you do every step in the fewest moves, you need about 8 moves on average. The shortest possible solution for
+        the whole block needs 6.8 on average. So this order costs you only about one extra move. At first you will
+        probably use 12 to 15 moves, and that is normal. You will use fewer as you practise.
       </p>
 
-      <Callout tone="tip" title="See this route on any scramble">
+      <Callout tone="tip" title="See these steps on any scramble">
         <p>
-          In the <Link to="/first-block/trainer">trainer</Link>, choose "Like real scrambles", try the block yourself,
-          then open "Show solutions". Under "The step-by-step route" you will find this exact method applied to the
-          scramble in front of you, both ways round, ready to play on the cube.
+          Open the <Link to="/first-block/trainer">trainer</Link> and choose "Like real scrambles". Try the block
+          yourself. Then press "Show solutions" and look under "The step-by-step way". It shows these same steps for your
+          scramble.
         </p>
       </Callout>
     </LessonPage>
@@ -321,19 +317,19 @@ export function JoiningPieces() {
   return (
     <LessonPage
       path="/first-block/joining-pieces"
-      lead="Every stage of the block comes down to making a pair and turning it in. There are only a few ways to do each, and all of them can be understood by looking."
+      lead="To build the block, you make a pair and then put it in. There are only a few ways to do this. This lesson shows each one."
     >
-      <h2>The front face is a wheel with three docks</h2>
+      <h2>Three spots where one turn puts the pair in</h2>
       <p>
-        The front pair's home is the left column of the front face. Turn the front face and that column visits three
-        other places: the top row, the right column and the bottom row. A made pair waiting in any of them is one turn
-        from home.
+        The front pair belongs in the left column of the front face. If the pair is in another part of the front face,
+        one turn of that face can put it in place. There are three such spots: the top row, the right column and the
+        bottom row.
       </p>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">
         <table className="w-full border-collapse text-left text-[0.94rem]">
           <thead>
             <tr className="border-b border-line text-ink-3">
-              <th className="px-4 py-2.5 font-medium">Pair is waiting on the</th>
+              <th className="px-4 py-2.5 font-medium">The pair is on the</th>
               <th className="px-4 py-2.5 font-medium">Red faces</th>
               <th className="px-4 py-2.5 font-medium">Front pair</th>
               <th className="px-4 py-2.5 font-medium">Back pair</th>
@@ -362,58 +358,57 @@ export function JoiningPieces() {
         </table>
       </figure>
       <p>
-        In every dock the pair lies flat against the face with its green (or blue) stickers showing on that face and
-        its red stickers on the rim. If red is showing on the face instead, the pair is the wrong way up for this dock
-        and needs a different approach.
+        For the front pair, the green stickers must be on the front face. For the back pair, the blue stickers must be on
+        the back face. If you see red on that face instead, one turn will not solve the pair. You need to move it first.
       </p>
 
-      <h2>When the pair is already made</h2>
-      <p>Carry it to a dock with free turns, then turn it in.</p>
+      <h2>When the pair is already joined</h2>
+      <p>Use safe turns to move it to one of the three spots. Then turn it in.</p>
       <AlgDemo {...demo.PAIR_ON_TOP} />
       <AlgDemo {...demo.PAIR_ON_THE_RIGHT} />
 
-      <h2>Making the pair</h2>
+      <h2>How to join a pair</h2>
       <p>
-        Park one piece in a dock, then bring its partner to it with a turn that does not move the first piece. Three
-        situations cover nearly everything.
+        Put one piece in one of the three spots. Then bring the other piece to it with a turn that does not move the
+        first piece. Most of the time you will see one of these three situations.
       </p>
       <h3>The edge is in the middle slice</h3>
       <p>
-        Wait with the corner above the gap, red facing up. The middle slice passes right beside it, so <Alg>M</Alg>,{' '}
-        <Alg>M'</Alg>, <Alg>M2</Alg> or the matching <Alg>r</Alg> turn delivers the edge.
+        Put the corner above its slot (the empty place where the pair goes), with red facing up. The middle slice is
+        right next to it. So <Alg>M</Alg>, <Alg>M'</Alg>, <Alg>M2</Alg> or an <Alg>r</Alg> turn can bring the edge to the
+        corner.
       </p>
       <AlgDemo {...demo.EDGE_ROUND_THE_MIDDLE} />
 
       <h3>The corner is on the front face</h3>
       <p>
-        While the front gap is empty, turning the front face costs nothing. Use it to lift the corner to an edge that
-        is waiting on top.
+        While the front slot is empty, you can turn the front face safely. Use this turn to bring the corner up to an
+        edge that is on the top.
       </p>
       <AlgDemo {...demo.CORNER_COMES_UP} />
 
-      <h3>One piece is on the right, the other below</h3>
-      <p>The right layer can swing a corner down to an edge lying on the bottom row.</p>
+      <h3>One piece is on the right and the other is on the bottom</h3>
+      <p>Turn the right layer to bring the corner down, next to an edge on the bottom row.</p>
       <AlgDemo {...demo.PAIR_ON_THE_BOTTOM} />
 
-      <h2>The back works the same way</h2>
+      <h2>The back pair works the same way</h2>
       <AlgDemo {...demo.BACK_PAIR_MIRROR} />
 
-      <h2>When the turn you need is not free</h2>
+      <h2>When you need a turn that is not safe</h2>
       <p>
-        Sometimes the only sensible turn would carry away something you have built. Then pay the price on purpose:
-        move the built part out of the way, do what you need, and move it back. Because the built part travels as one
-        shape, nothing is lost.
+        Sometimes the turn you need also moves a part that you already built. You can still use it. Move the built part
+        away, do what you need, and then move the part back. Its pieces stay joined, so you do not lose your work.
       </p>
       <AlgDemo {...demo.SLOT_TO_PIECE} />
       <p>
-        The pattern is always <em>out, act, back</em>, and the first and last turns are opposites. It is also how most
-        memorised sequences work on the inside, so learning to see it here pays off for the rest of the method.
+        There are always three parts: <strong>move away, do the work, move back</strong>. The first and last turns are
+        opposites, such as <Alg>D</Alg> and <Alg>D'</Alg>. Many algorithms in later steps work like this too.
       </p>
 
       <Callout tone="tip">
         <p>
-          Set the <Link to="/first-block/trainer">trainer</Link> to 2 or 3 moves from solved. Most of those cases are
-          exactly the situations on this page. Say which one it is before you turn anything.
+          Set the <Link to="/first-block/trainer">trainer</Link> to 2 or 3 moves. Most of those positions are like the
+          ones on this page. Before you turn, say which one you see.
         </p>
       </Callout>
     </LessonPage>
@@ -426,86 +421,83 @@ export function Frameworks() {
   return (
     <LessonPage
       path="/first-block/frameworks"
-      lead="Planning seven moves from nothing is hard. Planning three or four moves to a position you already know how to finish is not. That position is called a framework."
+      lead="It is hard to plan all seven moves of a block. It is easier to plan three or four moves to a position that you already know how to finish. We call that position a framework."
     >
       <p>
-        This idea comes from the guide <em>Frameworks: a structured approach to blocks</em>, and it changes what you
-        practise. Instead of planning all the way to a finished block, you plan to a halfway position that is one to
-        four moves from done, and you know those positions so well that your hands finish them without thought.
+        This idea comes from the guide <em>Frameworks: a structured approach to blocks</em>. A framework is one to four
+        moves away from a finished block. You practise these positions until you can finish them without thinking. Then
+        you only need to plan the moves that take you there.
       </p>
 
       <h2>You already know one</h2>
       <p>
-        "Square and a made pair" is a framework. After the last lesson you can finish it from anywhere without
-        planning. Frameworks simply extend that list.
+        "A square and a joined pair" is a framework. After the last lesson, you know how to finish it. In this lesson you
+        will learn a few more.
       </p>
       <AlgDemo {...demo.FRAME_SQUARE_PAIR} />
 
-      <h2>Why three or four moves is the right size</h2>
+      <h2>Why three or four moves?</h2>
       <DepthChart />
       <p>
-        Almost every scramble needs six, seven or eight moves. If the last three or four are automatic, the part you
-        have to think about in inspection shrinks to three or four moves as well, which is a plan anyone can hold in
-        their head.
+        Almost every scramble needs six, seven or eight moves. If you can do the last three or four without thinking, you
+        only need to plan the first three or four. That is short enough to remember.
       </p>
 
-      <h2>Frameworks come in families</h2>
+      <h2>Learn groups, not single positions</h2>
       <p>
-        There are 1,942 positions exactly three moves from a finished block and 22,406 at four. Nobody memorises them.
-        They fall into a few families that you learn to recognise by shape. In just over half of the three-move
-        positions at least one pair is already made.
+        There are 1,942 positions that need exactly three moves, and 22,406 that need four. You do not have to memorise
+        them. Many of them look alike, so you can learn them in a few groups. In more than half of the three-move
+        positions, at least one pair is already joined.
       </p>
       <AlgDemo {...demo.FRAME_TWO_PAIRS} />
       <AlgDemo {...demo.FRAME_ONE_SLICE} />
       <AlgDemo {...demo.FRAME_THREE_DROPS} />
 
-      <h2>How to learn them</h2>
+      <h2>How to practise</h2>
       <ol>
         <li>
-          Open the <Link to="/first-block/trainer">trainer</Link> at <strong>3 moves from solved</strong>. Look, decide,
-          then turn. The guide's benchmark is solving at least <strong>9 in 10</strong> in three moves, near
-          instantly. Finding the pieces should take longer than solving them.
+          Open the <Link to="/first-block/trainer">trainer</Link> and choose <strong>3</strong> moves. Look first, decide,
+          and then turn. Your goal is to solve at least <strong>9 out of 10</strong> in three moves, almost without
+          thinking.
         </li>
         <li>
-          Move to <strong>4 moves</strong> and aim for at least <strong>half</strong> solved in four.
+          Then choose <strong>4</strong> moves. Your goal is to solve at least <strong>half</strong> of them in four
+          moves.
         </li>
         <li>
-          While you drill, name the family out loud: "square and pair", "two pairs", "edges in the slice". Solving a
-          three-move case is only half the skill. The other half is spotting, on a full scramble, that one of these
-          can be reached.
+          While you practise, say which group you see: "a square and a pair", "two pairs" or "edges in the middle slice".
+          This helps you find the same positions in a full scramble.
         </li>
         <li>
-          Then stop drilling and use them. Past those benchmarks, more trainer time gives less than real solves do.
-          Go back and forth between the two.
+          When you reach these goals, spend more time on full scrambles. Go back to the 3-move and 4-move levels when you
+          need to.
         </li>
       </ol>
 
-      <h2>What to look for on a real scramble</h2>
+      <h2>What to look for in a real scramble</h2>
       <ul>
         <li>
-          <strong>Pairs that are already made</strong>, anywhere on the cube. A free pair is a third of the block.
+          <strong>Pairs that are already joined</strong>, anywhere on the cube.
         </li>
         <li>
-          <strong>A corner and its edge one turn from joining</strong>: in the same layer but not touching, or facing
-          each other across the middle slice.
+          <strong>A corner and its edge that need only one turn to join.</strong>
         </li>
         <li>
-          <strong>Corners beside the bottom edge</strong>, which point to the line.
+          <strong>Corners next to the bottom edge.</strong> They can help you make a line.
         </li>
         <li>
-          <strong>Both side edges in the middle slice</strong>, which often means one slice turn makes two pairs.
+          <strong>Both side edges in the middle slice.</strong> Sometimes one slice turn makes two pairs.
         </li>
       </ul>
       <p>
-        Try two or three different frameworks on the same scramble and compare. You will also learn to drop one
-        quickly when the pieces do not cooperate.
+        Try two or three different frameworks on the same scramble and compare them. If one is not working, stop and try
+        another one.
       </p>
 
-      <Callout title="Why top solvers say they do not plan the first block">
+      <Callout title="Do fast solvers plan the whole block?">
         <p>
-          They plan to a position they are sure they can finish, and start turning. The framework and its ending
-          happen below conscious thought after thousands of solves. It is the same skill, practised until it
-          disappears.
+          Some very fast solvers say that they do not. They plan to a position that they know they can finish, and then
+          they start. After thousands of solves, they can do the last moves without thinking.
         </p>
       </Callout>
     </LessonPage>
@@ -518,82 +510,142 @@ export function Inspection() {
   return (
     <LessonPage
       path="/first-block/inspection"
-      lead="In a timed solve you get fifteen seconds to look before you turn. The First Block is short enough to plan completely in that time, once you know what to look for and in what order."
+      lead="In a timed solve, you have 15 seconds to look at the cube before you start. This is called inspection. The First Block is short, so you can learn to plan all of it in this time."
     >
-      <h2>A fixed order of looking</h2>
+      <h2>How to choose where to start</h2>
       <ol>
         <li>
-          <strong>The bottom edge.</strong> Find white-red and decide how it gets home. One or two moves, rarely three.
+          <strong>Find the five pieces.</strong> Always look for them in the same order: the white-red edge, the two corners,
+          and then the green-red and blue-red edges.
         </li>
         <li>
-          <strong>The two corners.</strong> White-red-green and white-red-blue. Corners are the awkward pieces, so the
-          plan is usually built around wherever they are.
+          <strong>Look at the four pairs that you can join first.</strong> They are the front pair, the back pair, the
+          front-bottom pair (white-red edge and white-red-green corner) and the back-bottom pair (white-red edge and
+          white-red-blue corner).
         </li>
         <li>
-          <strong>The two side edges.</strong> Green-red and blue-red. Note which one is closer to its corner.
+          <strong>Count the turns you need to join each pair.</strong> Some pairs may already be joined.
         </li>
         <li>
-          <strong>Decide the shape.</strong> Is a pair already made? Is one a turn from joining? That is your square.
-          If both corners sit by the bottom edge, think line.
+          <strong>Start with the pair that needs the fewest turns.</strong> If two pairs need the same number of turns, you
+          can choose either one.
         </li>
         <li>
-          <strong>Trace.</strong> Run your first moves in your head and follow where the next two pieces end up.
+          <strong>Follow the other pieces.</strong> Where are they after your first turns? Then look for the next piece that
+          is easy to join.
         </li>
       </ol>
 
-      <h2>Tracing without turning</h2>
+      <h2>How to count the turns for a pair</h2>
       <p>
-        Tracing is the hard part, and the earlier lessons already gave you the tool for it: you know what every turn
-        takes with it. Follow one piece at a time. "The blue-red edge is at the bottom-back. My first two moves are{' '}
-        <Alg>r D'</Alg>. Does <Alg>r</Alg> touch the bottom-back? Yes, the middle slice does. Where does it go?"
+        Choose one piece of the pair and think of it as the piece that stays still. Find the spot next to it where the other
+        piece must go. The red stickers of both pieces must face the same way.
       </p>
+      <ul>
+        <li>If one turn can bring the other piece to that spot, the pair needs 1 turn.</li>
+        <li>
+          If not, think of a turn that moves only one of the two pieces. If one more turn can join them after that, the pair
+          needs 2 turns.
+        </li>
+        <li>If you still cannot join them, look at the next pair.</li>
+      </ul>
       <p>
-        At first you will only manage to trace one piece through two moves. That is enough to plan the bottom edge and
-        the first pair, and it is where everyone starts.
+        You can check your answer in the <Link to="/first-block/trainer">trainer</Link>. Press{' '}
+        <strong>Give me a clue</strong>, and it shows the number of turns for all four pairs.
       </p>
 
-      <h2>Build the skill in layers</h2>
+      <Callout title="Does this rule give the shortest solution?">
+        <p>
+          Not always, but it is close. We tested it on 400 random positions. When you start with the easiest pair, the whole
+          block needs 7.3 moves on average. The shortest possible solution needs 6.8. If you choose a pair without counting,
+          it is 7.7. If you solve the bottom edge first, it is about 8. These numbers are for solutions with no wasted moves,
+          so do not worry if you need more at first.
+        </p>
+      </Callout>
+
+      <h2>How to follow a piece without turning</h2>
+      <p>
+        This is the hardest part. But you already know which pieces each turn moves, and that is what you need. Follow
+        one piece at a time. For example: "The blue-red edge is at the bottom-back. My first two moves are{' '}
+        <Alg>r D'</Alg>. Does <Alg>r</Alg> move the bottom-back edge? Yes, because that edge is in the middle slice. Where
+        does it go?"
+      </p>
+      <p>
+        At first, you may only be able to follow one piece for two moves. That is normal, and it is enough to plan the
+        bottom edge and the first pair.
+      </p>
+
+      <h2>Learn it step by step</h2>
       <ol>
         <li>
-          <strong>No time limit.</strong> Plan the bottom edge and the first pair before touching the cube, then solve
-          the rest as you go.
+          <strong>Do not use a timer.</strong> Plan the bottom edge and the first pair before you turn. Then solve the
+          rest.
         </li>
         <li>
-          <strong>Plan the whole square</strong> before turning.
+          <strong>Plan the whole square</strong> before you turn.
         </li>
         <li>
-          <strong>Plan to a framework.</strong> Bottom edge and square is often already three moves from done.
+          <strong>Plan until you reach a framework.</strong> After the bottom edge and a square, you often need only three
+          more moves.
         </li>
         <li>
-          <strong>Add the clock.</strong> Only now bring in the fifteen seconds. Speed comes from recognising
-          positions, not from hurrying.
+          <strong>Now use the 15 seconds.</strong> You get faster because you know the positions, not because you rush.
         </li>
       </ol>
 
-      <h2>Using the trainer for inspection</h2>
+      <h2>How to find the next move</h2>
+      <p>
+        When you turn a layer, all pieces in that layer move together. So to join two pieces, you need a turn that{' '}
+        <strong>moves one of them while the other stays still</strong>. Ask yourself three questions:
+      </p>
+      <ol>
+        <li>
+          <strong>Which piece stays still?</strong> Usually this is the corner, or a piece that is already in place. Look
+          at where its red sticker faces.
+        </li>
+        <li>
+          <strong>Where must the other piece go?</strong> It must go next to the first piece, and its red sticker must
+          face the same way.
+        </li>
+        <li>
+          <strong>Which layer has the moving piece, but not the other one?</strong> Turn that layer.
+        </li>
+      </ol>
+      <p>
+        The third question helps you find <Alg>M</Alg> turns. The middle slice has four edge spots: top-front, top-back,
+        bottom-front and bottom-back. It has no corners. So if your edge is in one of these four spots, try an{' '}
+        <Alg>M</Alg> turn first. It moves the edge, and the corner stays still. If one turn is not enough, look for a turn
+        that gets one of the pieces ready.
+      </p>
+
+      <h2>Use the trainer to practise planning</h2>
       <ul>
         <li>
-          Turn <strong>Live feedback</strong> off. Decide your whole solution, then turn it without stopping. The
-          result line tells you how it compared with the shortest.
+          If you cannot find a solution, press <strong>Give me a clue</strong>. The guide shows where to start. Then it
+          shows the pieces, the plan and the moves for each step. To understand one of the listed solutions, press <strong>Explain this solution</strong>.
         </li>
         <li>
-          Use <strong>Whole cube</strong> scrambles with <strong>All colours</strong> once the grey version feels
-          easy. Real cubes come with noise.
+          Turn off <strong>Show my progress</strong>. Plan your whole solution, and then turn without stopping. At the end
+          you can compare your number of moves with the shortest solution.
         </li>
         <li>
-          Untick <strong>Show hidden faces</strong>. On a real cube you find the back and bottom pieces by turning the
-          cube in your hands during inspection, and you have to remember what you saw.
+          When the grey cube is easy for you, use <strong>Whole cube</strong> scrambles with <strong>All colours</strong>.
+          This is closer to a real cube.
         </li>
         <li>
-          Copy the scramble onto a real cube (yellow on top, green in front) and solve the same block by hand.
+          Turn off <strong>Show hidden faces</strong>. With a real cube, you must turn it in your hands to see the back
+          and the bottom, and remember what you saw.
+        </li>
+        <li>
+          Do the same scramble on a real cube, with yellow on top and green in front. Then solve the block by hand.
         </li>
       </ul>
 
-      <Callout title="Later: choosing between several blocks">
+      <Callout title="Later: choose from more than one block">
         <p>
-          This course fixes red on the left and white on the bottom so that you always look for the same five pieces.
-          Experienced solvers look at several possible blocks and take the easiest one. That is worth learning, but
-          only after one block is automatic.
+          In this course, the First Block is always red on the left and white on the bottom. So you always look for the
+          same five pieces. Advanced solvers look at several blocks and choose the easiest one. Learn this later, when
+          the red block is easy for you.
         </p>
       </Callout>
     </LessonPage>
@@ -606,70 +658,71 @@ export function Practice() {
   return (
     <LessonPage
       path="/first-block/practice"
-      lead="A plan you can follow, with a clear test for when to move on at each stage."
+      lead="Follow these five stages. Each one has a clear goal, so you know when to go to the next stage."
     >
       <h2>Stage 1: know the pieces and the turns</h2>
       <p>
         Read <Link to="/first-block/the-block">Meet the block</Link>,{' '}
-        <Link to="/first-block/free-moves">What each turn touches</Link> and{' '}
-        <Link to="/first-block/shapes">Pairs, squares and the line</Link>.
+        <Link to="/first-block/free-moves">Which pieces each turn moves</Link> and{' '}
+        <Link to="/first-block/shapes">Pairs, squares and lines</Link>.
       </p>
       <p>
-        <strong>Move on when</strong> you can point at all five pieces on a scrambled real cube in under five seconds,
-        and say from memory what <Alg>F</Alg>, <Alg>B</Alg>, <Alg>D</Alg> and <Alg>L</Alg> each take.
+        <strong>Go to stage 2 when</strong> you can point to all five pieces on a scrambled real cube in less than five
+        seconds. You should also remember which pieces <Alg>F</Alg>, <Alg>B</Alg>, <Alg>D</Alg> and <Alg>L</Alg> move.
       </p>
 
       <h2>Stage 2: finish the block every time</h2>
       <p>
-        Trainer on <strong>Like real scrambles</strong>, live feedback on, no time limit. Use the route: bottom edge,
-        square, last pair. After each one, open the solutions and play the step-by-step route to compare.
+        In the trainer, choose <strong>Like real scrambles</strong> and keep <strong>Show my progress</strong> on. Take as
+        much time as you need. Solve the bottom edge, then a square, then the last pair. After each block, open the
+        solutions and compare yours with the step-by-step way.
       </p>
       <p>
-        <strong>Move on when</strong> you finish ten in a row without help, in 15 moves or fewer.
+        <strong>Go to stage 3 when</strong> you can finish ten blocks in a row without help, each in 15 moves or fewer.
       </p>
 
       <h2>Stage 3: the last three moves</h2>
       <p>
-        Trainer on <strong>1</strong>, then <strong>2</strong>, then <strong>3 moves from solved</strong>. Decide before
-        you turn. Name the situation.
+        In the trainer, choose <strong>1</strong> move, then <strong>2</strong>, then <strong>3</strong>. Decide what to do
+        before you turn.
       </p>
       <p>
-        <strong>Move on when</strong> your record at level 3 shows 90% solved in the shortest possible way, and level 4
-        shows 50%.
+        <strong>Go to stage 4 when</strong> your record shows that you solve 90% of level 3 and 50% of level 4 in the
+        fewest moves.
       </p>
 
       <h2>Stage 4: plan first, then turn</h2>
       <p>
-        Back to <strong>Like real scrambles</strong>, live feedback <strong>off</strong>. Plan as far as you can, turn
-        it, then compare with the shortest solutions. Look at one of them properly each time: what did it see that you
-        did not?
+        Choose <strong>Like real scrambles</strong> again, but turn <strong>Show my progress</strong> off. Plan as many
+        moves as you can, then turn. After each block, study one of the shortest solutions. Which pieces does it join
+        first? How is it different from yours?
       </p>
       <p>
-        <strong>Move on when</strong> you average within two moves of the shortest solution.
+        <strong>Go to stage 5 when</strong> your average is no more than two moves longer than the shortest solution.
       </p>
 
-      <h2>Stage 5: make it real</h2>
+      <h2>Stage 5: practise like a real solve</h2>
       <p>
-        Whole-cube scrambles, all colours, hidden faces off, fifteen seconds of inspection. Do half your practice on a
-        real cube using the same scrambles.
+        Use whole-cube scrambles with all colours, and turn off the hidden faces. Give yourself 15 seconds to look. Do
+        half of your practice on a real cube.
       </p>
       <p>
-        <strong>You are ready for the Second Block when</strong> you finish most blocks in ten moves or fewer without
-        pausing to search for a piece.
+        <strong>Start the Second Block when</strong> you finish most blocks in ten moves or fewer, without stopping to look
+        for a piece.
       </p>
 
-      <h2>A session that fits in twenty minutes</h2>
+      <h2>A 20-minute practice session</h2>
       <ol>
-        <li>Five minutes at level 3, for speed of recognition.</li>
-        <li>Ten minutes of real scrambles: plan, solve, compare.</li>
-        <li>Five minutes on a real cube with the scrambles you found hardest.</li>
+        <li>Five minutes at level 3. Try to see the answer quickly.</li>
+        <li>Ten minutes with real scrambles. Plan, solve and compare.</li>
+        <li>Five minutes on a real cube, with the scrambles that were hardest for you.</li>
       </ol>
 
-      <Callout tone="warn" title="Do not grind the trainer">
+      <Callout tone="warn" title="Do not use only the easy levels">
         <p>
-          Past the stage 3 targets, more drilling returns very little. The skill of seeing a framework inside a full
-          scramble only grows by solving full scrambles. Treat the two as a loop: drill a little, solve a lot, drill
-          the kind of case that tripped you up.
+          When you reach the goals of stage 3, more practice at levels 1 to 4 helps only a little. You learn to find
+          these positions in a full scramble by solving full scrambles. So do most of your practice there, and go back to
+          an easier level only for the positions that are hard for you.
         </p>
       </Callout>
     </LessonPage>

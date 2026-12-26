@@ -13,145 +13,145 @@ export interface DemoDef {
 /* ---------------- full solves: bottom edge, square, last pair ---------------- */
 
 export const ROUTE_BACK_FIRST: DemoDef = {
-  title: 'Worked solve: back square first (8 moves)',
+  title: 'Example 1: back square first (8 moves)',
   scramble: "L D' B U2 L U' F' U' L2",
   steps: [
     {
       alg: "r D'",
-      note: 'Bottom edge. The white-red edge is at the back of the bottom layer. r swings it under the cube to the front, red facing you. D\' slides it left into its place: red on the left, white underneath.',
+      note: "Bottom edge. The white-red edge is in the bottom layer at the back. r moves it along the bottom to the front, with red facing you. Then D' moves it to the left. Now red faces left and white faces down.",
     },
     {
       alg: 'M',
-      note: 'Back pair. The white-red-blue corner is already on top at the back-left, red facing up. Its partner, the blue-red edge, is at the bottom-back. M lifts the edge up the back until it sits right beside the corner. That is a pair.',
+      note: 'Back pair. The white-red-blue corner is on top at the back-left, with red facing up. The blue-red edge is at the bottom-back. M moves the edge up, right next to the corner. Now they are a pair.',
     },
     {
       alg: 'B',
-      note: 'B turns the pair down the back-left side. The back square is finished, and from now on B and D turns would break it.',
+      note: 'B turns the pair down into the back-left. The back square is finished. From now on, B and D turns would break it.',
     },
     {
       alg: "U'",
-      note: 'Front pair. The green-red edge is standing at the back-right. U\' carries the white-red-green corner to the spot above it, and they join.',
+      note: "Front pair. The green-red edge is at the back-right. U' moves the white-red-green corner above it, and they join.",
     },
     {
       alg: "R' U",
-      note: 'R\' lays the pair down on the top layer, red facing up. U carries it round to the front, just above its gap. Neither turn touches the square.',
+      note: "R' brings the pair to the top layer, with red facing up. U moves it to the front, above its slot. These two turns do not move the square.",
     },
-    { alg: "F'", note: 'F\' drops the pair in. First Block finished.' },
+    { alg: "F'", note: "F' puts the pair in. The First Block is finished." },
   ],
 }
 
 export const ROUTE_FRONT_FIRST: DemoDef = {
-  title: 'Worked solve: front square first (9 moves)',
+  title: 'Example 2: front square first (9 moves)',
   scramble: "F' R' B D' B' r' B2 F2 L'",
   steps: [
     {
       alg: "B' D",
-      note: 'Bottom edge. The white-red edge is at the back-right, red facing back. B\' turns it down to the bottom, D slides it across to the left.',
+      note: "Bottom edge. The white-red edge is at the back-right, with red facing back. B' moves it to the bottom. Then D moves it to the left.",
     },
     {
       alg: "F' U",
-      note: 'The green-red edge and its corner are near the front-left, but turned the wrong way. Wrongly turned pieces have to come out and go back in. F\' sends the corner to the top and the edge to the bottom-front; U parks the corner above the gap, red facing up.',
+      note: "The green-red edge and its corner are near the front-left, but they are turned the wrong way. So you must take them out first. F' moves the corner to the top and the edge to the bottom-front. U moves the corner above its slot, with red facing up.",
     },
     {
       alg: "M'",
-      note: 'M\' brings the edge up the front to sit beside the waiting corner. Pair made, lying on the top row of the front face.',
+      note: "M' moves the edge up, next to the corner. Now they are a pair, on the top row of the front face.",
     },
-    { alg: "F'", note: 'F\' turns the pair into its place. Front square finished. From now on F and D turns would break it.' },
+    { alg: "F'", note: "F' puts the pair in place. The front square is finished. From now on, F and D turns would break it." },
     {
       alg: "R'",
-      note: 'Back pair. The blue-red edge is on top at the front. R\' brings the white-red-blue corner up beside it. Pair made on the top layer.',
+      note: "Back pair. The blue-red edge is on top at the front. R' moves the white-red-blue corner up next to it. Now they are a pair on the top layer.",
     },
-    { alg: 'U2', note: 'U2 carries the pair to the back, above its gap.' },
-    { alg: 'B', note: 'B drops it in. First Block finished.' },
+    { alg: 'U2', note: 'U2 moves the pair to the back, above its slot.' },
+    { alg: 'B', note: 'B puts it in. The First Block is finished.' },
   ],
 }
 
 export const ROUTE_SHORT: DemoDef = {
-  title: 'Worked solve: a pair made on the bottom (7 moves)',
+  title: 'Example 3: make a pair on the bottom (7 moves)',
   scramble: "F M' B R' D r' U2 F' U'",
   steps: [
-    { alg: "r D'", note: 'Bottom edge, the same way as in the first example: under the cube to the front, then left into place.' },
+    { alg: "r D'", note: 'Bottom edge. This is the same as in example 1: along the bottom to the front, then left.' },
     {
       alg: "U' R2",
-      note: 'The blue-red edge is at the bottom-back, red facing down. U\' moves the white-red-blue corner over the right side, R2 swings it down to the bottom-back-right, next to the edge. The pair lies along the bottom of the back face.',
+      note: "The blue-red edge is at the bottom-back, with red facing down. U' moves the white-red-blue corner to the right side. R2 moves it down to the bottom-back-right, next to the edge. Now they are a pair on the bottom row of the back face.",
     },
-    { alg: "B'", note: 'B\' turns the bottom row of the back face up the left side. Back square finished.' },
+    { alg: "B'", note: "B' turns the pair up into the back-left. The back square is finished." },
     {
       alg: "r'",
-      note: 'The white-red-green corner has been waiting above its gap all along, red facing up. r\' brings the green-red edge over the top to join it.',
+      note: "The white-red-green corner is already above its slot, with red facing up. r' moves the green-red edge over the top to join it.",
     },
-    { alg: "F'", note: 'F\' drops the pair in. Seven moves, which is also the shortest possible for this scramble.' },
+    { alg: "F'", note: "F' puts the pair in. This solution has seven moves, and that is the fewest possible for this scramble." },
   ],
 }
 
 /* ---------------- joining pieces: the last pair ---------------- */
 
 export const PAIR_ON_TOP: DemoDef = {
-  title: 'The pair is already made, on top',
+  title: 'The pair is already joined, on top',
   scramble: "F U'",
   steps: [
-    { alg: 'U', note: 'The pair is lying on the top layer, red facing up. U carries it to the top row of the front face.' },
-    { alg: "F'", note: 'F\' turns the top row of the front face down into the left column: the pair is home.' },
+    { alg: 'U', note: 'The pair is on the top layer, with red facing up. U moves it to the top row of the front face.' },
+    { alg: "F'", note: "F' turns the pair down into the left column. It is in place." },
   ],
 }
 
 export const EDGE_ROUND_THE_MIDDLE: DemoDef = {
-  title: 'The corner waits, the edge comes round the middle',
+  title: 'The corner stays, and the edge comes through the middle slice',
   scramble: "F r'",
   steps: [
     {
       alg: 'r',
-      note: 'The corner sits above its gap with red facing up. The edge is at the bottom-front. r (or M\') brings the edge up the front to join it.',
+      note: "The corner is above its slot, with red facing up. The edge is at the bottom-front. r (or M') moves the edge up to join it.",
     },
-    { alg: "F'", note: 'F\' drops the pair in.' },
+    { alg: "F'", note: "F' puts the pair in." },
   ],
 }
 
 export const CORNER_COMES_UP: DemoDef = {
-  title: 'The edge waits, the corner comes up',
+  title: 'The edge stays, and the corner comes up',
   scramble: "F U' F",
   steps: [
     {
       alg: "F'",
-      note: 'The edge is on top, at the right. The corner is at the bottom-front-right. F\' lifts the corner to the top, right beside the edge. The front gap is empty, so turning F costs nothing.',
+      note: "The edge is on top, at the right. The corner is at the bottom-front-right. F' moves the corner to the top, right next to the edge. The front slot is empty, so it is safe to turn F.",
     },
-    { alg: 'U', note: 'U carries the new pair to the top row of the front face.' },
-    { alg: "F'", note: 'F\' drops it in.' },
+    { alg: 'U', note: 'U moves the new pair to the top row of the front face.' },
+    { alg: "F'", note: "F' puts it in." },
   ],
 }
 
 export const PAIR_ON_THE_RIGHT: DemoDef = {
-  title: 'The pair is made, standing on the right',
+  title: 'The pair is joined, on the right',
   scramble: "F U' R'",
   steps: [
-    { alg: 'R', note: 'The pair stands in the front-right column. R lays it down on the top layer.' },
-    { alg: 'U', note: 'U carries it to the top row of the front face.' },
-    { alg: "F'", note: 'F\' drops it in.' },
+    { alg: 'R', note: 'The pair is in the front-right column. R moves it to the top layer.' },
+    { alg: 'U', note: 'U moves it to the top row of the front face.' },
+    { alg: "F'", note: "F' puts it in." },
   ],
 }
 
 export const PAIR_ON_THE_BOTTOM: DemoDef = {
-  title: 'Joining on the bottom row',
+  title: 'Join the pair on the bottom row',
   scramble: "F' R2",
   steps: [
     {
       alg: 'R2',
-      note: 'The edge lies at the bottom-front, red facing down. The corner is up at the top-back-right. R2 swings it down beside the edge.',
+      note: 'The edge is at the bottom-front, with red facing down. The corner is at the top-back-right. R2 moves it down, next to the edge.',
     },
-    { alg: 'F', note: 'This time the pair is on the bottom row of the front face, so F (not F\') turns it up into the left column.' },
+    { alg: 'F', note: "Now the pair is on the bottom row of the front face. So use F (not F') to turn it up into the left column." },
   ],
 }
 
 export const SLOT_TO_PIECE: DemoDef = {
-  title: 'Take the gap to the piece',
+  title: 'Move the slot to the piece',
   scramble: "D R' D'",
   steps: [
     {
       alg: 'D',
-      note: 'Only the front corner is missing, and it is on the right side. Instead of fetching it, move the gap: D slides the whole bottom row along, still in one piece.',
+      note: 'Only the front corner is missing, and it is on the right side. You do not need to bring the corner to the slot. D moves the slot to the corner instead. The other pieces of the bottom row stay joined.',
     },
-    { alg: 'R', note: 'R turns the corner down into the gap, next to the white-red edge.' },
-    { alg: "D'", note: 'D\' slides the bottom row back. Everything is home.' },
+    { alg: 'R', note: 'R turns the corner down into the slot, next to the white-red edge.' },
+    { alg: "D'", note: "D' moves the bottom row back. All pieces are in place." },
   ],
 }
 
@@ -159,27 +159,27 @@ export const BACK_PAIR_MIRROR: DemoDef = {
   title: 'The same idea at the back',
   scramble: "B' M'",
   steps: [
-    { alg: 'M', note: 'The back corner waits on top at the back-left, red facing up. M lifts its edge up the back to join it.' },
-    { alg: 'B', note: 'B turns the top row of the back face down into its left column. At the back, the inserting turns are B, B2 and B\'.' },
+    { alg: 'M', note: 'The back corner is on top at the back-left, with red facing up. M moves its edge up to join it.' },
+    { alg: 'B', note: "B turns the top row of the back face down into its left column. For the back pair, you use B, B2 or B'." },
   ],
 }
 
 /* ---------------- frameworks: three moves from done ---------------- */
 
 export const FRAME_SQUARE_PAIR: DemoDef = {
-  title: 'Framework: a square and a made pair',
+  title: 'Framework: a square and a joined pair',
   scramble: "F U' R",
   steps: [
-    { alg: "R' U F'", note: 'Lay the pair down, carry it over the gap, drop it in. Once you know this, "square plus a pair anywhere" means the block is as good as done.' },
+    { alg: "R' U F'", note: "R' moves the pair to the top. U moves it above its slot. F' puts it in. When you know this, you can finish the block from any position with a square and a joined pair." },
   ],
 }
 
 export const FRAME_TWO_PAIRS: DemoDef = {
-  title: 'Framework: bottom edge and two made pairs',
+  title: 'Framework: the bottom edge and two joined pairs',
   scramble: 'B F U2',
   steps: [
-    { alg: "U2 F'", note: 'The front pair is on top at the back. U2 carries it to the front, F\' drops it in.' },
-    { alg: "B'", note: 'The back pair is lying on the bottom row of the back face. B\' turns it up into place.' },
+    { alg: "U2 F'", note: "The front pair is on top at the back. U2 moves it to the front, and F' puts it in." },
+    { alg: "B'", note: "The back pair is on the bottom row of the back face. B' turns it up into place." },
   ],
 }
 
@@ -189,18 +189,18 @@ export const FRAME_ONE_SLICE: DemoDef = {
   steps: [
     {
       alg: "M'",
-      note: 'Both corners are waiting, one above the front gap and one below the back gap. Both edges are in the middle slice. One M\' joins both pairs at once.',
+      note: "One corner is above the front slot, and the other is below the back slot. Both edges are in the middle slice. One M' joins both pairs at the same time.",
     },
-    { alg: "F' B'", note: 'Two drops. Seeing this in inspection means you only plan as far as "edges into the middle slice".' },
+    { alg: "F' B'", note: "F' and B' put the two pairs in. When you know this framework, you can stop planning when both edges are in the middle slice." },
   ],
 }
 
 export const FRAME_THREE_DROPS: DemoDef = {
-  title: 'Framework: everything on the top row',
+  title: 'Framework: both pairs on the top row',
   scramble: "B' F D",
   steps: [
-    { alg: "D'", note: 'The white-red edge is one turn from home.' },
-    { alg: "F' B", note: 'Both pairs are made and sitting on top, above their gaps. F\' and B drop them in.' },
+    { alg: "D'", note: 'The white-red edge needs one turn to be in place.' },
+    { alg: "F' B", note: "Both pairs are joined and are above their slots. F' and B put them in." },
   ],
 }
 

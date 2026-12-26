@@ -20,28 +20,28 @@ const STEP_VIEWS = [
     key: 'fb',
     side: 'left' as const,
     mask: buildMask({ bright: FB_NAMES, dim: ALL_CENTERS, rest: 'ignored' }),
-    text: 'A 1x2x3 block on the left: the red centre, three edges and two corners. Built freely, with any turns you like.',
-    moves: 'about 7 moves when planned well',
+    text: 'A 1x2x3 block on the left: the red centre, three edges and two corners. You can use any turns you like.',
+    moves: 'about 7 moves with good planning',
   },
   {
     key: 'sb',
     side: 'right' as const,
     mask: buildMask({ bright: SB_NAMES, dim: [...FB_NAMES, ...ALL_CENTERS], rest: 'ignored' }),
-    text: 'The matching block on the right. Only R, r, U and M turns are used, so the first block is never disturbed.',
+    text: 'The same block on the right side. You use only R, r, U and M turns, so you do not break the First Block.',
     moves: 'about 13 to 15 moves',
   },
   {
     key: 'cmll',
     side: 'right' as const,
     mask: buildMask({ bright: CMLL_NAMES, dim: [...FB_NAMES, ...SB_NAMES, ...ALL_CENTERS], rest: 'ignored' }),
-    text: 'The four top corners, solved with one memorised sequence. The six edges left over may be scrambled by it; nobody minds.',
+    text: 'The four top corners. You solve them with an algorithm that you memorise. The last six edges can move, and that is fine.',
     moves: 'about 10 moves, 42 cases',
   },
   {
     key: 'lse',
     side: 'right' as const,
     mask: buildMask({ bright: LSE_NAMES, dim: [...FB_NAMES, ...SB_NAMES, ...CMLL_NAMES, 'L', 'R'], rest: 'ignored' }),
-    text: 'The last six edges and four centres, using nothing but M and U turns. Fast, rhythmic and nearly all understanding.',
+    text: 'The last six edges and four centres. You use only M and U turns, and you need to memorise very little.',
     moves: 'about 12 to 14 moves',
   },
 ]
@@ -106,7 +106,7 @@ export function PieceExplorer() {
           <div className="flex items-center gap-5">
             <BlockMap features={null} only={picked ? [picked] : FB_PIECES.map((p) => p.id)} onPick={setPicked} highlight={picked} width={170} />
             <p className="text-[0.86rem] leading-snug text-ink-3">
-              The block unfolded, seen from the red side. Blue folds out at the back, green at the front, white underneath.
+              This picture shows the block from the red side. The blue side is at the back, the green side is at the front, and white is on the bottom.
             </p>
           </div>
           <ul className="flex flex-col gap-1">
@@ -128,7 +128,7 @@ export function PieceExplorer() {
               </li>
             ))}
           </ul>
-          <p className="text-[0.84rem] text-ink-3">Pick a piece to light only that one. Pick it again to see the whole block.</p>
+          <p className="text-[0.84rem] text-ink-3">Choose a piece to see only that one. Choose it again to see the whole block.</p>
         </div>
       </div>
     </figure>
@@ -140,14 +140,14 @@ export function PieceExplorer() {
 /* ------------------------------------------------------------------ */
 
 const TURN_NOTES: Record<string, string> = {
-  U: 'Nothing. The top layer is above the block.',
-  R: 'Nothing. The right layer is the far side from the block.',
-  M: 'Nothing. The middle slice runs between the two sides.',
-  r: 'Nothing. r is R and the middle slice together, and neither holds a block piece.',
-  F: 'The front pair: the green-red edge and the white-red-green corner. They leave together, still joined.',
-  B: 'The back pair: the blue-red edge and the white-red-blue corner. They leave together, still joined.',
-  D: 'The bottom row: both corners and the white-red edge between them. The two side edges stay.',
-  L: 'All five pieces, but they stay in one piece and stay against the red centre. An L turn is the cheapest mistake to fix.',
+  U: 'No pieces of the block. The top layer is above the block.',
+  R: 'No pieces of the block. The right layer is on the other side.',
+  M: 'No pieces of the block. The middle slice is next to the block.',
+  r: 'No pieces of the block. r turns the right layer and the middle slice, and the block is in neither of them.',
+  F: 'The front pair: the green-red edge and the white-red-green corner. They stay joined.',
+  B: 'The back pair: the blue-red edge and the white-red-blue corner. They stay joined.',
+  D: 'The bottom row: both corners and the white-red edge between them. The two side edges do not move.',
+  L: 'All five pieces. They stay joined to each other, so you can fix it with one more L turn.',
 }
 
 export function TurnExplorer() {
@@ -164,7 +164,7 @@ export function TurnExplorer() {
           <CubeStage scramble="" moves={moves} mask={mask} speed={2} label="First Block after one turn" className="h-[22rem]" />
         </div>
         <div className="flex flex-col gap-4 p-5 wide:pl-2">
-          <p className="text-[0.92rem] font-semibold">Turn one layer of a finished block and see what leaves.</p>
+          <p className="text-[0.92rem] font-semibold">Turn one layer and see which pieces of the block move.</p>
           <div className="grid grid-cols-4 gap-1.5">
             {families.map((f) => (
               <button
@@ -186,12 +186,12 @@ export function TurnExplorer() {
               {move ? (
                 <>
                   <p className="font-semibold">
-                    <Alg>{move}</Alg> takes with it:
+                    <Alg>{move}</Alg> moves:
                   </p>
                   <p className="mt-1 text-ink-2">{TURN_NOTES[move]}</p>
                 </>
               ) : (
-                <p className="text-ink-3">Choose a turn. Choose it again to put the layer back.</p>
+                <p className="text-ink-3">Choose a turn. Choose it again to turn it back.</p>
               )}
             </div>
           </div>
@@ -207,12 +207,12 @@ export function TurnExplorer() {
 /* ------------------------------------------------------------------ */
 
 const SHAPES: { id: string; label: string; text: string }[] = [
-  { id: 'backPair', label: 'Back pair', text: 'A corner and the side edge above it. Two pieces that travel as one.' },
-  { id: 'frontPair', label: 'Front pair', text: 'The same thing at the front: white-red-green corner and green-red edge.' },
-  { id: 'backSquare', label: 'Back square', text: 'A pair plus the bottom edge: a 1x2x2. With the red centre beside it, half the block is done.' },
-  { id: 'frontSquare', label: 'Front square', text: 'The front pair plus the bottom edge.' },
-  { id: 'line', label: 'Bottom line', text: 'Both corners with the bottom edge between them: a 1x1x3 along the bottom. The two side edges drop in afterwards.' },
-  { id: 'block', label: 'Whole block', text: 'A square and a pair, or a line and two edges. Either way: five pieces around one centre.' },
+  { id: 'backPair', label: 'Back pair', text: 'A corner and the side edge above it: white-red-blue and blue-red. They move together.' },
+  { id: 'frontPair', label: 'Front pair', text: 'The same shape at the front: white-red-green and green-red.' },
+  { id: 'backSquare', label: 'Back square', text: 'The back pair and the bottom edge. With the red centre, this makes a 1x2x2 square.' },
+  { id: 'frontSquare', label: 'Front square', text: 'The front pair and the bottom edge.' },
+  { id: 'line', label: 'Bottom line', text: 'The two corners with the bottom edge between them. You add the two side edges later.' },
+  { id: 'block', label: 'Whole block', text: 'A square and a pair, or a line and two edges. You get the same five pieces around the red centre.' },
 ]
 
 export function ShapeGallery() {
@@ -257,10 +257,10 @@ export function ShapeGallery() {
 /* ------------------------------------------------------------------ */
 
 const NOTATION_GROUPS: { title: string; note: string; families: string[] }[] = [
-  { title: 'Face turns', note: 'One outer layer, clockwise as you look at that face.', families: ['R', 'L', 'U', 'D', 'F', 'B'] },
-  { title: 'Slice turns', note: 'A middle layer. M follows L, E follows D, S follows F.', families: ['M', 'E', 'S'] },
-  { title: 'Wide turns', note: 'A face and the slice next to it, as one move.', families: ['r', 'l', 'u', 'd', 'f', 'b'] },
-  { title: 'Rotations', note: 'The whole cube. x follows R, y follows U, z follows F.', families: ['x', 'y', 'z'] },
+  { title: 'Face turns', note: 'Turn one outer layer clockwise.', families: ['R', 'L', 'U', 'D', 'F', 'B'] },
+  { title: 'Slice turns', note: 'Turn a middle layer. M turns like L, E like D, and S like F.', families: ['M', 'E', 'S'] },
+  { title: 'Wide turns', note: 'Turn a face and the slice next to it together.', families: ['r', 'l', 'u', 'd', 'f', 'b'] },
+  { title: 'Rotations', note: 'Turn the whole cube. x turns like R, y like U, and z like F.', families: ['x', 'y', 'z'] },
 ]
 
 export function NotationPlayground() {
@@ -348,7 +348,7 @@ export function DepthChart({ block = 'fb' }: { block?: BlockId }) {
   if (!info) {
     return (
       <p className="my-6 rounded-lg bg-white px-4 py-3 text-[0.9rem] text-ink-3">
-        Counting every block position, {Math.round(progress * 100)}%
+        Getting ready: counting all positions, {Math.round(progress * 100)}%
       </p>
     )
   }
@@ -361,13 +361,13 @@ export function DepthChart({ block = 'fb' }: { block?: BlockId }) {
   return (
     <figure className="my-8 rounded-xl border border-line bg-white p-5">
       <figcaption className="text-[0.95rem] font-semibold">
-        How many moves the {BLOCKS[block].name} needs, over all {total.toLocaleString('en-US')} positions
+        How many moves does the {BLOCKS[block].name} need? (All {total.toLocaleString('en-US')} positions)
       </figcaption>
       <p className="mt-0.5 text-[0.84rem] text-ink-3">
         {block === 'fb'
-          ? 'Shortest solution for red on the left and white on the bottom.'
-          : 'Shortest solution with R, r, U and M turns only, First Block left alone.'}{' '}
-        Average {mean.toFixed(2)} moves, never more than{' '}
+          ? 'These are the shortest solutions, with red on the left and white on the bottom.'
+          : 'These are the shortest solutions with only R, r, U and M turns.'}{' '}
+        The average is {mean.toFixed(2)} moves, and the longest is{' '}
         {info.maxDepth}.
       </p>
       <div className="mt-5 flex items-end gap-[2px]" style={{ height: H + 22 }}>
@@ -398,7 +398,7 @@ export function DepthChart({ block = 'fb' }: { block?: BlockId }) {
           </span>
         ))}
       </div>
-      <p className="mt-1 text-center text-[0.8rem] text-ink-3">moves from solved</p>
+      <p className="mt-1 text-center text-[0.8rem] text-ink-3">number of moves</p>
       <details className="mt-3 text-[0.84rem]">
         <summary className="cursor-pointer text-ink-3">Show the numbers</summary>
         <table className="mt-2 w-full max-w-[22rem] text-left">

@@ -1,25 +1,27 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alg, Segmented } from '../../components/Bits'
 import { CubeStage } from '../../components/CubeStage'
 import { ScrambleInput } from '../../components/ScrambleInput'
 import { InlineLink, MovesBar, Notice, Panel, ScrambleBar, TrainerPage } from '../../components/trainer/Layout'
+import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
 import { FB_PAD, MovePad } from '../../components/trainer/parts'
 import { SOLVE_STEPS, STEP_NAME, currentStep, planStep, type SolveStep, type StepPlan } from '../../cube/coach'
 import { STEP_MASKS } from '../../cube/mask'
-import { countMoves } from '../../cube/moves'
+import { countMoves, parseAlg } from '../../cube/moves'
 import { tidy } from '../../cube/readAlg'
 import { randomFullScramble } from '../../cube/scramble'
 import { STEP_VIEW } from '../../lib/stepView'
+import { useScrambles } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useCoach } from '../../lib/useCoach'
 import { usePuzzle } from '../../lib/usePuzzle'
 import { useSession } from '../../lib/useSession'
 
 const AIM: Record<SolveStep, string> = {
-  fb: 'Build the red block on the left: three edges, two corners, any turns you like.',
-  sb: 'Build the orange block on the right. From here on R, r, U and M are the safe turns.',
-  cmll: 'Solve the four top corners. Read the yellow pattern first, then use one look or two.',
-  lse: 'Only M and U. Turn the edges the right way round, then left and right, then the middle.',
+  fb: 'Build the red block on the left. It has three edges and two corners. You can use any turns.',
+  sb: 'Build the orange block on the right. Use only R, r, U and M turns.',
+  cmll: 'Solve the four top corners. First look at the yellow pattern. Then use one or two algorithms.',
+  lse: 'Use only M and U. Fix the bad edges, then solve the left and right edges, then the middle slice.',
 }
 
 /** Order of the steps; a solved cube comes after all of them. */
@@ -37,16 +39,33 @@ export default function Guided() {
   // Which step each position so far was at. Positions repeat, so remember them.
   const [seen] = useState(() => new Map<string, SolveStep | null>())
 
-  const next = useCallback(() => {
-    void randomFullScramble().then((s) => {
+  const scrambles = useScrambles('guided')
+  const { add, last, select, change } = scrambles
+  const request = useRef(0)
+  const place = useCallback(
+    (s: string[]) => {
       seen.clear()
       setPlan(null)
       setScramble(s)
+    },
+    [seen],
+  )
+  const next = useCallback(() => {
+    const id = ++request.current
+    void randomFullScramble().then((s) => {
+      if (id !== request.current) return
+      add(s, 'solve')
+      place(s)
     })
-  }, [seen])
+  }, [add, place])
   const session = useSession({ onNew: next, locked: !scramble })
   const { moves, restart } = session
-  useEffect(next, [next])
+  useEffect(() => {
+    // Come back to the scramble this page was left with.
+    const entry = last()
+    if (entry) place(parseAlg(entry.scramble))
+    else next()
+  }, [last, place, next])
   useEffect(restart, [scramble, restart])
 
   const history = useMemo(() => {
@@ -77,6 +96,11 @@ export default function Guided() {
   // reached instead of jumping back every time that happens.
   const open = passed.findIndex((n) => n === null)
   const step: SolveStep | null = solved ? null : SOLVE_STEPS[open < 0 ? 3 : open]
+  const result = solved && moves.length > 0 ? `solved in ${session.count}` : null
+  useEffect(() => {
+    const entry = last()
+    if (result && entry && !entry.result) change(entry.id, { result })
+  }, [result, last, change])
   const opened = step !== null && rank(actual) < rank(step) && !session.playing
 
   const spent = useMemo(
@@ -101,23 +125,34 @@ export default function Guided() {
   return (
     <TrainerPage
       color="var(--color-st-blue)"
-      kicker="Whole solves"
+      kicker="Full solves"
       title="Guided solve"
       intro={
         <>
-          Solve a whole cube. The colours follow the step you are on, and help is there when you ask. To see one solved for
-          you, open an <InlineLink to="/solve/example">example solve</InlineLink>.
+          Solve a full cube. The app shows the colours that you need for each step, and you can ask for help at any time. To
+          watch a solve first, open an <InlineLink to="/solve/example">example solve</InlineLink>.
         </>
       }
       left={
         <>
-          <ScrambleBar scramble={scramble} waiting="Making a scramble..." />
+          <ScrambleBar scramble={scramble} waiting="Making a scramble...">
+            <ScrambleHistory
+              scrambles={scrambles}
+              label={(e) => (e.kind === 'own' ? 'your own' : '')}
+              onOpen={(e) => {
+                request.current++
+                select(e.id)
+                place(parseAlg(e.scramble))
+              }}
+            />
+          </ScrambleBar>
           <CubeStage
             scramble={scramble?.join(' ') ?? ''}
             moves={moves}
             mask={show === 'all' || !step ? STEP_MASKS.full : STEP_VIEW[step].mask}
             side={step === 'fb' ? 'left' : 'right'}
             speed={3.2}
+            pace={session.pace}
             label="Whole cube"
             className="h-[24rem] wide:h-[29rem]"
           />
@@ -132,7 +167,7 @@ export default function Guided() {
       right={
         <>
           <Panel
-            title="Where you are"
+            title="Your progress"
             aside={
               <Segmented
                 label="Colours"
@@ -165,8 +200,8 @@ export default function Guided() {
             </ol>
             {opened && actual && (
               <p className="mt-2 text-[0.88rem] text-ink-2">
-                {STEP_NAME[actual]} is open at the moment. In the middle of a sequence that is normal. If you did not mean
-                it, use Undo.
+                {STEP_NAME[actual]}: not complete at the moment. This is normal in the middle of an algorithm. If you did not
+                want this, press Undo.
               </p>
             )}
           </Panel>
@@ -178,17 +213,17 @@ export default function Guided() {
               <>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="btn btn-quiet" disabled={!tools || solved || session.playing} onClick={() => void ask(false)}>
-                    What next?
+                    What do I do next?
                   </button>
                   <button type="button" className="btn btn-quiet" disabled={!tools || solved || session.playing} onClick={() => void ask(true)}>
                     Explain the whole step
                   </button>
                 </div>
-                {!tools && <p className="mt-2 text-[0.84rem] text-ink-3">Getting the solver ready, {Math.round(progress * 100)}%</p>}
+                {!tools && <p className="mt-2 text-[0.84rem] text-ink-3">Getting ready, {Math.round(progress * 100)}%</p>}
                 {current && !current.plan && (
                   <p className="mt-3 text-[0.92rem]">
-                    The cube is being held a different way, so this step cannot be judged. Turn it back until the red centre
-                    is on the left and the orange one on the right.
+                    The app cannot help in this position, because the whole cube was turned. Turn it back until the red centre
+                    is on the left and the orange centre is on the right.
                   </p>
                 )}
                 {chunks.length > 0 && (
@@ -201,7 +236,7 @@ export default function Guided() {
                     ))}
                     <li>
                       <button type="button" className="btn" onClick={() => session.play(chunks.flatMap((c) => c.moves))}>
-                        Turn it for me
+                        Do these moves for me
                       </button>
                     </li>
                   </ol>
@@ -213,9 +248,9 @@ export default function Guided() {
           <Panel title="Your own scramble">
             <ScrambleInput
               onUse={(s) => {
-                seen.clear()
-                setPlan(null)
-                setScramble(s)
+                request.current++
+                add(s, 'own')
+                place(s)
               }}
             />
           </Panel>

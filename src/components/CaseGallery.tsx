@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { STEP_MASKS, type PieceMask } from '../cube/mask'
 import { invertAlg, parseAlg } from '../cube/moves'
 import { Alg } from './Bits'
+import { LESSON_PACE, waitAfter } from '../lib/cubeSpeed'
 import { CubeStage } from './CubeStage'
 import type { CameraSide } from './CubeView'
 
@@ -14,8 +15,6 @@ export interface GalleryCase {
   /** Moves already done before the case appears, when more than the inverse is needed. */
   before?: string
 }
-
-const MOVE_MS = 520
 
 /** The moves that set a case up: the solution backwards. */
 export const gallerySetup = (c: GalleryCase) => [...parseAlg(c.before ?? ''), ...invertAlg(parseAlg(c.alg))]
@@ -45,9 +44,9 @@ export function CaseGallery({
 
   useEffect(() => {
     if (!running) return
-    const id = window.setTimeout(() => setCount((c) => c + 1), count === 0 ? 120 : MOVE_MS)
+    const id = window.setTimeout(() => setCount((c) => c + 1), count === 0 ? 120 : waitAfter(alg[count - 1], LESSON_PACE))
     return () => window.clearTimeout(id)
-  }, [running, count])
+  }, [running, count, alg])
 
   const pick = (i: number) => {
     setActive(i)
@@ -64,6 +63,7 @@ export function CaseGallery({
           <CubeStage
             scramble={setup.join(' ')}
             moves={moves}
+            pace={LESSON_PACE}
             mask={shownMask}
             home={home}
             label={`${title}: ${kase.look}`}

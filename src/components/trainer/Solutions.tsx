@@ -23,12 +23,15 @@ export function Solutions({
   puzzle,
   scramble,
   onPlay,
+  onExplain,
 }: {
   block?: BlockId
   analysis: Analysis
   puzzle: Puzzle
   scramble: string[]
   onPlay: (moves: string[]) => void
+  /** Walk through a solution with clues, when the page offers that. */
+  onExplain?: (moves: string[]) => void
 }) {
   const shortest = analysis.solutions.filter((s) => s.moves.length === analysis.distance)
   const longer = analysis.solutions.filter((s) => s.moves.length > analysis.distance).slice(0, 4)
@@ -49,6 +52,7 @@ export function Solutions({
       puzzle={puzzle}
       scramble={scramble}
       onPlay={onPlay}
+      onExplain={onExplain}
     />
   )
 
@@ -58,20 +62,20 @@ export function Solutions({
         <h3 className="text-[0.95rem] font-semibold">
           Shortest: {analysis.distance} {analysis.distance === 1 ? 'move' : 'moves'}
         </h3>
-        <p className="text-[0.8rem] text-ink-3">Easiest to turn first.</p>
+        <p className="text-[0.8rem] text-ink-3">The easiest ones to turn are first.</p>
         <ul className="mt-2 flex flex-col gap-1">{entries.slice(0, shortest.length).map(row)}</ul>
       </section>
       {longer.length > 0 && (
         <section>
           <h3 className="text-[0.95rem] font-semibold">One move longer</h3>
-          <p className="text-[0.8rem] text-ink-3">Sometimes easier to see or to turn.</p>
+          <p className="text-[0.8rem] text-ink-3">These can be easier to find or to turn.</p>
           <ul className="mt-2 flex flex-col gap-1">{entries.slice(shortest.length).map(row)}</ul>
         </section>
       )}
       {routes.length > 0 && (
         <section>
-          <h3 className="text-[0.95rem] font-semibold">The step-by-step route</h3>
-          <p className="text-[0.8rem] text-ink-3">Bottom edge, then a square, then the last pair, as in the lessons.</p>
+          <h3 className="text-[0.95rem] font-semibold">The step-by-step way</h3>
+          <p className="text-[0.8rem] text-ink-3">First the bottom edge, then a square, then the last pair. This is how the lessons teach it.</p>
           <ul className="mt-2 flex flex-col gap-1">{routes.map(row)}</ul>
         </section>
       )}
@@ -87,6 +91,7 @@ function SolutionRow({
   puzzle,
   scramble,
   onPlay,
+  onExplain,
 }: {
   block: BlockId
   entry: Entry
@@ -95,6 +100,7 @@ function SolutionRow({
   puzzle: Puzzle
   scramble: string[]
   onPlay: (moves: string[]) => void
+  onExplain?: (moves: string[]) => void
 }) {
   const chunks = useMemo(
     () => (open && !entry.stages ? annotateChunks(puzzle, scramble, entry.moves, block) : []),
@@ -122,13 +128,20 @@ function SolutionRow({
               : chunks.map((c, i) => (
                   <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <Alg>{c.moves.join(' ')}</Alg>
-                    <span className="text-ink-2">{c.note || 'Sets up the next step'}</span>
+                    <span className="text-ink-2">{c.note || 'Gets the next step ready'}</span>
                   </li>
                 ))}
           </ol>
-          <button type="button" className="btn btn-primary mt-3" onClick={() => onPlay(entry.moves)}>
-            Play it on the cube
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {onExplain && (
+              <button type="button" className="btn btn-primary" onClick={() => onExplain(entry.moves)}>
+                Explain this solution
+              </button>
+            )}
+            <button type="button" className={`btn ${onExplain ? 'btn-quiet' : 'btn-primary'}`} onClick={() => onPlay(entry.moves)}>
+              Show it on the cube
+            </button>
+          </div>
         </div>
       )}
     </li>

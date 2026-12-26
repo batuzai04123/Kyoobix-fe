@@ -3,6 +3,7 @@ import { BLOCKS, type BlockId } from '../cube/block'
 import { readFeatures } from '../cube/features'
 import { blockMask, type PieceMask } from '../cube/mask'
 import { parseAlg } from '../cube/moves'
+import { LESSON_PACE, waitAfter } from '../lib/cubeSpeed'
 import { usePuzzle } from '../lib/usePuzzle'
 import { Alg } from './Bits'
 import { BlockMap } from './BlockMap'
@@ -36,8 +37,6 @@ export interface AlgDemoProps {
   showMap?: boolean
 }
 
-const MOVE_MS = 520
-
 /**
  * A worked example: a cube, and a numbered list of steps that each explain
  * a few moves. The reader walks through at their own pace.
@@ -56,9 +55,9 @@ export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, ma
 
   useEffect(() => {
     if (count >= target) return
-    const id = window.setTimeout(() => setCount((c) => c + 1), count === 0 ? 60 : MOVE_MS)
+    const id = window.setTimeout(() => setCount((c) => c + 1), count === 0 ? 60 : waitAfter(all[count - 1], LESSON_PACE))
     return () => window.clearTimeout(id)
-  }, [count, target])
+  }, [count, target, all])
 
   const jump = (n: number) => {
     setCount(n)
@@ -88,6 +87,7 @@ export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, ma
           <CubeStage
             scramble={scramble}
             moves={moves}
+            pace={LESSON_PACE}
             mask={maskOf?.(moves) ?? maskAt?.(stepsDone) ?? mask ?? defaultMask}
             side={sideAt?.(stepsDone) ?? side}
             home={home}

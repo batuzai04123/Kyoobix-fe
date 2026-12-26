@@ -9,8 +9,8 @@ import { STEP_VIEW } from '../../lib/stepView'
 import { useCoach } from '../../lib/useCoach'
 
 const STYLES: { value: CoachStyle; label: string }[] = [
-  { value: 'route', label: 'The way the lessons teach' },
-  { value: 'short', label: 'As short as each step can be' },
+  { value: 'route', label: 'The way you learn it here' },
+  { value: 'short', label: 'The shortest for each step' },
 ]
 
 export default function Example() {
@@ -32,7 +32,7 @@ export default function Example() {
     planSolve(tools, scramble, style).then(
       (plans) => {
         if (!alive) return
-        setProblem(plans.length === 0 ? 'This scramble is already solved, or it holds the cube a different way (x, y or z turns).' : null)
+        setProblem(plans.length === 0 ? 'This scramble does nothing, or it turns the whole cube (x, y or z). Try another one.' : null)
         setSolve({ key, plans })
       },
       (e: unknown) => {
@@ -60,7 +60,7 @@ export default function Example() {
   return (
     <LessonPage
       path="/solve/example"
-      lead="Any scramble, solved step by step with a reason for every group of moves. Try to say what you would do before pressing Next."
+      lead="See how to solve any scramble, step by step, with an explanation for each part. Before you press Next, think about what you would do."
     >
       <div className="wide-block flex flex-wrap items-end justify-between gap-4 rounded-xl border border-line bg-white p-4">
         <Segmented label="Style of solving" value={style} options={STYLES} onChange={setStyle} />
@@ -75,7 +75,7 @@ export default function Example() {
         <p>{error ?? problem}</p>
       ) : !plans || !scramble ? (
         <p className="text-ink-3">
-          {tools ? 'Solving...' : `Getting the solver ready, ${Math.round(progress * 100)}%`}
+          {tools ? 'Solving...' : `Getting ready, ${Math.round(progress * 100)}%`}
         </p>
       ) : (
         <AlgDemo
@@ -88,15 +88,16 @@ export default function Example() {
           showMap={false}
         />
       )}
-      <h2>About the two styles</h2>
+      <h2>The two ways to solve</h2>
       <p>
-        <strong>The way the lessons teach</strong> goes bottom edge, square, last pair for each block, then one corner
-        sequence, then the three parts of the last six edges. It is what you should be able to do yourself.
+        <strong>The way you learn it here</strong> uses the steps from the lessons. For each block, it solves the bottom edge,
+        a square and the last pair. Then it uses one algorithm for the corners, and it solves the last six edges in three
+        parts. You can learn to do this yourself.
       </p>
       <p>
-        <strong>As short as each step can be</strong> uses the fewest moves for each step on its own. Nobody finds all of
-        these in a real solve, but reading them is a good way to pick up ideas. It is not the shortest solve overall: a
-        longer first step sometimes makes the next one much shorter.
+        <strong>The shortest for each step</strong> uses the fewest possible moves for each step. In a real solve, nobody can
+        find all of these, but you can get good ideas from them. It is not always the shortest full solve. Sometimes a longer
+        first step makes the next step shorter.
       </p>
     </LessonPage>
   )

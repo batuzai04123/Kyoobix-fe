@@ -49,9 +49,15 @@ Six reading pages.
 - Three colour settings: block only, others dimmed, all colours.
 - Turn the cube with on-screen buttons or the keyboard. Undo, start over, new case.
 - A live block diagram, a list of where each piece is, and an exact "moves to go" count. All can be switched off.
+- "Where do I start?": counts the turns needed to join each of the four pairs, and starts with the easiest one. Over 400
+  random positions this gives 7.3 moves on average; the shortest solutions average 6.8 (`src/cube/starts.ts`).
+- "How do I find the moves?": the guide that follows. Three parts per step (the pieces, the plan, the moves), with only
+  those pieces lit and arrows on the cube. Works from any position and for any listed solution.
 - "Show the next move" for a single hint.
 - Solutions: every shortest one, the ones a move longer, and the step-by-step route from the lessons, each cut into
   explained chunks and playable on the cube.
+- The last 100 scrambles are kept in the browser, here and in every other trainer. A refresh brings the current one back,
+  and older ones can be opened again from the scramble bar.
 - A record per level, measured against the 90% and 50% benchmarks.
 
 **Underneath**

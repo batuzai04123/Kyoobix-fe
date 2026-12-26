@@ -85,8 +85,9 @@ describe('second block demos', () => {
 
   it('bottom edge cases are all 17 places, described correctly', () => {
     const PLACE: Record<string, string> = {
-      'Top right': 'UR', 'Top front': 'UF', 'Top back': 'UB', 'Top left': 'UL', 'Bottom front': 'DF',
-      'Bottom back': 'DB', 'Front-right slot': 'FR', 'Back-right slot': 'BR', 'In its own place': 'DR',
+      'At the top-right': 'UR', 'At the top-front': 'UF', 'At the top-back': 'UB', 'At the top-left': 'UL',
+      'At the bottom-front': 'DF', 'At the bottom-back': 'DB', 'In the front-right slot': 'FR',
+      'In the back-right slot': 'BR', 'In its correct spot': 'DR',
     }
     const seen = new Set<string>()
     for (const c of d.BOTTOM_EDGE_CASES) {

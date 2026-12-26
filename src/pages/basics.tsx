@@ -11,55 +11,53 @@ export function WhatIsRoux() {
   return (
     <LessonPage
       path="/basics/what-is-roux"
-      lead="Roux is a speedsolving method built on two ideas: build blocks instead of layers, and never turn the whole cube around."
+      lead="Roux is a fast way to solve the cube. You build two blocks, one on each side, and then finish the rest. After the first block, you do not need to turn the whole cube."
     >
       <p>
-        The method was published in 2003 by the French cuber Gilles Roux. Most methods of the time, and the most popular
-        one today (CFOP), solve the cube layer by layer from the bottom up. Roux does something else. It builds a
-        1x2x3 block on the left, the same on the right, and then finishes what is left on top and down the middle.
+        Gilles Roux, a cuber from France, published this method in 2003. Many other methods, such as CFOP, solve the cube layer
+        by layer, from the bottom to the top. Roux is different. First you build a 1x2x3 block on the left. Then you build the
+        same kind of block on the right. After that, you solve the pieces on the top and in the middle.
       </p>
 
-      <h2>Four steps</h2>
+      <h2>The four steps</h2>
       <figure>
         <StepsCube />
       </figure>
       <ol>
         <li>
-          <strong>First Block (FB).</strong> A 1x2x3 on the left side: one centre, three edges, two corners. Nothing is
-          solved yet, so every turn is allowed and there are many ways to do it. No memorised sequences at all.
+          <strong>First Block (FB).</strong> Build a 1x2x3 block on the left side. It has one centre, three edges and two
+          corners. Nothing is solved yet, so you can use every turn. You do not need to memorise any moves.
         </li>
         <li>
-          <strong>Second Block (SB).</strong> The mirror image on the right. To keep the first block safe you use only
-          the right layer, the top layer and the middle slice: <Alg>R</Alg>, <Alg>r</Alg>, <Alg>U</Alg> and <Alg>M</Alg>.
-          Still no memorised sequences.
+          <strong>Second Block (SB).</strong> Build the same kind of block on the right side. To protect the First Block, use only
+          these turns: <Alg>R</Alg>, <Alg>r</Alg>, <Alg>U</Alg> and <Alg>M</Alg>. You do not need to memorise any moves here
+          either.
         </li>
         <li>
-          <strong>CMLL.</strong> The four corners of the top layer, in one memorised sequence. There are 42 cases. You
-          can begin with nine sequences and solve the corners in two looks instead.
+          <strong>CMLL.</strong> Solve the four top corners with an algorithm (moves that you memorise). There are 42 cases. But
+          you can start with only nine algorithms and solve the corners in two steps.
         </li>
         <li>
-          <strong>Last Six Edges (LSE).</strong> Six edges and four centres remain, and they are finished with only{' '}
-          <Alg>M</Alg> and <Alg>U</Alg> turns, in three small sub-steps. Mostly understanding, very little memory.
+          <strong>Last Six Edges (LSE).</strong> Solve the last six edges and four centres. Use only <Alg>M</Alg> and{' '}
+          <Alg>U</Alg> turns. This step has three small parts, and you need to memorise very little.
         </li>
       </ol>
 
-      <h2>What a solve adds up to</h2>
+      <h2>How many moves is a full solve?</h2>
       <p>
-        An experienced Roux solver uses about 48 moves per solve, roughly 8 for the first block, 15 for the second, 11
-        for the corners and 14 for the last six edges. A beginner will use more, mostly in the blocks, and that is
-        where practice pays back fastest.
+        An experienced Roux solver uses about 48 moves: about 8 for the First Block, 15 for the Second Block, 11 for the corners
+        and 14 for the last six edges. Beginners need more moves, mostly in the two blocks. So practise the blocks first.
       </p>
       <p>
-        Two things make it feel different from other methods. Your hands never let go to turn the cube around, because
-        every step is designed to be done from one grip. And the ending is a rapid run of middle-slice and top-layer
-        turns that looks like nothing else in cubing.
+        With Roux, you can hold the cube the same way for almost the whole solve. At the end, you do many quick <Alg>M</Alg> and{' '}
+        <Alg>U</Alg> turns.
       </p>
 
-      <Callout title="Why this course starts with the first block">
+      <Callout title="Why the First Block is so important">
         <p>
-          The first block is the only step you can plan completely before the timer starts, and the only step with no
-          restrictions. A good one takes seven moves; a wandering one takes fifteen and leaves you lost for the second
-          block. Solving it well is the largest single difference between a slow Roux solve and a fast one.
+          The First Block is the only step that you can plan completely before the timer starts. With a good plan, it needs about
+          seven moves. Without a plan, it can need 15 or more, and you will not know where the next pieces are. If you learn this
+          step well, your solves can get much faster.
         </p>
       </Callout>
     </LessonPage>
@@ -72,61 +70,56 @@ export function WhyRoux() {
   return (
     <LessonPage
       path="/basics/why-roux"
-      lead="People choose Roux because it asks for fewer moves, fewer memorised sequences and more thinking. Whether that is a good trade depends on what you enjoy."
+      lead="Roux needs fewer moves than most methods, and you memorise less. But you have to think more. Here is what people like about it."
     >
       <h2>Fewer moves</h2>
       <p>
-        Roux averages about 48 moves a solve against roughly 55 to 60 for CFOP. The saving comes from how the method is
-        built: almost every turn in a block puts a piece where it belongs, and very few turns exist only to undo
-        something.
+        Roux needs about 48 moves for a solve. CFOP needs about 55 to 60. In Roux, most turns in the blocks help to solve a piece,
+        so you waste few moves.
       </p>
 
-      <h2>No cube rotations</h2>
+      <h2>You do not turn the whole cube</h2>
       <p>
-        After the first block the cube stays in one orientation until it is solved. Turning the whole cube costs time
-        and breaks your view of the pieces. Roux removes it by design: the second block uses only <Alg>R r U M</Alg>,
-        the corners use sequences that keep both blocks, and the ending uses only <Alg>M U</Alg>.
+        After the First Block, you hold the cube the same way until it is solved. Turning the whole cube takes time, and it makes
+        it harder to follow the pieces. In Roux you do not need it. The Second Block uses only <Alg>R r U M</Alg>, and the last
+        step uses only <Alg>M U</Alg>.
       </p>
 
-      <h2>Very little to memorise</h2>
+      <h2>Less to memorise</h2>
       <p>
-        Both blocks and most of the last six edges are solved by understanding. The only memory work is the corner
-        step: nine sequences to start, 42 for the full set. Full CFOP needs 78 (57 for orienting the last layer, 21 for
-        permuting it).
+        You solve both blocks and most of the last six edges by understanding them. You memorise algorithms only for the corners:
+        nine at the start, and 42 for the full method. Full CFOP needs 78.
       </p>
 
-      <h2>Easier to see what comes next</h2>
+      <h2>It is easier to find the next piece</h2>
       <p>
-        Once the first block is done, a third of the cube is finished and sits out of the way on the left. The pieces
-        you still need can only be in the top layer, the right layer or the middle slice. Fewer hiding places means you
-        find the next piece sooner.
+        When the First Block is done, the left side is finished. The other pieces can only be on the top, on the right or in the
+        middle slice. So you have fewer places to look.
       </p>
 
       <h2>You can plan the whole first step</h2>
       <p>
-        A competition gives you 15 seconds to inspect the cube. A first block is short enough, about seven moves, to
-        plan from start to finish in that time. Good solvers start the timer already knowing where the block will be
-        and what the second block's first pair looks like.
+        In a competition, you have 15 seconds to look at the cube before you start. The First Block needs only about seven moves,
+        so with practice you can plan all of it in that time.
       </p>
 
-      <h2>Strong one-handed</h2>
+      <h2>Good for solving with one hand</h2>
       <p>
-        Roux is the most common method among top one-handed solvers. The move set is small, there are no rotations, and
-        middle-slice turns can be done by pushing the cube against the table.
+        Many of the best one-handed solvers use Roux. It uses only a few kinds of turn, and you do not have to turn the whole cube.
+        For middle slice turns, you can push the cube against the table.
       </p>
 
-      <h2>It rewards understanding</h2>
+      <h2>You can always learn more</h2>
       <p>
-        Because the blocks are not solved by recipe, two solvers will solve the same scramble differently, and you keep
-        finding better solutions for years. If you like puzzles more than drills, this is the part that keeps Roux
-        interesting.
+        There is no fixed list of moves for the blocks. Two people can solve the same scramble in different ways, and you can find
+        better solutions for years. If you like to solve puzzles, you will probably enjoy this.
       </p>
 
-      <Callout tone="note" title="The honest cost">
+      <Callout tone="note" title="What is hard about Roux?">
         <p>
-          The first few weeks are harder than with a recipe-based method. Nobody can hand you a list of cases for the
-          first block; you have to learn to see it. The lessons in step 1 are built to shorten exactly that stretch.
-          The full list of trade-offs is in <Link to="/basics/pros-and-cons">Strengths and weaknesses</Link>.
+          The first few weeks are harder than with other methods. For the First Block, there is no list of cases to memorise. You
+          have to learn to see the solution yourself. The lessons in step 1 help you do this. You can read more in{' '}
+          <Link to="/basics/pros-and-cons">Good and bad points</Link>.
         </p>
       </Callout>
     </LessonPage>
@@ -137,68 +130,68 @@ export function WhyRoux() {
 
 const COMPARE: { topic: string; roux: ReactNode; cfop: ReactNode }[] = [
   {
-    topic: 'Shape of a solve',
+    topic: 'Steps',
     roux: 'Left block, right block, top corners, last six edges.',
-    cfop: 'Bottom cross, four corner-edge pairs (F2L), orient the top (OLL), permute the top (PLL).',
+    cfop: 'Bottom cross, four corner-edge pairs (F2L), yellow on top (OLL), then the last pieces (PLL).',
   },
-  { topic: 'Moves per solve', roux: 'About 48.', cfop: 'About 55 to 60.' },
+  { topic: 'Moves for one solve', roux: 'About 48.', cfop: 'About 55 to 60.' },
   {
-    topic: 'Memorised sequences',
-    roux: '42 for the corners (start with 9). Optional extras for the last six edges.',
-    cfop: '78 for the last layer (start with about 16).',
+    topic: 'Algorithms to memorise',
+    roux: '42 for the corners. You can start with 9.',
+    cfop: '78 for the last layer. You can start with about 16.',
   },
   {
     topic: 'Turning the whole cube',
-    roux: 'None after the first block.',
-    cfop: 'Usually one to three during F2L.',
+    roux: 'Not needed after the First Block.',
+    cfop: 'Usually one to three times during F2L.',
   },
   {
     topic: 'Turns you use most',
     roux: (
       <>
-        <Alg>R r U M</Alg>, with a lot of middle-slice turning at the end.
+        <Alg>R r U M</Alg>. You use many middle slice turns at the end.
       </>
     ),
     cfop: (
       <>
-        <Alg>R U L F D</Alg>, almost no slice turns.
+        <Alg>R U L F D</Alg>. You use almost no slice turns.
       </>
     ),
   },
   {
-    topic: 'Planning in inspection',
-    roux: 'The whole first block, about 7 moves, and often a glimpse of the second.',
-    cfop: 'The whole cross, up to 8 moves, and often the first pair.',
+    topic: 'Planning before you start',
+    roux: 'You can plan the whole First Block, about 7 moves.',
+    cfop: 'You can plan the whole cross, up to 8 moves, and often the first pair.',
   },
   {
-    topic: 'Understood or memorised',
-    roux: 'Blocks and most of the ending are understood. Only the corners are memorised.',
-    cfop: 'Cross and F2L are understood (F2L is often learned as cases). The whole last layer is memorised.',
+    topic: 'Understand or memorise?',
+    roux: 'You understand the blocks and most of the last step. You memorise only the corners.',
+    cfop: 'You understand the cross and F2L. You memorise the whole last layer.',
   },
   {
-    topic: 'First weeks',
-    roux: 'Steeper. Block building has no recipe, and the middle slice feels awkward at first.',
-    cfop: 'Gentler. Every step has clear cases, and there are far more tutorials.',
+    topic: 'The first weeks',
+    roux: 'Harder. You must learn to build blocks without a list of cases, and M turns feel strange at first.',
+    cfop: 'Easier. Every step has clear cases, and there are many more tutorials.',
   },
   {
     topic: 'Finding the next piece',
-    roux: 'Gets easier as you go: pieces can only be on top, on the right or in the middle.',
-    cfop: 'Pieces can hide in any unsolved slot, including the back.',
+    roux: 'Gets easier during the solve. Pieces can only be on the top, on the right or in the middle.',
+    cfop: 'Pieces can be in any unsolved slot, also at the back.',
   },
   {
-    topic: 'One-handed',
-    roux: 'Excellent.',
+    topic: 'Solving with one hand',
+    roux: 'Very good.',
     cfop: 'Good.',
   },
   {
     topic: 'Bigger cubes',
-    roux: 'Works, but most big-cube solvers switch to a CFOP-style finish.',
-    cfop: 'Carries straight over to 4x4 and up.',
+    roux: 'Possible, but most people use a method like CFOP for bigger cubes.',
+    cfop: 'Works well for 4x4 and bigger cubes.',
   },
   {
-    topic: 'At the top level',
-    roux: 'Proven at world-class speed; the fastest solvers use both methods.',
-    cfop: 'Used by most record holders and by most cubers overall.',
+    topic: 'The fastest solvers',
+    roux: 'Some of the fastest solvers in the world use Roux.',
+    cfop: 'Most record holders and most cubers use CFOP.',
   },
 ]
 
@@ -206,7 +199,7 @@ export function RouxVsCfop() {
   return (
     <LessonPage
       path="/basics/roux-vs-cfop"
-      lead="CFOP is the method most cubers use, so it is the natural yardstick. Neither is better outright: they are fast in different ways."
+      lead="CFOP is the most popular method, so many people compare Roux with it. You can be very fast with both. They are only different."
     >
       <figure className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full min-w-[40rem] border-collapse text-left text-[0.92rem]">
@@ -235,17 +228,15 @@ export function RouxVsCfop() {
         </table>
       </figure>
 
-      <h2>How to read this</h2>
+      <h2>What does this mean?</h2>
       <p>
-        Roux spends fewer moves and asks for less memory, and pays for it with a harder start and a move (the middle
-        slice) that takes time to turn quickly. CFOP spends more moves, but each one is easy to turn fast and easy to
-        learn from a list.
+        With Roux, you use fewer moves and memorise less. But the start is harder, and you need time to learn fast middle slice
+        turns. With CFOP, you use more moves, but the turns are easy to do quickly, and you can learn the cases from a list.
       </p>
       <p>
-        If you already solve with CFOP, you bring useful things with you: finger tricks for <Alg>R</Alg> and{' '}
-        <Alg>U</Alg>, pair-building instincts from F2L, and several last-layer sequences that double as corner
-        sequences in Roux. What you have to unlearn is solving the bottom first and reaching for a rotation whenever a
-        piece is at the back.
+        If you already use CFOP, some of your skills will help you. You know how to turn <Alg>R</Alg> and <Alg>U</Alg> quickly, and
+        you know how to make pairs. You may also know some of the corner algorithms. But you have to change two habits: do not solve
+        the whole bottom layer first, and do not turn the whole cube when a piece is at the back.
       </p>
     </LessonPage>
   )
@@ -257,69 +248,66 @@ export function ProsCons() {
   return (
     <LessonPage
       path="/basics/pros-and-cons"
-      lead="Every method buys something and pays for it somewhere else. Here is the whole bill for Roux."
+      lead="Every method has good points and bad points. These are the most important ones for Roux."
     >
-      <h2>Strengths</h2>
+      <h2>Good points</h2>
       <ul>
         <li>
-          <strong>Low move count.</strong> About 48 moves a solve, among the lowest of the popular methods.
+          <strong>Few moves.</strong> A solve needs about 48 moves. This is one of the lowest numbers of all popular methods.
         </li>
         <li>
-          <strong>No rotations.</strong> One grip from the end of the first block to the end of the solve.
+          <strong>No cube rotations.</strong> After the First Block, you hold the cube the same way until the end.
         </li>
         <li>
-          <strong>Little memorisation.</strong> Nine sequences get you solving; 42 completes the method.
+          <strong>Few algorithms.</strong> You can start with nine. The full method has 42.
         </li>
         <li>
-          <strong>Clearer view as you go.</strong> Finished blocks sit at the sides, and unsolved pieces have few
-          places left to be.
+          <strong>Pieces are easier to find.</strong> When the blocks are done, the other pieces have only a few places to be.
         </li>
         <li>
-          <strong>A fully plannable first step.</strong> The first block fits inside the 15 seconds of inspection.
+          <strong>You can plan the first step.</strong> With practice, you can plan the whole First Block in 15 seconds.
         </li>
         <li>
-          <strong>Fast, simple ending.</strong> The last six edges use two kinds of turn and flow at high speed.
+          <strong>A fast last step.</strong> The last six edges need only M and U turns.
         </li>
         <li>
-          <strong>Excellent one-handed.</strong>
+          <strong>Very good for solving with one hand.</strong>
         </li>
         <li>
-          <strong>Room to grow.</strong> Block building keeps improving for years; there is always a shorter block.
+          <strong>You can always improve.</strong> You can learn to build shorter blocks for many years.
         </li>
       </ul>
 
-      <h2>Weaknesses</h2>
+      <h2>Bad points</h2>
       <ul>
         <li>
-          <strong>A hard beginning.</strong> No recipe exists for the first block. You have to build the skill of
-          seeing it, and early solves are slow and frustrating.
+          <strong>The start is hard.</strong> There is no fixed list of moves for the First Block. You must learn to see the
+          solution, and your first solves will be slow.
         </li>
         <li>
-          <strong>Middle-slice turns.</strong> <Alg>M</Alg> turns are harder to do quickly and accurately than face
-          turns, they need a cube that is set up to allow them, and a slightly missed one locks the cube up.
+          <strong>Middle slice turns.</strong> It is harder to do <Alg>M</Alg> turns quickly than normal turns. If a turn is not
+          complete, the cube gets stuck. You also need a cube that turns easily.
         </li>
         <li>
-          <strong>Thinking under the clock.</strong> Less of the solve runs on memory, so a lapse in concentration
-          costs more than it does in a recipe-driven method.
+          <strong>You have to think during the solve.</strong> You memorise less, so you lose more time when you do not
+          concentrate.
         </li>
         <li>
-          <strong>Hidden pieces in the first block.</strong> The block is built on the left and bottom, the two faces
-          you see least. You have to learn to track pieces you are not looking at.
+          <strong>Hidden pieces.</strong> You build the First Block on the left and the bottom. These sides are hard to see, so you
+          must learn to follow pieces that you cannot see.
         </li>
         <li>
-          <strong>Fewer teachers.</strong> Far fewer people use Roux, so there are fewer tutorials, example solves and
-          people at a competition to ask.
+          <strong>Less help.</strong> Fewer people use Roux, so there are fewer tutorials and fewer people to ask.
         </li>
         <li>
-          <strong>Less carry-over.</strong> The skills transfer less directly to big cubes than CFOP's do.
+          <strong>Less useful for bigger cubes.</strong> CFOP skills help you more with bigger cubes.
         </li>
       </ul>
 
-      <Callout tone="tip" title="How this course deals with the weaknesses">
+      <Callout tone="tip" title="How this app helps you">
         <p>
-          The hard beginning and the hidden pieces are what step 1 is for: the trainer greys out everything except the
-          block, floats the hidden faces behind the cube, and tells you after every turn how far you are from done.
-          Turning the middle slice well has its own lesson, with drills, in step 4.
+          In the First Block trainer, the pieces that you do not need are grey. You can see the hidden sides of the cube, and after
+          every turn you see how many moves are left. In step 4, there is a lesson about how to turn the middle slice well.
         </p>
       </Callout>
     </LessonPage>
@@ -332,68 +320,70 @@ const TERMS: { group: string; items: [string, ReactNode][] }[] = [
   {
     group: 'The steps',
     items: [
-      ['FB', 'First Block. The 1x2x3 on the left.'],
-      ['SB', 'Second Block. The 1x2x3 on the right.'],
+      ['FB', 'First Block. The 1x2x3 block on the left.'],
+      ['SB', 'Second Block. The 1x2x3 block on the right.'],
       ['F2B', 'First Two Blocks. Steps 1 and 2 together.'],
-      ['CMLL', 'Corners of the Last Layer, with the M slice left free. The step that solves the four top corners.'],
-      ['LSE or L6E', 'Last Six Edges. The final step.'],
-      ['EO', 'Edge Orientation. First part of LSE (also written 4a): making all six edges face the right way.'],
-      ['UL/UR', 'Second part of LSE (4b): solving the top-left and top-right edges.'],
-      ['4c', 'Third part of LSE: solving the four edges left in the middle slice.'],
-      ['EOLR', 'Doing EO and setting up UL/UR in one go. An advanced way to do LSE.'],
-      ['2-look CMLL', 'Solving the corners in two shorter steps (twist them, then place them) with nine sequences.'],
+      ['CMLL', 'Corners of the last layer, when the M slice can change. This step solves the four top corners.'],
+      ['LSE or L6E', 'Last Six Edges. This is the last step.'],
+      ['EO', 'Edge Orientation. The first part of LSE (also called 4a). You make all six edges good.'],
+      ['UL/UR', 'The second part of LSE (4b). You solve the top-left and top-right edges.'],
+      ['4c', 'The third part of LSE. You solve the last four edges in the middle slice.'],
+      ['EOLR', 'An advanced way to do LSE. You do EO and get UL/UR ready at the same time.'],
+      ['2-look CMLL', 'You solve the corners in two steps: first twist them, then put them in place. It needs nine algorithms.'],
     ],
   },
   {
     group: 'Parts of a block',
     items: [
-      ['Pair', 'A corner and an edge joined the way they are in the finished block.'],
-      ['Square', 'A 1x2x2: a pair plus the bottom edge. FS and SS mean first and second square.'],
-      ['Line', 'A 1x1x3: two corners with the bottom edge between them.'],
-      ['DL edge, DR edge', 'The bottom edge of the first block (down-left) and of the second (down-right).'],
-      ['Last pair', 'The pair that completes a block. Sometimes written FBLP for the first block.'],
-      ['Slot or gap', 'The empty place a pair is about to go into.'],
-      ['FB+DR, FB+SS', 'The first block plus one or more second-block pieces, planned together.'],
-      ['Framework', 'A position a few moves from a finished block that you can complete without thinking.'],
+      ['Pair', 'A corner and an edge that are joined in the correct way.'],
+      ['Joined', 'Two pieces touch each other in the same way as in the finished block.'],
+      ['In place', 'A piece is in its correct spot, and it is turned the correct way.'],
+      ['Square', 'A pair and the bottom edge. Its size is 1x2x2. FS means first square, and SS means second square.'],
+      ['Line', 'Two corners with the bottom edge between them. Its size is 1x1x3.'],
+      ['DL edge, DR edge', 'The bottom edge of the First Block (down-left) and of the Second Block (down-right).'],
+      ['Last pair', 'The pair that finishes a block. For the First Block, some people write FBLP.'],
+      ['Slot', 'The place where a pair goes.'],
+      ['FB+DR, FB+SS', 'The First Block together with one or more pieces of the Second Block.'],
+      ['Framework', 'A position that is a few moves from a finished block, and that you can finish without thinking.'],
     ],
   },
   {
-    group: 'Naming pieces and places',
+    group: 'Names of pieces and places',
     items: [
       ['U D L R F B', 'The six faces: Up, Down, Left, Right, Front, Back.'],
-      ['Two letters', 'An edge, named by the two faces it touches. UF is the edge between top and front.'],
+      ['Two letters', 'An edge. The letters are the two faces that it touches. UF is the edge between the top and the front.'],
       ['Three letters', 'A corner. DLF is the corner at the bottom, left and front.'],
-      ['M slice', 'The middle layer between left and right. It holds four edges and four centres.'],
-      ['Oriented, misoriented', 'Whether a piece is turned the right way round where it sits. Also called good and bad.'],
-      ['Flipped, twisted', 'A misoriented edge is flipped; a misoriented corner is twisted.'],
+      ['M slice (middle slice)', 'The layer between left and right. It has four edges and four centres.'],
+      ['Good and bad edges', 'A good edge is turned the correct way for the last step. A bad edge is not. Also called oriented and misoriented.'],
+      ['Flipped, twisted', 'An edge that is turned the wrong way is flipped. A corner that is turned the wrong way is twisted.'],
     ],
   },
   {
     group: 'Counting and speed',
     items: [
-      ['STM', 'Slice Turn Metric. Every turn counts as one, including slice and wide turns. The usual count for Roux.'],
-      ['HTM', 'Half Turn Metric. Like STM, but a slice turn counts as two.'],
+      ['STM', 'Slice Turn Metric. A way to count moves. Every turn is one move, also M and r. Most Roux solvers use this.'],
+      ['HTM', 'Half Turn Metric. Almost the same as STM, but a slice turn counts as two moves.'],
       ['TPS', 'Turns per second.'],
-      ['Alg', 'Algorithm: a memorised sequence of moves.'],
-      ['Case', 'One situation a step can present, with its own solution.'],
-      ['AUF', 'Adjust U Face: a top-layer turn to line things up before or after a sequence.'],
+      ['Alg (algorithm)', 'A list of moves that you memorise.'],
+      ['Case', 'One situation that you can see in a step. Each case has its own solution.'],
+      ['AUF', 'Adjust U Face. A turn of the top layer before or after an algorithm, to bring it to the correct position.'],
     ],
   },
   {
-    group: 'Solving language',
+    group: 'Other words that cubers use',
     items: [
-      ['Inspection', 'The 15 seconds you get to look at the cube before a timed solve.'],
-      ['Lookahead', 'Finding your next pieces while your hands finish the current ones.'],
-      ['Block building', 'Solving by joining pieces into pairs and blocks instead of following fixed cases.'],
-      ['Intuitive', 'Solved by understanding, with no memorised sequence.'],
-      ['Recognition', 'Working out which case you have.'],
-      ['Cancellation', 'When the end of one step and the start of the next merge into fewer moves.'],
-      ['Influencing', 'Choosing between equal moves so that the next step comes out easier.'],
-      ['Regrip', 'Changing how you hold the cube. Costs time; good solutions avoid it.'],
-      ['Finger trick', 'A way of flicking a layer with one finger instead of turning it with the wrist.'],
-      ['Colour neutral (CN)', 'Able to start with any block. "x2 y neutral" means starting with white or yellow on the bottom and any side.'],
-      ['OH', 'One-handed solving.'],
-      ['Reconstruction', 'A written record of every move in a real solve.'],
+      ['Inspection', 'The 15 seconds to look at the cube before a timed solve.'],
+      ['Lookahead', 'Finding your next pieces while you still turn the current ones.'],
+      ['Block building', 'Solving the cube by joining pieces into pairs and blocks.'],
+      ['Intuitive', 'You solve it by understanding, not with memorised moves.'],
+      ['Recognition', 'Seeing which case you have.'],
+      ['Cancellation', 'The last turn of one step and the first turn of the next step become one turn, or disappear.'],
+      ['Influencing', 'Choosing one of two equally good solutions because it makes the next step easier.'],
+      ['Regrip', 'Changing how you hold the cube. This takes time, so try to avoid it.'],
+      ['Finger trick', 'Turning a layer with one finger, not with your whole hand.'],
+      ['Colour neutral (CN)', 'You can start with any colour. "x2 y neutral" means that you can start with white or yellow on the bottom, and with any side.'],
+      ['OH', 'One-handed. Solving with one hand.'],
+      ['Reconstruction', 'A list of all the moves of a real solve.'],
     ],
   },
 ]
@@ -402,7 +392,7 @@ export function Terms() {
   return (
     <LessonPage
       path="/basics/terms"
-      lead="Roux tutorials and forum posts are dense with abbreviations. These are the ones you will meet, grouped by what they describe."
+      lead="Roux videos and articles use many short names. This page explains the common ones."
     >
       {TERMS.map((g) => (
         <section key={g.group}>
@@ -434,27 +424,26 @@ export function Notation() {
   return (
     <LessonPage
       path="/basics/notation"
-      lead="Every solution in this course is written as a row of letters. Each letter is one turn. Try them on the cube below as you read."
+      lead="Cubers write moves with letters. Each letter is one turn. Read the rules below and try them on this cube."
     >
-      <h2>Faces</h2>
+      <h2>Face turns</h2>
       <p>
-        A capital letter turns one outer layer a quarter turn clockwise, as seen when you look straight at that face:{' '}
-        <Alg>R</Alg> right, <Alg>L</Alg> left, <Alg>U</Alg> up, <Alg>D</Alg> down, <Alg>F</Alg> front, <Alg>B</Alg>{' '}
-        back.
+        A capital letter means: turn that layer a quarter turn clockwise. The letters are <Alg>R</Alg> for right, <Alg>L</Alg> for
+        left, <Alg>U</Alg> for up (the top), <Alg>D</Alg> for down (the bottom), <Alg>F</Alg> for front and <Alg>B</Alg> for back.
       </p>
       <ul>
         <li>
-          An apostrophe means the other way: <Alg>R'</Alg> ("R prime") is a quarter turn anticlockwise.
+          The sign ' means the other direction. <Alg>R'</Alg> is a quarter turn anticlockwise. You say "R prime".
         </li>
         <li>
-          A 2 means a half turn: <Alg>U2</Alg>. Direction does not matter for a half turn.
+          The number 2 means a half turn, such as <Alg>U2</Alg>. The direction does not matter.
         </li>
       </ul>
       <Callout tone="warn">
         <p>
-          "Clockwise" is always judged facing that side. <Alg>R</Alg> and <Alg>L</Alg> therefore turn in opposite
-          directions as you look at the cube from the front: <Alg>R</Alg> moves the front stickers up,{' '}
-          <Alg>L</Alg> moves them down.
+          "Clockwise" is always what you see when you look straight at that face. So <Alg>R</Alg> and <Alg>L</Alg> turn in
+          opposite directions. When you look at the front, <Alg>R</Alg> moves the front stickers up, and <Alg>L</Alg> moves them
+          down.
         </p>
       </Callout>
 
@@ -462,42 +451,40 @@ export function Notation() {
 
       <h2>The middle slice</h2>
       <p>
-        <Alg>M</Alg> turns the layer between left and right, in the same direction as <Alg>L</Alg>: the front stickers
-        move down. <Alg>M'</Alg> moves them up, and is the more comfortable of the two, pushed with a ring finger from
-        underneath. Roux uses this slice more than any other method, so it is worth getting used to early.
+        <Alg>M</Alg> turns the layer between left and right. It turns in the same direction as <Alg>L</Alg>, so the front stickers
+        move down. <Alg>M'</Alg> moves them up. <Alg>M'</Alg> is easier for your hands, because you can pull it with your ring
+        finger from behind. You will use this slice a lot in Roux, so start to practise it early.
       </p>
       <p>
-        The other two slices exist but are rare in Roux: <Alg>E</Alg> is the layer between top and bottom and follows{' '}
-        <Alg>D</Alg>; <Alg>S</Alg> is the layer between front and back and follows <Alg>F</Alg>.
+        There are two more slices, but you do not often need them in Roux. <Alg>E</Alg> is the layer between the top and the bottom,
+        and it turns like <Alg>D</Alg>. <Alg>S</Alg> is the layer between the front and the back, and it turns like <Alg>F</Alg>.
       </p>
 
       <h2>Wide turns</h2>
       <p>
-        A lowercase letter turns two layers at once: the face and the slice next to it. <Alg>r</Alg> is the right layer
-        and the middle slice together, turning the way <Alg>R</Alg> does. It is the same as doing <Alg>R M'</Alg>, but
-        it counts as one move and is turned as one. In Roux, <Alg>r</Alg> is everywhere, because it moves a
-        middle-slice edge and a right-layer piece in a single stroke.
+        A small letter means: turn two layers together. <Alg>r</Alg> turns the right layer and the middle slice, in the same
+        direction as <Alg>R</Alg>. It gives the same result as <Alg>R M'</Alg>, but it is only one move. You will use{' '}
+        <Alg>r</Alg> very often in Roux, because it moves a piece on the right and an edge in the middle slice at the same time.
       </p>
 
       <h2>Rotations</h2>
       <p>
-        <Alg>x</Alg>, <Alg>y</Alg> and <Alg>z</Alg> turn the whole cube: <Alg>x</Alg> the way <Alg>R</Alg> turns,{' '}
-        <Alg>y</Alg> the way <Alg>U</Alg> turns, <Alg>z</Alg> the way <Alg>F</Alg> turns. They do not count as moves.
-        You will mostly see them at the very start of a solution, to say how to hold the cube.
+        <Alg>x</Alg>, <Alg>y</Alg> and <Alg>z</Alg> turn the whole cube. <Alg>x</Alg> turns like <Alg>R</Alg>, <Alg>y</Alg> turns
+        like <Alg>U</Alg>, and <Alg>z</Alg> turns like <Alg>F</Alg>. They do not count as moves. You usually see them at the start
+        of a solution. They tell you how to hold the cube.
       </p>
 
-      <h2>How this course holds the cube</h2>
+      <h2>How to hold the cube in this course</h2>
       <p>
-        Everything here assumes <strong>yellow on top, white on the bottom, green in front and red on the left</strong>.
-        A scramble is applied in that position and the first block is the red one, on the left, sitting on white.
-        Holding it one way while you learn means the same five pieces are always the ones to look for. Choosing between
-        several blocks comes later.
+        Always hold the cube with <strong>yellow on top, white on the bottom, green in front and red on the left</strong>. Do the
+        scramble in this position. The First Block is always the red one on the left. This way, you always look for the same five
+        pieces. Later, you can learn to start with other colours.
       </p>
 
       <h2>Keyboard</h2>
       <p>
-        Every cube in this course can be turned from the keyboard. The layout is the one used by csTimer and by
-        Onionhoney's Roux trainers. Your index fingers rest on <Key>F</Key> and <Key>J</Key>, which turn the top layer.
+        You can turn every cube in this app with your keyboard. The keys are the same as in csTimer and in Onionhoney's Roux
+        trainers. Put your index fingers on <Key>F</Key> and <Key>J</Key>. These two keys turn the top layer.
       </p>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">
         <div className="grid grid-cols-2 gap-x-6 px-4 py-2 sm:grid-cols-3 md:grid-cols-4">
@@ -514,7 +501,7 @@ export function Notation() {
         </div>
       </figure>
       <p>
-        In the trainer, <Key>Space</Key> gives a new case, <Key>⌫</Key> takes back a move and <Key>Esc</Key> starts the
+        In the trainers, press <Key>Space</Key> for a new case, <Key>⌫</Key> to undo a move, and <Key>Esc</Key> to start the same
         case again.
       </p>
     </LessonPage>

@@ -16,7 +16,7 @@ export function ScrambleInput({ onUse }: { onUse: (moves: string[]) => void }) {
       }}
     >
       <label className="min-w-0 grow basis-64 text-[0.86rem] font-semibold">
-        Or paste a scramble
+        Or enter your own scramble
         <input
           type="text"
           value={text}
@@ -28,9 +28,9 @@ export function ScrambleInput({ onUse }: { onUse: (moves: string[]) => void }) {
         />
       </label>
       <button type="submit" className="btn btn-quiet" disabled={problem !== null || moves.length === 0}>
-        Use it
+        Use this scramble
       </button>
-      {problem && <p className="w-full text-[0.84rem] text-ink-2">Cannot read "{problem}". Use standard notation, such as R U2 F'.</p>}
+      {problem && <p className="w-full text-[0.84rem] text-ink-2">The app cannot read "{problem}". Write the moves like this: R U2 F'.</p>}
     </form>
   )
 }

@@ -27,17 +27,17 @@ The built site uses relative paths and hash-based addresses, so `dist/` can be s
 
 ## What is in it
 
-**Know the method.** What Roux is, why you might choose it, how it compares with CFOP, its strengths and weaknesses,
+**About Roux.** What Roux is, why you might choose it, how it compares with CFOP, its strengths and weaknesses,
 a glossary, and notation with a cube that responds to buttons and keys.
 
 | Part | Lessons | Tools |
 | --- | --- | --- |
-| Know the method | 6 | |
+| About Roux | 6 | |
 | First Block | 8 | Trainer |
 | Second Block | 9 | Trainer |
 | CMLL (top corners) | 6 | All 42 cases, trainer |
 | Last Six Edges | 8 | Trainer |
-| Whole solves | | Example solve, guided solve, timer, solve splitter |
+| Full solves | | Example solve, guided solve, timer, check a solve |
 
 **The block trainers** let you choose how many moves from solved the block should be, or take cases the way real
 scrambles fall. They show what is built and exactly how many moves remain after every turn, give single hints, and list

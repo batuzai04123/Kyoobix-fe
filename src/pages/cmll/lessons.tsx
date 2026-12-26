@@ -26,7 +26,7 @@ export function TheStep() {
   return (
     <LessonPage
       path="/cmll/the-step"
-      lead="Both blocks stand. Four corners are left on top, and six edges. The corners go first, with one memorised sequence. This is the only step of Roux you learn by heart."
+      lead="Both blocks are finished. Now you solve the four top corners with an algorithm: a list of moves that you memorise. This is the only step of Roux where you must memorise moves."
     >
       <figure className="overflow-hidden rounded-xl border border-line bg-white p-3">
         <CubeStage scramble="" moves={NO_MOVES} mask={STEP_MASKS.cmll} home="right" label="Top corners" className="h-[21rem]" />
@@ -34,24 +34,24 @@ export function TheStep() {
 
       <h2>What CMLL means</h2>
       <p>
-        Corners of the last layer, with the <strong>M</strong> slice left free. The six edges not yet solved (four on
-        top and two at the bottom of the middle slice) may be moved around as the sequence likes. That freedom is why
-        these sequences are short: ten moves on average, and as few as six.
+        CMLL means "corners of the last layer, and the <strong>M</strong> slice can change". The six edges that are not
+        solved yet can move to any place. You will solve them in the next step. Because of this, the algorithms are short.
+        They have about ten moves on average, and the shortest has six.
       </p>
 
-      <h2>Two jobs</h2>
-      <p>Each corner has to be right in two ways:</p>
+      <h2>Two things to fix</h2>
+      <p>Each corner needs two things:</p>
       <ul>
         <li>
-          <strong>twisted</strong> so that yellow is on top, and
+          <strong>Yellow on top.</strong> If yellow is not on top, the corner is twisted.
         </li>
         <li>
-          <strong>in its place</strong> next to the correct neighbours.
+          <strong>The correct place</strong>, next to the correct corners.
         </li>
       </ul>
       <p>
-        "In its place" is only about the corners compared with each other. If all four fit together but sit a quarter
-        turn away from the blocks, they are solved. The last step puts that right with a U turn it needs anyway.
+        Look only at the four corners when you check their places. If they match each other but the top layer still needs a
+        U turn, the corners are solved. You can do that U turn in the last step.
       </p>
 
       <h2>Two ways to do it</h2>
@@ -66,12 +66,12 @@ export function TheStep() {
           </thead>
           <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
             <tr>
-              <td className="font-medium">How</td>
-              <td>Twist all four, look again, then place them</td>
-              <td>Both in a single sequence</td>
+              <td className="font-medium">How it works</td>
+              <td>Twist the corners, look again, then put them in place</td>
+              <td>Do both with one algorithm</td>
             </tr>
             <tr>
-              <td className="font-medium">Sequences to learn</td>
+              <td className="font-medium">Algorithms to learn</td>
               <td>9</td>
               <td>42</td>
             </tr>
@@ -81,22 +81,22 @@ export function TheStep() {
               <td>9.8</td>
             </tr>
             <tr>
-              <td className="font-medium">Good for</td>
-              <td>Your first months; any speed down to about 20 seconds</td>
-              <td>Going faster than that, one group at a time</td>
+              <td className="font-medium">Best for</td>
+              <td>Your first months, until you solve in about 20 seconds</td>
+              <td>Faster solvers, who learn one group at a time</td>
             </tr>
           </tbody>
         </table>
       </figure>
       <p>
-        Start with two looks. None of it is wasted: the two "place" sequences are part of the full set, and the seven
-        "twist" patterns are the seven groups the 42 cases are sorted by.
+        Start with two looks. It also helps you later. The two algorithms that put the corners in place are part of the 42.
+        And the seven patterns that you learn first are the same groups that we use for the 42 cases.
       </p>
 
       <Callout tone="tip">
         <p>
-          If you come from CFOP you may already know most of the nine: they are the corner cases of two-look OLL and
-          PLL. Use the ones in your hands. Any sequence that solves the corners without disturbing the blocks is fine.
+          If you already use CFOP, you may know most of these nine algorithms from two-look OLL and PLL. You can use the ones
+          you know, if they solve the corners and do not break the blocks.
         </p>
       </Callout>
     </LessonPage>
@@ -110,26 +110,29 @@ export function ReadingTheTop() {
   return (
     <LessonPage
       path="/cmll/reading-the-top"
-      lead="Look at yellow and nothing else. Count the corners with yellow on top, then see where the others show it. There are only eight pictures."
+      lead="Look only at the yellow stickers of the corners. Count how many have yellow on top. Then see where the other yellow stickers are. There are only eight patterns."
     >
-      <h2>Count first</h2>
+      <h2>Count the corners with yellow on top</h2>
       <ul>
         <li>
-          <strong>Four on top:</strong> O. No twisting needed.
+          <strong>Four:</strong> the pattern is O. You do not need to twist any corner.
         </li>
         <li>
-          <strong>Two on top:</strong> diagonal is L. Next to each other is U or T.
+          <strong>Two:</strong> if they are diagonal, the pattern is L. If they are next to each other, it is U or T.
         </li>
         <li>
-          <strong>One on top:</strong> Sune or Anti-Sune.
+          <strong>One:</strong> the pattern is Sune or Anti-Sune.
         </li>
         <li>
-          <strong>None on top:</strong> H or Pi.
+          <strong>None:</strong> the pattern is H or Pi.
         </li>
       </ul>
-      <p>Three on top cannot happen. If you see it, a corner was twisted by hand or the cube was put together wrong.</p>
+      <p>
+        You can never have exactly three. If you see three, someone twisted a corner by hand, or the cube was put together
+        the wrong way.
+      </p>
 
-      <h2>The eight pictures</h2>
+      <h2>The eight patterns</h2>
       <div className="wide-block grid gap-3 sm:grid-cols-2">
         {CMLL_GROUPS.map((g) => (
           <div key={g.id} className="!mt-0 flex items-center gap-4 rounded-xl border border-line bg-white p-4">
@@ -152,26 +155,28 @@ export function ReadingTheTop() {
         ))}
       </div>
       <p className="text-[0.88rem] text-ink-3">
-        The diagrams show the top from above, green side towards you, with the side stickers folded outwards.
+        These pictures show the top of the cube from above, with the green side near you. The small stickers around the
+        square are the stickers on the sides.
       </p>
 
-      <h2>Telling the twins apart</h2>
+      <h2>Patterns that look similar</h2>
       <p>
-        <strong>U and T:</strong> look at the two corners without yellow on top. Same side: U. Opposite sides: T.
+        <strong>U or T:</strong> look at the two corners without yellow on top. If their yellow stickers are on the same
+        side, it is U. If they are on opposite sides, it is T.
       </p>
       <p>
-        <strong>Sune and Anti-Sune:</strong> turn the top until no yellow is visible in front. In Sune the yellow top is
-        then at the front-right; in Anti-Sune it is at the front-left.
+        <strong>Sune or Anti-Sune:</strong> turn the top until you see no yellow on the front. If the corner with yellow on
+        top is now at the front-right, it is Sune. If it is at the front-left, it is Anti-Sune.
       </p>
       <p>
-        <strong>H and Pi:</strong> look for two yellows side by side. If the opposite face has two as well: H. If not:
-        Pi.
+        <strong>H or Pi:</strong> find two yellow stickers next to each other on one side. If the opposite side also has two,
+        it is H. If not, it is Pi.
       </p>
 
       <Callout tone="tip">
         <p>
-          The <Link to="/cmll/trainer">corner trainer</Link> has a drill for this, "Name the pattern". Aim for under a
-          second, right every time, before learning any sequence beyond the first nine.
+          Practise this in the <Link to="/cmll/trainer">corner trainer</Link> with "Name the pattern". Before you learn more
+          than the first nine algorithms, try to answer correctly in less than one second.
         </p>
       </Callout>
     </LessonPage>
@@ -184,46 +189,46 @@ export function TwoLookTwist() {
   return (
     <LessonPage
       path="/cmll/two-look-twist"
-      lead="First look: seven patterns, seven sequences. After it, every corner has yellow on top. Where each corner sits does not matter yet."
+      lead="In the first look, you learn seven algorithms for seven patterns. After it, every corner has yellow on top. The corners do not have to be in the correct places yet."
     >
       <CaseGallery
         title="Twist the corners"
         mask={TWIST_MASK}
         cases={TWIST_ALGS.map((t) => ({
-          look: `${GROUP_BY_ID[t.group].name}: ${t.hold}`,
+          look: `${GROUP_BY_ID[t.group].name}. ${t.hold}`,
           alg: t.alg,
           note: t.note,
         }))}
       />
 
-      <h2>Hold it right before you start</h2>
+      <h2>Hold the cube correctly before you start</h2>
       <p>
-        Each sequence expects the pattern at one angle, written next to it. Turn the top until it matches; that U turn
-        costs nothing in practice because you make it while recognising. If the wrong angle slips through, the corners
-        come out in another pattern but nothing is lost: read it again and carry on.
+        Each algorithm works only when you hold the pattern the correct way. The text next to it tells you how. Turn the top
+        layer until it matches. If you start the wrong way, you will get another pattern, but the blocks are still fine. Look
+        at the new pattern and try again.
       </p>
 
-      <h2>In what order to learn them</h2>
+      <h2>Which ones to learn first</h2>
       <ol>
         <li>
-          <strong>Sune and Anti-Sune.</strong> With only these two you can already twist any pattern, by repeating them.
-          Start solving whole cubes with just Sune.
+          <strong>Sune and Anti-Sune.</strong> If you repeat these two, you can solve every pattern. So you can start to solve
+          full cubes with only Sune.
         </li>
         <li>
-          <strong>T and L.</strong> The L sequence is the T sequence run backwards, so you learn both at once.
+          <strong>T and L.</strong> The L algorithm is the T algorithm done backwards, so learn them together.
         </li>
         <li>
           <strong>Pi and U.</strong>
         </li>
         <li>
-          <strong>H.</strong> The rarest, and it is a Sune with an extra piece.
+          <strong>H.</strong> You will see this one the least. It is Sune with four extra moves.
         </li>
       </ol>
 
-      <Callout title="Watch the blocks, not the edges">
+      <Callout title="The blocks break and come back">
         <p>
-          While the sequence runs, the blocks break open and close again. The top edges end up shuffled. That is
-          expected. After the last turn check one thing: both blocks whole.
+          During an algorithm, the blocks open for a moment and then close again. The top edges will be mixed at the end. This
+          is normal. After the last turn, check only that both blocks are complete.
         </p>
       </Callout>
     </LessonPage>
@@ -236,41 +241,44 @@ export function TwoLookPlace() {
   return (
     <LessonPage
       path="/cmll/two-look-place"
-      lead="Second look: yellow is on top everywhere, and the corners need to change places. There are two cases, and one time in six there is nothing to do."
+      lead="In the second look, yellow is on top of every corner, but some corners may need to change places. There are only two cases. In one of six solves, you do not need to do anything."
     >
-      <h2>Find the matching pair</h2>
+      <h2>Look for two stickers of the same colour</h2>
       <p>
-        Look at the side stickers of the corners, two on each side of the cube. If one side shows <strong>two of the
-        same colour</strong>, those two corners belong next to each other. The two on the other side have to swap.
+        Look at the corner stickers on each side of the cube. Each side has two of them. If one side has{' '}
+        <strong>two stickers of the same colour</strong>, those two corners are correct. The two corners on the opposite side
+        need to swap.
       </p>
       <ul>
         <li>
-          <strong>Every side matches:</strong> solved. Go to the last six edges.
+          <strong>All four sides match:</strong> the corners are solved. Go to the last six edges.
         </li>
         <li>
-          <strong>One side matches:</strong> neighbours swap. Turn the top so the matching side is on the left.
+          <strong>One side matches:</strong> swap two corners that are next to each other. First turn the top until the
+          matching side is on the left.
         </li>
         <li>
-          <strong>No side matches:</strong> diagonals swap. Any angle.
+          <strong>No side matches:</strong> swap two diagonal corners. You can start from any side.
         </li>
       </ul>
 
       <CaseGallery
-        title="Place the corners"
+        title="Put the corners in place"
         mask={STEP_MASKS.cmll}
         cases={PLACE_ALGS.map((a) => ({ look: `${a.name}. ${a.look}`, alg: a.alg }))}
       />
 
-      <h2>How often each one comes</h2>
+      <h2>How often you see each case</h2>
       <p>
-        Neighbours: four times in six. Diagonals: once in six. Already solved: once in six. So learn the first one well.
-        It is thirteen moves without a regrip.
+        You swap corners next to each other in four of six solves. You swap diagonal corners in one of six. In one of six, the
+        corners are already solved. So learn the first algorithm very well. It has 13 moves, and you do not need to change how
+        you hold the cube.
       </p>
 
-      <h2>See it earlier</h2>
+      <h2>Look early to save time</h2>
       <p>
-        You can look for the matching pair while the twist sequence is finishing: the last two or three turns are{' '}
-        <Alg>U2 R'</Alg> or similar and need no attention. Whoever does this turns two looks into one and a half.
+        You can look for the matching side while you do the last two or three turns of the twist algorithm. You already know
+        these turns, so you do not have to watch them.
       </p>
     </LessonPage>
   )
@@ -285,25 +293,25 @@ export function Recognition() {
   return (
     <LessonPage
       path="/cmll/recognition"
-      lead="One look means knowing which of 42 cases you have before turning. You never need to see the back or the left of the cube to do it: three stickers are always enough."
+      lead="To solve the corners in one look, you must know which of the 42 cases you have. You only need to compare three stickers, and you never need to look at the back or the left side."
     >
-      <h2>First the group, then three stickers</h2>
+      <h2>First find the group, then compare three stickers</h2>
       <ol>
         <li>
-          <strong>Yellow gives the group.</strong> You can do this already.
+          <strong>Find the group.</strong> Look at the yellow stickers, as you did before.
         </li>
         <li>
-          <strong>Turn the top to the group's angle.</strong> Always the same one, so your eyes learn where to go.
+          <strong>Turn the top to the correct position for that group.</strong> Always use the same position, so you always
+          look in the same places.
         </li>
         <li>
-          <strong>Compare.</strong> Take the first sticker. Is the second one the same colour, the opposite colour, or
-          one of the other two? Then the same for the third.
+          <strong>Compare the stickers.</strong> Look at sticker 1. Is sticker 2 the same colour, the opposite colour, or
+          another colour? Then ask the same question about sticker 3.
         </li>
       </ol>
       <p>
-        "Opposite" means green with blue, or red with orange. You never ask which colour a sticker is, only how two
-        stickers relate. So it works the same whatever way the top is turned, and there is nothing to relearn if you
-        ever change which colour you start with.
+        Opposite colours are green and blue, or red and orange. You do not need to remember which colours you see. You only
+        need to know if they are the same, opposite or something else. This works in every position of the top layer.
       </p>
 
       {CMLL_GROUPS.filter((g) => g.id !== 'o').map((g) => {
@@ -314,7 +322,8 @@ export function Recognition() {
             <figcaption className="border-b border-line px-5 py-3">
               <span className="font-semibold">{g.name}</span>
               <span className="mt-0.5 block text-[0.86rem] text-ink-2">
-                1 is {stickerWords(marks[0])}. Compare it with 2, {stickerWords(marks[1])}, and 3, {stickerWords(marks[2])}.
+                Sticker 1 is {stickerWords(marks[0])}. Compare it with sticker 2, {stickerWords(marks[1])}, and sticker 3,{' '}
+                {stickerWords(marks[2])}.
               </span>
             </figcaption>
             <div className="grid grid-cols-2 gap-x-2 gap-y-4 p-4 sm:grid-cols-3 wide:grid-cols-6">
@@ -337,15 +346,14 @@ export function Recognition() {
         )
       })}
       <p>
-        The O group is the "place" step you know: compare the two front corners. Opposite colours in front means
-        diagonals swap; anything else means neighbours swap.
+        You already know how to solve the O group from the second look. To recognise it, compare the two stickers on the front.
+        If they are opposite colours, swap the diagonal corners. If not, swap two corners that are next to each other.
       </p>
 
-      <Callout title="Other systems exist">
+      <Callout title="There are other ways to recognise cases">
         <p>
-          Many solvers recognise cases by whole patterns, such as bars, columns or slashes; that is where the case names
-          come from. Use the three stickers to start. The pattern will appear on its own once you have seen a case often
-          enough.
+          Many solvers look for bigger patterns, such as bars, columns or slashes. The names of the cases come from these
+          patterns. Start with the three stickers. After you see a case many times, you will recognise its pattern too.
         </p>
       </Callout>
     </LessonPage>
@@ -358,54 +366,54 @@ export function Memory() {
   return (
     <LessonPage
       path="/cmll/memory"
-      lead="Learning 42 sequences is not hard. Keeping them apart in week six is. A little order at the start saves most of the trouble."
+      lead="It is not very hard to learn 42 algorithms. It is harder to remember them all and not mix them up. A good plan helps."
     >
-      <h2>One group at a time, in this order</h2>
+      <h2>Learn one group at a time, in this order</h2>
       <ol>
         <li>
-          <strong>O</strong> (2 cases). You know both from two-look.
+          <strong>O</strong> (2 cases). You know both from the two-look method.
         </li>
         <li>
-          <strong>Sune and Anti-Sune</strong> (12). Learn a Sune case and its Anti-Sune partner together.
+          <strong>Sune and Anti-Sune</strong> (12 cases). Learn each Sune case together with its matching Anti-Sune case.
         </li>
         <li>
-          <strong>T, U, L</strong> (18). Mostly short, and built from the same few pieces.
+          <strong>T, U and L</strong> (18 cases). Most of them are short, and they use similar moves.
         </li>
         <li>
-          <strong>Pi</strong> (6).
+          <strong>Pi</strong> (6 cases).
         </li>
         <li>
-          <strong>H</strong> (4). Half as common as the others, so last.
+          <strong>H</strong> (4 cases). You see this group half as often as the others, so learn it last.
         </li>
       </ol>
       <p>
-        You can use a group in real solves as soon as you have all of its cases. Until then, two looks for the rest. There
-        is never a time when you cannot finish a solve.
+        When you know all the cases of a group, start to use it in your solves. For the other groups, keep using two looks. So
+        you can always finish the cube.
       </p>
 
-      <h2>A new sequence, from page to fingers</h2>
+      <h2>How to learn a new algorithm</h2>
       <ol>
-        <li>Watch it on the cube in the <Link to="/cmll/cases">case list</Link>. See what happens to the blocks.</li>
+        <li>Watch it in the <Link to="/cmll/cases">case list</Link>. See how the blocks open and close.</li>
         <li>
-          Say it in pieces of three or four turns, not letter by letter. <Alg>R U R' U'</Alg> is one word.
+          Learn it in small parts of three or four moves. For example, remember <Alg>R U R' U'</Alg> as one part.
         </li>
-        <li>Turn it slowly ten times without looking at the text.</li>
-        <li>Set the case up again and solve it, so your hands meet it from the picture and not from the last sequence.</li>
-        <li>Mark it as "Learning" and let the trainer bring it back.</li>
+        <li>Turn it slowly ten times without reading it.</li>
+        <li>Set up the case again. Look at the pattern first, and then solve it.</li>
+        <li>Mark it as "Learning". Then you can practise it in the trainer.</li>
       </ol>
-      <p>Two or three new cases a day is plenty. The whole set takes most people one to two months.</p>
+      <p>Two or three new cases a day are enough. Most people need one or two months to learn all of them.</p>
 
-      <h2>Keeping them</h2>
+      <h2>How to remember them</h2>
       <p>
-        The trainer shows cases you missed more often and settled ones less often. Ten minutes a day keeps everything
-        alive. A case is "Known" when you have recognised and turned it from memory on three different days.
+        The trainer shows you the cases that you missed more often. Practise for ten minutes a day. Mark a case as "Known" when
+        you solved it from memory on three different days.
       </p>
 
       <Callout tone="warn">
         <p>
-          Changing a sequence because a faster one was posted somewhere. Two sequences for one case get mixed up under
-          pressure. Change only if yours hurts your hands or needs a regrip, and then drill the new one until the old
-          one is gone.
+          Do not change an algorithm only because someone says that another one is faster. If you know two algorithms for the
+          same case, you can mix them up in a solve. Change it only if it is uncomfortable for your hands. Then practise the new
+          one until you no longer use the old one.
         </p>
       </Callout>
     </LessonPage>

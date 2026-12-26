@@ -41,7 +41,7 @@ export function Cases() {
   return (
     <LessonPage
       path="/cmll/cases"
-      lead="All 42 corner cases with up to three sequences each. Mark the ones you are learning, and the trainer will drill exactly those."
+      lead="All 42 corner cases, with up to three algorithms for each one. Mark the cases that you are learning. Then you can practise only those in the trainer."
     >
       <div className="wide-block">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -97,18 +97,18 @@ export function Cases() {
         />
       </div>
       <p className="text-[0.88rem] text-ink-3">
-        Names, viewing angles and sequences are from{' '}
+        The names, positions and algorithms are from{' '}
         <a href="https://speedcubedb.com/a/3x3/CMLL" target="_blank" rel="noreferrer">
           SpeedCubeDB
         </a>
-        . Four names there cover two cases each; here they are numbered 1 and 2. Every sequence shown has been checked by
-        this app to solve the corners and keep both blocks.
+        . On that site, four names are used for two cases each. Here we number them 1 and 2. This app has checked that every
+        algorithm solves the corners and does not break the blocks.
       </p>
     </LessonPage>
   )
 }
 
-const ANSWER = { same: 'the same colour', opposite: 'the opposite colour', neighbour: 'neither the same nor opposite' }
+const ANSWER = { same: 'the same colour', opposite: 'the opposite colour', neighbour: 'another colour (not the same, not opposite)' }
 
 function CaseCard({
   kase,
@@ -134,6 +134,7 @@ function CaseCard({
           mask={STEP_MASKS.cmll}
           home="right"
           speed={2.4}
+          pace={session.pace}
           label={caseTitle(kase)}
           className="h-[320px]"
         />
@@ -141,14 +142,14 @@ function CaseCard({
           <button type="button" className="btn btn-quiet" disabled={!session.moves.length} onClick={session.restart}>
             Start over
           </button>
-          <span className="text-[0.82rem] text-ink-3">You can also turn the cube with the keyboard.</span>
+          <span className="text-[0.82rem] text-ink-3">You can also use your keyboard to turn the cube.</span>
         </div>
       </div>
       <div className="flex flex-col gap-4 p-5 wide:pl-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="!mt-0 text-[1.2rem] font-semibold">{caseTitle(kase)}</h3>
           <Segmented
-            label="Your progress on this case"
+            label="How well you know this case"
             value={status}
             onChange={onStatus}
             options={(Object.keys(STATUS_LABEL) as CaseStatus[]).map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
@@ -158,7 +159,7 @@ function CaseCard({
           <div className="flex flex-wrap items-center gap-4">
             <CornerDiagram corners={corners} size={144} marks={marks} label="Stickers to compare" />
             <div className="min-w-0 flex-1 basis-56 text-[0.92rem] text-ink-2">
-              <p>Compare with sticker 1, {stickerWords(marks[0])}:</p>
+              <p>Compare these with sticker 1, {stickerWords(marks[0])}:</p>
               <ul className="mt-1 !list-none !pl-0">
                 {marks.slice(1).map((m, i) => (
                   <li key={m.join()}>

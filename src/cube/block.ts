@@ -306,6 +306,9 @@ export const FACE_WORD: Record<Face, string> = {
   R: 'right',
 }
 
+/** "red facing up": the way a sticker looks. */
+export const FACING: Record<Face, string> = { ...FACE_WORD, U: 'up', D: 'down' }
+
 /** "top-front edge", "bottom-right-back corner"... */
 export function positionWords(position: string): string {
   const order: Face[] = ['U', 'D', 'F', 'B', 'L', 'R']

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Travel } from '../cube/insight'
 import type { PieceMask } from '../cube/mask'
 import { useStored } from '../lib/storage'
 import { Segmented } from './Bits'
@@ -28,6 +29,10 @@ export interface CubeStageProps {
   /** Which side is the natural one for this step. */
   home?: CameraSide
   speed?: number
+  /** Milliseconds per quarter turn while a sequence plays. */
+  pace?: number
+  /** Arrows for pieces that are about to move. */
+  arrows?: readonly Travel[]
   label?: string
   /** Extra controls shown in the stage's toolbar. */
   tools?: ReactNode
@@ -35,7 +40,7 @@ export interface CubeStageProps {
 }
 
 /** The navy mat with a cube on it and the controls for looking at it. */
-export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, label, tools, className = '' }: CubeStageProps) {
+export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, label, tools, className = '' }: CubeStageProps) {
   const [view, setView] = useViewPrefs(home)
   const shownSide = side ?? view.side
   return (
@@ -48,6 +53,8 @@ export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, l
           side={shownSide}
           hints={view.hints}
           speed={speed}
+          pace={pace}
+          arrows={arrows}
           label={label}
           className="absolute inset-0"
         />

@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BLOCKS, PIECE, blockCoord, blockStateFromCoord, type BlockId, type PieceId } from '../../cube/block'
+import { BLOCKS, PIECE, applyCodeMove, blockCoord, blockStateFromCoord, type BlockId, type PieceId } from '../../cube/block'
 import { BLOCK_FAMILIES, type BlockSolution } from '../../cube/blockSolver'
 import { readFeatures } from '../../cube/features'
+import { easiestToSee, explain, type Travel } from '../../cube/insight'
 import { MASK_LABEL, blockMask, buildMask, FB_NAMES, type MaskMode } from '../../cube/mask'
+import { parseAlg } from '../../cube/moves'
+import { tidy } from '../../cube/readAlg'
+import { byEase, findStarts, type RatedStart } from '../../cube/starts'
 import { fullScrambleFor, randomFullScramble } from '../../cube/scramble'
+import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
+import { useGuide } from '../../lib/useGuide'
 import { usePuzzle } from '../../lib/usePuzzle'
 import { useSession } from '../../lib/useSession'
 import { useSolver } from '../../solver/client'
@@ -13,6 +19,8 @@ import { Alg, Key, Segmented } from '../Bits'
 import { BlockMap, BlockMapLegend } from '../BlockMap'
 import { CubeStage } from '../CubeStage'
 import { BigNumber, InlineLink, MovesBar, Notice, Panel, ScrambleBar, Setting, SolutionList, Toggle, TrainerPage } from './Layout'
+import { GuidePanel } from './GuidePanel'
+import { ScrambleHistory } from './ScrambleHistory'
 import { Solutions } from './Solutions'
 import {
   EMPTY_STATS,
@@ -40,7 +48,38 @@ interface Settings {
 
 const DEFAULTS: Settings = { level: 3, scramble: 'short', mask: 'block', coach: true, goal: 'block' }
 
+/** The settings that decide what a scramble is like, as saved with it. */
+const kindOf = (s: Settings, plus: boolean) => (plus ? 'plus' : `${s.level}/${s.scramble}`)
+
+function settingsOf(kind: string): Partial<Settings> {
+  if (kind === 'plus') return { goal: 'plus' }
+  const [level, scramble] = kind.split('/')
+  return {
+    goal: 'block',
+    level: Number(level) || (level as Level),
+    scramble: scramble === 'full' ? 'full' : 'short',
+  }
+}
+
+function kindLabel(kind: string): string {
+  const { goal, level, scramble } = settingsOf(kind)
+  if (goal === 'plus') return 'block and next edge'
+  const what =
+    typeof level === 'number'
+      ? `${level} ${level === 1 ? 'move' : 'moves'}`
+      : level === 'frontPair'
+        ? 'last pair, front'
+        : level === 'backPair'
+          ? 'last pair, back'
+          : 'like a real scramble'
+  return scramble === 'full' ? `${what}, whole cube` : what
+}
+
 interface Case {
+  /** Its entry in the saved scrambles. */
+  id: string
+  /** Solved on an earlier visit, so it no longer counts. */
+  repeat: boolean
   scramble: string[]
   coord: number
   distance: number
@@ -51,6 +90,7 @@ const SQUARE: Record<'frontPair' | 'backPair', PieceId[]> = {
   frontPair: ['DR', 'DRB', 'BR'],
   backPair: ['DR', 'DRF', 'FR'],
 }
+const NO_ARROWS: Travel[] = []
 const COLOR = { fb: 'var(--color-st-red)', sb: 'var(--color-st-orange)' }
 const PLUS_MASK = buildMask({ bright: [...FB_NAMES, 'DR'], dim: ['U', 'D', 'F', 'B', 'R'], rest: 'ignored' })
 
@@ -78,48 +118,65 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const plusGoal = block === 'fb' && settings.goal === 'plus'
   const statsKey = plusGoal ? 'plus' : levelKey(level)
 
+  const scrambles = useScrambles(block)
+  const { add, last, select, change } = scrambles
+  const kind = kindOf(settings, plusGoal)
+
   const restartRef = useRef<() => void>(() => {})
+  const closeGuide = useRef<() => void>(() => {})
+  /** Put a saved scramble on the cube. */
+  const show = useCallback(
+    async (entry: SavedScramble) => {
+      if (!puzzle || !ready) return
+      const id = ++request.current
+      setFailed(null)
+      try {
+        const scramble = parseAlg(entry.scramble)
+        const coord = blockCoord(puzzle.blockState(block, scramble))
+        let [distance] = await solver.distances([coord])
+        let together: BlockSolution[] | null = null
+        if (plusGoal) {
+          together = await solver.plusEdge(coord, puzzle.blockState('sb', scramble).edges[0])
+          distance = together[0]?.moves.length ?? distance
+        }
+        if (id !== request.current) return
+        restartRef.current()
+        closeGuide.current()
+        setKase({ id: entry.id, scramble, coord, distance, repeat: entry.result !== undefined })
+        setAnalysis(null)
+        setPlus(together)
+        setRevealed(false)
+        setAided(entry.helped ?? false)
+        setHint(null)
+        setRecorded(false)
+        if (distance === 0) return
+        const a = await solver.analyze(coord, 1, 16)
+        if (id === request.current) setAnalysis(a)
+      } catch (err) {
+        if (id === request.current) setFailed(err instanceof Error ? err.message : String(err))
+      }
+    },
+    [puzzle, ready, solver, block, plusGoal],
+  )
   const newCase = useCallback(async () => {
     if (!puzzle || !ready) return
     const id = ++request.current
     setFailed(null)
     try {
-      let next: Case
-      let together: BlockSolution[] | null = null
+      let scramble: string[]
       if (plusGoal || (block === 'fb' && level === 'real' && scrambleStyle === 'full')) {
-        const scramble = await randomFullScramble()
-        const coord = blockCoord(puzzle.fbState(scramble))
-        let [distance] = await solver.distances([coord])
-        if (plusGoal) {
-          together = await solver.plusEdge(coord, puzzle.blockState('sb', scramble).edges[0])
-          distance = together[0]?.moves.length ?? distance
-        }
-        next = { scramble, coord, distance }
+        scramble = await randomFullScramble()
       } else {
         const drill = level === 'frontPair' || level === 'backPair' ? SQUARE[level] : undefined
         const picked = await solver.randomCase(typeof level === 'number' ? level : null, drill)
-        const scramble =
-          scrambleStyle === 'full'
-            ? await fullScrambleFor(puzzle, blockStateFromCoord(picked.coord), block)
-            : picked.scramble
-        next = { scramble, coord: picked.coord, distance: picked.distance }
+        scramble =
+          scrambleStyle === 'full' ? await fullScrambleFor(puzzle, blockStateFromCoord(picked.coord), block) : picked.scramble
       }
-      if (id !== request.current) return
-      restartRef.current()
-      setKase(next)
-      setAnalysis(null)
-      setPlus(together)
-      setRevealed(false)
-      setAided(false)
-      setHint(null)
-      setRecorded(false)
-      if (next.distance === 0) return
-      const a = await solver.analyze(next.coord, 1, 16)
-      if (id === request.current) setAnalysis(a)
+      if (id === request.current) await show(add(scramble, kind))
     } catch (err) {
       if (id === request.current) setFailed(err instanceof Error ? err.message : String(err))
     }
-  }, [puzzle, ready, solver, block, level, scrambleStyle, plusGoal])
+  }, [puzzle, ready, solver, block, level, scrambleStyle, plusGoal, kind, show, add])
 
   const [locked, setLocked] = useState(false)
   const session = useSession({
@@ -133,9 +190,17 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   }, [restart])
 
   useEffect(() => {
-    // Making a case is asynchronous; state changes only once it is ready.
-    void newCase()
-  }, [newCase])
+    // Come back to the scramble this page was left with; other settings start a new one.
+    // Either way state changes only once the case is ready.
+    const entry = last()
+    void (entry?.kind === kind ? show(entry) : newCase())
+  }, [newCase, show, last, kind])
+  const openSaved = (entry: SavedScramble) => {
+    select(entry.id)
+    // With other settings the effect above opens it, once they are in place.
+    if (entry.kind === kind) void show(entry)
+    else setSettings({ ...settings, ...settingsOf(entry.kind) })
+  }
 
   /* ---------------- where the block is right now ---------------- */
 
@@ -177,14 +242,23 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   if (finished !== locked) setLocked(finished)
   if (finished && !recorded) {
     setRecorded(true)
-    setStats((prev) => recordSolve(prev, statsKey, count - kase.distance, aided))
+    if (!kase.repeat) setStats((prev) => recordSolve(prev, statsKey, count - kase.distance, aided))
   }
+  const result =
+    recorded && kase && !kase.repeat ? `${aided ? 'solved with help' : 'solved'} in ${count}, shortest ${kase.distance}` : null
+  const kaseId = kase?.id
+  useEffect(() => {
+    if (kaseId && result) change(kaseId, { result })
+  }, [kaseId, result, change])
   if (!finished && recorded && moves.length === 0) setRecorded(false)
 
   const help = () => {
-    if (!recorded) setAided(true)
+    if (recorded || !kase) return
+    setAided(true)
+    change(kase.id, { helped: true })
   }
   const playSolution = (solution: readonly string[]) => {
+    if (kase && !recorded) change(kase.id, { helped: true })
     setAided(true)
     session.play(solution, 'start')
   }
@@ -198,12 +272,78 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     if (move) setHint({ at: moves.length, move })
   }
 
+  /* ---------------- learning to see it ---------------- */
+
+  const guided = block === 'fb' && !plusGoal
+  const [pairLit, setPairLit] = useState<PieceId[] | null>(null)
+  const { guide, begin, stop } = useGuide({ puzzle, block, state, moves })
+  useEffect(() => {
+    closeGuide.current = stop
+  }, [stop])
+  // Beside the cube on wide screens, right below it on narrow ones; one of the two is always hidden.
+  const guideBeside = useRef<HTMLDivElement>(null)
+  const guideBelow = useRef<HTMLDivElement>(null)
+
+  const guideFromHere = async () => {
+    if (!puzzle || !state || coordNow === null) return
+    help()
+    setPairLit(null)
+    const id = request.current
+    const after = (path: readonly string[]) =>
+      blockCoord(path.reduce((s, m) => applyCodeMove(s, puzzle.codeMove(m)), state))
+    // Which pair to join first: count the turns for each, and how long the block gets with it.
+    const starts: RatedStart[] = []
+    for (const start of findStarts(puzzle, state, block)) {
+      const rest = await solver.distances(start.paths.map(after))
+      const least = Math.min(...rest)
+      starts.push({ ...start, total: start.turns + least, paths: start.paths.filter((_, i) => rest[i] === least) })
+    }
+    starts.sort(byEase)
+    // Solutions that begin by joining that pair, and keep it joined to the end.
+    const [first] = starts
+    const routes: string[][] = []
+    for (const path of first.paths.slice(0, 6)) {
+      const { solutions } = await solver.analyze(after(path), 0, 40)
+      for (const s of solutions) {
+        const whole = [...path, ...s.moves]
+        if (tidy(whole).length === whole.length) routes.push(whole)
+      }
+    }
+    const fitting = routes.filter((r) => {
+      const step = explain(puzzle, state, r, block)[0]
+      const together = [...step.parts, ...step.built].some((p) => first.pieces.every((x) => p.pieces.includes(x)))
+      return first.turns === 0 ? together : step.turns.length === first.turns && first.pieces.every((x) => step.pieces.includes(x))
+    })
+    const best = easiestToSee(puzzle, state, fitting.length > 0 ? fitting : routes, block)
+    if (best && id === request.current) begin(best, state, moves, fitting.length > 0 ? starts : [])
+  }
+  const explainSolution = (solution: readonly string[]) => {
+    if (!puzzle || !kase) return
+    help()
+    restart()
+    begin(solution, puzzle.blockState(block, kase.scramble), [])
+    for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
+  }
+  // The parts of this step, plus everything built so far: it must stay in sight to be kept together.
+  const lit =
+    guide?.next && !done
+      ? [
+          ...(guide.clue > 1 ? guide.next.pieces : guide.steps[guide.step].pieces),
+          ...guide.steps[guide.step].built.flatMap((p) => p.pieces),
+        ]
+      : null
+  const litKey = (guide?.choosing ? pairLit : lit)?.join() ?? ''
+  const arrows = guide?.next && guide.clue > 1 && !guide.choosing && !playing && !hovered ? guide.next.arrows : NO_ARROWS
+
   const mask = useMemo(
     () =>
-      plusGoal && !hovered && settings.mask === 'block'
+      litKey && !hovered
+        ? // The rest of the block stays in sight, darker, so that nothing seems to be missing.
+          blockMask(block, 'block', [...litKey.split(','), def.side])
+        : plusGoal && !hovered && settings.mask === 'block'
         ? PLUS_MASK
         : blockMask(block, settings.mask, hovered ? [hovered, def.side] : undefined),
-    [settings.mask, hovered, block, def.side, plusGoal],
+    [settings.mask, hovered, block, def.side, plusGoal, litKey],
   )
 
   if (error) {
@@ -215,6 +355,20 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     )
   }
 
+  const guidePanel = guided ? (
+    <GuidePanel
+      block={block}
+      state={state}
+      guide={guide}
+      onLight={setPairLit}
+      shortest={distanceNow}
+      ready={coordNow !== null && !done}
+      busy={playing}
+      onBegin={() => void guideFromHere()}
+      onTurn={(m) => session.play(m)}
+    />
+  ) : null
+
   const target = plusGoal ? 'Block and edge' : 'Block'
   return (
     <TrainerPage
@@ -224,12 +378,13 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       intro={
         block === 'fb' ? (
           <>
-            Pick how many moves from solved the block should be. Find the solution in your head first, then turn it and
-            compare with the shortest ones. New here? Start with <InlineLink to="/first-block/the-block">Meet the block</InlineLink>.
+            Choose how many moves the block needs. Try to find the solution before you turn the cube. Then compare it with
+            the shortest solutions. If you are new, start with <InlineLink to="/first-block/the-block">Meet the block</InlineLink>.
           </>
         ) : (
           <>
-            The First Block is already done and only R, r, U and M turns work, so it stays done. New here? Start with{' '}
+            The First Block is already done. Only R, r, U and M turns work here, so you cannot break it. If you are new,
+            start with{' '}
             <InlineLink to="/second-block/four-turns">Five pieces, four turns</InlineLink>.
           </>
         )
@@ -238,11 +393,11 @@ export function BlockTrainer({ block }: { block: BlockId }) {
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           {plusGoal ? (
             <p className="max-w-[34rem] text-[0.92rem] text-ink-2">
-              Whole-cube scrambles. Solve the First Block and the white-orange edge at the bottom-right together: the
-              plan experienced solvers make in inspection.
+              These are full scrambles. Solve the First Block and the white-orange edge at the bottom-right together. Many
+              fast solvers plan both before they start.
             </p>
           ) : (
-            <Setting label="Moves from solved">
+            <Setting label="Number of moves to solve">
               <LevelPicker
                 block={block}
                 level={level}
@@ -299,57 +454,64 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 ? `Could not make a case: ${failed}`
                 : ready
                   ? 'Making a case...'
-                  : `Mapping all ${block === 'fb' ? '5,322,240' : '1,088,640'} block positions, ${Math.round(progress * 100)}%`
+                  : `Getting ready: checking ${block === 'fb' ? '5,322,240' : '1,088,640'} block positions, ${Math.round(progress * 100)}%`
             }
-          />
+          >
+            <ScrambleHistory scrambles={scrambles} label={(e) => kindLabel(e.kind)} onOpen={openSaved} disabled={!ready} />
+          </ScrambleBar>
           <CubeStage
             scramble={kase?.scramble.join(' ') ?? ''}
             moves={moves}
             mask={mask}
             home={block === 'fb' ? 'left' : 'right'}
             speed={3.2}
+            pace={session.pace}
+            arrows={arrows}
             label="Scrambled cube"
             className="h-[24rem] wide:h-[29rem]"
           />
+          {guidePanel && <div className="scroll-mt-4 wide:hidden" ref={guideBelow}>{guidePanel}</div>}
           <MovesBar session={session} onNew={() => void newCase()} ready={ready}>
             {finished && kase && (
               <Notice tone={aided ? 'plain' : count <= kase.distance ? 'good' : 'more'}>
                 {aided
-                  ? `${target} solved with help in ${count} moves. Press Start over and try it from memory.`
+                  ? `${target} solved with help in ${count} moves. Press Start over and try it again without help.`
                   : count <= kase.distance
-                    ? `Solved in ${count}, the shortest possible.`
-                    : `Solved in ${count}. The shortest is ${kase.distance}, so ${count - kase.distance} to shave off.`}
+                    ? `Solved in ${count} moves. That is the fewest possible.`
+                    : `Solved in ${count} moves. The shortest solution has ${kase.distance}.`}
+                {kase.repeat && ' You solved this one before, so it does not change your record.'}
               </Notice>
             )}
             {features && !features.centerHome && (
               <Notice tone="more">
-                The {def.color} centre has left the {def.side === 'L' ? 'left' : 'right'} side, so the block cannot be
-                judged. Undo the last move, or turn the cube back.
+                The {def.color} centre is not on the {def.side === 'L' ? 'left' : 'right'} side now, so the app cannot check
+                the block. Undo the last move, or turn the cube back.
               </Notice>
             )}
           </MovesBar>
           <div className="rounded-xl border border-line bg-white p-4">
             <MovePad rows={block === 'fb' ? FB_PAD : SB_PAD} onMove={session.turn} disabled={locked || playing || !kase} />
             <p className="mt-3 text-[0.8rem] text-ink-3">
-              The small letter on each button is its keyboard key.
+              The small letter on each button is the key on your keyboard.
               {block === 'fb' && (
                 <>
                   {' '}
                   Rotate the cube with <Key>T</Key> (x) and <Key>B</Key> (x').
                 </>
               )}{' '}
-              The full list is on the <InlineLink to="/basics/notation">notation page</InlineLink>.
+              See all keys on the <InlineLink to="/basics/notation">notation page</InlineLink>.
             </p>
           </div>
         </>
       }
       right={
         <>
+          {guidePanel && <div className="hidden scroll-mt-4 wide:block" ref={guideBeside}>{guidePanel}</div>}
           <Panel
             title="The block right now"
             aside={
               <Toggle checked={settings.coach} onChange={(on) => setSettings({ ...settings, coach: on })}>
-                Live feedback
+                Show my progress
               </Toggle>
             }
           >
@@ -360,11 +522,11 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                   <div>
                     <BigNumber value={done ? '0' : (distanceNow ?? '–')} unit={distanceNow === 1 && !done ? 'move to go' : 'moves to go'} />
                     <p className="mt-1.5 text-[0.86rem] text-ink-2">
-                      {features ? `${features.solvedCount} of 5 pieces home` : ''}
-                      {kase && `, started at ${kase.distance}`}
+                      {features ? `${features.solvedCount} of 5 pieces in place` : ''}
+                      {kase && `. You started with ${kase.distance} to go.`}
                     </p>
                     {plusGoal && (
-                      <p className="text-[0.86rem] text-ink-2">White-orange edge: {extraHome ? 'home' : 'not home yet'}</p>
+                      <p className="text-[0.86rem] text-ink-2">White-orange edge: {extraHome ? 'in place' : 'not in place yet'}</p>
                     )}
                   </div>
                 </div>
@@ -374,13 +536,13 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 {state && features && (
                   <div className="mt-3">
                     <PieceFinder block={block} state={state} features={features} onHover={setHovered} />
-                    <p className="mt-1.5 text-[0.78rem] text-ink-3">Point at a piece to light only that one on the cube.</p>
+                    <p className="mt-1.5 text-[0.78rem] text-ink-3">Move your mouse over a piece to see only that piece on the cube.</p>
                   </div>
                 )}
               </>
             ) : (
               <p className="text-[0.88rem] text-ink-3">
-                Feedback is hidden, like a real solve. You will still be told when the block is done.
+                Your progress is hidden, like in a real solve. You will still see a message when the block is done.
               </p>
             )}
           </Panel>
@@ -410,11 +572,11 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             </div>
             {hint && hint.at === moves.length && !done && (
               <p className="mt-3 text-[0.92rem]">
-                From here, a shortest solution starts with <Alg>{hint.move}</Alg>
+                From here, you can start with <Alg>{hint.move}</Alg>
               </p>
             )}
             {aided && !recorded && (
-              <p className="mt-2 text-[0.8rem] text-ink-3">This case no longer counts towards your record.</p>
+              <p className="mt-2 text-[0.8rem] text-ink-3">You used help, so this one does not count for your record.</p>
             )}
             {revealed && analysis && puzzle && kase && (
               <div className="mt-4 flex flex-col gap-5 border-t border-line pt-4">
@@ -433,6 +595,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                     puzzle={puzzle}
                     scramble={kase.scramble}
                     onPlay={playSolution}
+                    onExplain={guided ? explainSolution : undefined}
                   />
                 )}
               </div>

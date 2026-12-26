@@ -74,7 +74,16 @@ export function InlineLink({ to, children }: { to: string; children: ReactNode }
   )
 }
 
-export function ScrambleBar({ scramble, waiting }: { scramble: readonly string[] | null; waiting: ReactNode }) {
+export function ScrambleBar({
+  scramble,
+  waiting,
+  children,
+}: {
+  scramble: readonly string[] | null
+  waiting: ReactNode
+  /** The list of earlier scrambles. */
+  children?: ReactNode
+}) {
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
       <p className="text-[0.8rem] font-medium text-ink-3">Scramble (yellow on top, green in front)</p>
@@ -83,6 +92,7 @@ export function ScrambleBar({ scramble, waiting }: { scramble: readonly string[]
       ) : (
         <p className="mt-1 text-ink-3">{waiting}</p>
       )}
+      {children}
     </div>
   )
 }

@@ -129,8 +129,8 @@ export function BlockMap({ block = 'fb', features, only, highlight, onPick, widt
 function describe(f: BlockFeatures | null, block: BlockId): string {
   const name = block === 'fb' ? 'First Block' : 'Second Block'
   if (!f) return `${name} diagram`
-  if (f.done) return `${name}: all five pieces home`
-  return `${name}: ${f.solvedCount} of 5 pieces home`
+  if (f.done) return `${name}: all five pieces in place`
+  return `${name}: ${f.solvedCount} of 5 pieces in place`
 }
 
 export function BlockMapLegend({ block = 'fb' }: { block?: BlockId }) {
@@ -143,12 +143,12 @@ export function BlockMapLegend({ block = 'fb' }: { block?: BlockId }) {
   )
   return (
     <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.78rem] text-ink-3">
-      {item(<span className="inline-block size-3 rounded-[3px]" style={{ background: color }} />, 'home')}
+      {item(<span className="inline-block size-3 rounded-[3px]" style={{ background: color }} />, 'in place')}
       {item(
         <span className="inline-block size-3 rounded-[3px] border-[2.5px] bg-white" style={{ borderColor: color }} />,
-        'joined, not home',
+        'joined, but not in place',
       )}
-      {item(<span className="inline-block size-3 rounded-[3px] bg-masked" />, 'loose')}
+      {item(<span className="inline-block size-3 rounded-[3px] bg-masked" />, 'not joined')}
     </p>
   )
 }

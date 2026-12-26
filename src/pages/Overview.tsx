@@ -8,18 +8,18 @@ export default function Overview() {
   return (
     <div className="mx-auto max-w-[66rem]">
       <header className="max-w-[46rem]">
-        <h1 className="text-[2.7rem] leading-[1.05] font-bold wide:text-[3.6rem]">Learn Roux one block at a time</h1>
+        <h1 className="text-[2.7rem] leading-[1.05] font-bold wide:text-[3.6rem]">Learn the Roux method step by step</h1>
         <p className="mt-5 text-[1.2rem] leading-[1.5] text-ink-2">
-          Roux solves the cube in four steps: a block on the left, a block on the right, the top corners, and the six
-          edges that remain. Most of it is understood rather than memorised. This course teaches each step with a cube
-          you can turn, and it starts where your speed is decided: the first block.
+          Roux solves the cube in four steps: a block on the left, a block on the right, the top corners and the last six
+          edges. You need to memorise only a few moves. In this course you learn each step on a cube that you can turn on
+          the screen.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/basics/what-is-roux" className="btn btn-primary">
-            Start with what Roux is
+            Start: what is Roux?
           </Link>
           <Link to="/solve/example" className="btn">
-            Watch a whole solve, explained
+            Watch a full solve
           </Link>
         </div>
       </header>
@@ -27,8 +27,8 @@ export default function Overview() {
       <section className="mt-10">
         <h2 className="text-[1.3rem] font-semibold">The four steps</h2>
         <p className="mt-1 mb-4 max-w-[42rem] text-[0.95rem] text-ink-2">
-          Pick a step to see which pieces it solves. Everything that does not matter yet is grey, here and in every
-          lesson. The cube is held the same way throughout: yellow on top, green in front, red on the left.
+          Choose a step to see which pieces it solves. The pieces that you do not need yet are grey. In every lesson, hold
+          the cube with yellow on top, green in front and red on the left.
         </p>
         <StepsCube />
       </section>

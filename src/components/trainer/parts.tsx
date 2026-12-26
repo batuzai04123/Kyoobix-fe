@@ -1,4 +1,4 @@
-import { BLOCKS, FACE_WORD, locatePiece, type BlockId, positionWords, type PieceId, type BlockState } from '../../cube/block'
+import { BLOCKS, FACING, locatePiece, type BlockId, positionWords, type PieceId, type BlockState } from '../../cube/block'
 import { joinedGroups, type BlockFeatures } from '../../cube/features'
 import { MOVE_TO_KEY } from '../../lib/keys'
 import { Piece } from '../Bits'
@@ -13,8 +13,8 @@ export interface PadRow {
 }
 
 export const FB_PAD: PadRow[] = [
-  { label: 'Free once the block is built', families: ['R', 'r', 'U', 'M'] },
-  { label: 'Touch the block', families: ['F', 'B', 'D', 'L'] },
+  { label: 'Turns that do not move the block', families: ['R', 'r', 'U', 'M'] },
+  { label: 'Turns that move the block', families: ['F', 'B', 'D', 'L'] },
 ]
 
 export function MovePad({
@@ -95,11 +95,11 @@ export function PieceFinder({
                 status === 'home' ? 'text-st-green' : status === 'joined' ? 'text-ink' : 'text-ink-3'
               }`}
             >
-              {status}
+              {status === 'home' ? 'in place' : status === 'joined' ? 'joined' : 'not joined'}
             </span>
             {!loc.solved && (
               <span className="col-span-2 text-[0.82rem] text-ink-3">
-                {positionWords(loc.position)}, {BLOCKS[block].color} facing {FACE_WORD[loc.sideFace]}
+                {positionWords(loc.position)}, {BLOCKS[block].color} facing {FACING[loc.sideFace]}
               </span>
             )}
           </li>
@@ -121,29 +121,29 @@ export function levelKey(level: Level): string {
 }
 
 const FB_NOTE: Record<string, string> = {
-  '1': 'One turn from done. Learn to see which face is off.',
-  '2': 'Two turns. Usually one piece or pair to slide in.',
-  '3': 'The size of a framework: aim to see these instantly. Target: 9 of 10 solved in three moves.',
-  '4': 'Still a framework. Target: half of them solved in four moves.',
-  '5': 'Past the frameworks: plan the first move or two, then finish from memory.',
-  '6': 'A fairly lucky real scramble. Plan the whole thing before turning.',
-  '7': 'The most common distance for a real scramble.',
-  '8': 'A hard block. Compare your plan with the shortest ones.',
-  '9': 'The worst that can happen: only 823 positions need nine moves.',
-  real: 'Positions as hard as real scrambles are: mostly six, seven or eight moves.',
+  '1': 'One turn to solve. Find the layer that is not in place.',
+  '2': 'Two turns to solve. Usually you only need to put in one piece or one pair.',
+  '3': 'Try to see the answer right away. Goal: solve 9 out of 10 in three moves.',
+  '4': 'Goal: solve half of these in four moves.',
+  '5': 'Plan the first one or two moves. Then finish it like a 3-move or 4-move block.',
+  '6': 'A little easier than most real scrambles. Plan all the moves before you turn.',
+  '7': 'Most real scrambles need this many moves.',
+  '8': 'A hard block. Compare your solution with the shortest ones.',
+  '9': 'The hardest level. Only 823 positions need nine moves.',
+  real: 'As hard as a real scramble. Most need six, seven or eight moves.',
 }
 
 const SB_NOTE: Record<string, string> = {
-  '1': 'One right-side turn from done.',
-  '2': 'Rare: two turns from done.',
-  '3': 'A pair waiting above its gap: right side up, slide it in, right side down. See it instantly.',
-  '4': 'The same insert with one turn first, usually to line the pair up.',
-  '5': 'Join the last pair, then insert it.',
-  '6': 'Find the last pair, or the bottom edge and a pair in one go.',
-  '7': 'About half a second block. Good for practising lookahead.',
-  real: 'What you meet after a real first block: mostly nine to twelve moves.',
-  frontPair: 'Everything home except the front pair. Every one of its positions, at random.',
-  backPair: 'Everything home except the back pair. Every one of its positions, at random.',
+  '1': 'One turn of the right layer to solve.',
+  '2': 'Two turns to solve. This is rare.',
+  '3': 'The pair is above its empty spot. Turn the right layer up, move the pair in, and turn the right layer down. Try to see this right away.',
+  '4': 'The same as level 3, but you need one more turn first. Usually that turn moves the pair above its spot.',
+  '5': 'Join the last pair, then put it in.',
+  '6': 'Solve the last pair, or solve the bottom edge and a pair together.',
+  '7': 'About half of a second block. Good for learning to find the next pieces while you turn.',
+  real: 'As hard as in a real solve. Most need nine to twelve moves.',
+  frontPair: 'Only the front pair is left to solve. You get a random position.',
+  backPair: 'Only the back pair is left to solve. You get a random position.',
 }
 export const LEVEL_NOTE: Record<BlockId, Record<string, string>> = { fb: FB_NOTE, sb: SB_NOTE }
 
@@ -208,7 +208,7 @@ export function LevelPicker({
         ))}
       </div>
       <p className="mt-2 text-[0.86rem] text-ink-2">
-        {LEVEL_NOTE[block][levelKey(level)] ?? 'Harder than most. Plan the first pair, then look for the next while you turn.'}
+        {LEVEL_NOTE[block][levelKey(level)] ?? 'Harder than most. Plan the first pair. Then look for the next pair while you turn.'}
         {typeof level === 'number' && histogram && <span className="text-ink-3"> ({share(level)}.)</span>}
       </p>
     </div>
@@ -266,7 +266,7 @@ export function StatsPanel({
     <div>
       {recent.length === 0 ? (
         <p className="text-[0.88rem] text-ink-3">
-          Solve a case without help and your record for this level starts here.
+          Solve one without help to start your record for this level.
         </p>
       ) : (
         <>
@@ -282,12 +282,12 @@ export function StatsPanel({
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.86rem]">
             <div>
-              <dt className="text-ink-3">Shortest possible</dt>
+              <dt className="text-ink-3">Solved in the fewest moves</dt>
               <dd className="text-[1.25rem] font-semibold">
                 {rate}%
                 {target !== undefined && (
                   <span className={`ml-2 text-[0.8rem] font-medium ${rate !== null && rate >= target ? 'text-st-green' : 'text-ink-3'}`}>
-                    target {target}%
+                    goal {target}%
                   </span>
                 )}
               </dd>
@@ -298,8 +298,8 @@ export function StatsPanel({
             </div>
           </dl>
           <p className="mt-2 text-[0.8rem] text-ink-3">
-            Last {recent.length} unaided {recent.length === 1 ? 'solve' : 'solves'} at this level. {s.solved} in total,{' '}
-            {s.aided} more with help.
+            Your last {recent.length} {recent.length === 1 ? 'solve' : 'solves'} without help at this level. Total: {s.solved} without
+            help, {s.aided} with help.
           </p>
           <button type="button" className="mt-2 text-[0.8rem] text-ink-3 underline underline-offset-2" onClick={onReset}>
             Clear this level's record

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { appendMove, countMoves, moveFamily } from '../cube/moves'
+import { TRAINER_PACE, waitAfter } from './cubeSpeed'
 import { KEY_TO_MOVE, isTypingTarget } from './keys'
 
-const PLAY_MS = 470
+/** A short breath before a sequence starts. */
+const LEAD_IN_MS = 300
 
 export interface Session {
   /** Every turn as made. */
@@ -11,6 +13,8 @@ export interface Session {
   merged: string[]
   count: number
   playing: boolean
+  /** Milliseconds per quarter turn when the last turn was played, not made by hand. */
+  pace: number | undefined
   turn: (move: string) => void
   undo: () => void
   /** Back to the scramble. */
@@ -37,35 +41,43 @@ export function useSession({
   const [moves, setMoves] = useState<string[]>([])
   const [queue, setQueue] = useState<string[]>([])
   const playing = queue.length > 0
+  /** The last turn played from a sequence; null once the reader takes over. */
+  const [played, setPlayed] = useState<string | null>(null)
 
   const turn = useCallback(
     (move: string) => {
       if (locked || playing) return
       if (families && !families.includes(moveFamily(move))) return
+      setPlayed(null)
       setMoves((m) => [...m, move])
     },
     [locked, playing, families],
   )
   const undo = useCallback(() => {
-    if (!playing) setMoves((m) => m.slice(0, -1))
+    if (playing) return
+    setPlayed(null)
+    setMoves((m) => m.slice(0, -1))
   }, [playing])
   const restart = useCallback(() => {
     setQueue([])
+    setPlayed(null)
     setMoves([])
   }, [])
   const play = useCallback((sequence: readonly string[], from: 'here' | 'start' = 'here') => {
     if (from === 'start') setMoves([])
+    setPlayed(null)
     setQueue([...sequence])
   }, [])
 
   useEffect(() => {
     if (queue.length === 0) return
     const id = window.setTimeout(() => {
+      setPlayed(queue[0])
       setMoves((m) => [...m, queue[0]])
       setQueue((q) => q.slice(1))
-    }, PLAY_MS)
+    }, played === null ? LEAD_IN_MS : waitAfter(played, TRAINER_PACE))
     return () => window.clearTimeout(id)
-  }, [queue])
+  }, [queue, played])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -95,5 +107,5 @@ export function useSession({
   }, [onNew, undo, restart, turn])
 
   const merged = useMemo(() => moves.reduce<string[]>(appendMove, []), [moves])
-  return { moves, merged, count: countMoves(merged), playing, turn, undo, restart, play }
+  return { moves, merged, count: countMoves(merged), playing, pace: played === null ? undefined : TRAINER_PACE, turn, undo, restart, play }
 }

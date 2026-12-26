@@ -13,6 +13,7 @@ import {
   Toggle,
   TrainerPage,
 } from '../../components/trainer/Layout'
+import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
 import { EMPTY_STATS, MovePad, StatsPanel, recordSolve, type PadRow, type Stats } from '../../components/trainer/parts'
 import {
   lseDistance,
@@ -27,7 +28,9 @@ import {
   type LseState,
 } from '../../cube/lse'
 import { STEP_MASKS } from '../../cube/mask'
+import { parseAlg } from '../../cube/moves'
 import { lseMask } from '../../lib/lseMask'
+import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useLse } from '../../lib/useLse'
 import { usePuzzle } from '../../lib/usePuzzle'
@@ -36,14 +39,14 @@ import { useSession } from '../../lib/useSession'
 type Part = '4a' | '4b' | '4c' | 'both' | 'all'
 
 const PARTS: Record<Part, { label: string; from: LseGoal | null; goal: LseGoal; ask: string }> = {
-  '4a': { label: 'Orient', from: null, goal: '4a', ask: 'Turn every edge the right way round.' },
+  '4a': { label: 'Fix bad edges', from: null, goal: '4a', ask: 'Make all six edges good.' },
   '4b': { label: 'Left and right', from: '4a', goal: '4b', ask: 'Put yellow-red and yellow-orange between their corners.' },
   '4c': { label: 'Middle slice', from: '4b', goal: '4c', ask: 'Solve the last four edges and the centres.' },
-  both: { label: 'Both at once', from: null, goal: '4b', ask: 'Orient, and place left and right, in as few moves as you can.' },
-  all: { label: 'All three', from: null, goal: '4c', ask: 'Finish the cube.' },
+  both: { label: 'Both at once', from: null, goal: '4b', ask: 'Fix the bad edges and solve the left and right edges. Use as few moves as you can.' },
+  all: { label: 'All three', from: null, goal: '4c', ask: 'Solve the rest of the cube.' },
 }
-const PART_NAME: Record<LseGoal, string> = { '4a': 'Orient', '4b': 'Left and right edges', '4c': 'Middle slice' }
-const PAD: PadRow[] = [{ label: 'The only two turns you need', families: ['M', 'U'] }]
+const PART_NAME: Record<LseGoal, string> = { '4a': 'Fix bad edges', '4b': 'Left and right edges', '4c': 'Middle slice' }
+const PAD: PadRow[] = [{ label: 'You need only these two turns', families: ['M', 'U'] }]
 const FAMILIES = ['M', 'U']
 const TARGETS: Record<string, number> = { '4a': 0.9, '4b': 0.9, '4c': 0.9 }
 
@@ -53,6 +56,8 @@ interface Settings {
   coach: boolean
 }
 interface Case {
+  id: string
+  repeat: boolean
   state: LseState
   scramble: string[]
 }
@@ -71,21 +76,39 @@ export default function Trainer() {
   const { goal, from, ask } = PARTS[part]
 
   const [locked, setLocked] = useState(false)
+  const scrambles = useScrambles('lse')
+  const { add, last, select, change } = scrambles
+  const show = useCallback(
+    (entry: SavedScramble) => {
+      const scramble = parseAlg(entry.scramble)
+      const state = puzzle && lseFromCube(puzzle.cube(scramble))
+      if (!state) return false
+      setCurrent({ id: entry.id, repeat: entry.result !== undefined, state, scramble })
+      setAided(entry.helped ?? false)
+      setRecorded(false)
+      setRevealed(false)
+      setHint(null)
+      return true
+    },
+    [puzzle],
+  )
   const next = useCallback(() => {
     if (!tables) return
-    const state = randomLse(tables, from, goal)
-    setCurrent({ state, scramble: lseScramble(tables, state) })
-    setAided(false)
-    setRecorded(false)
-    setRevealed(false)
-    setHint(null)
-  }, [tables, from, goal])
+    show(add(lseScramble(tables, randomLse(tables, from, goal)), part))
+  }, [tables, from, goal, part, show, add])
   const session = useSession({ families: FAMILIES, locked: locked || !current, onNew: next })
   const { moves, count, playing, restart } = session
   useEffect(() => {
-    // A new part, or the tables becoming ready, starts a fresh case.
-    next()
-  }, [next])
+    // Come back to the scramble this page was left with; another part starts a fresh one.
+    if (!puzzle || !tables) return
+    const entry = last()
+    if (entry?.kind !== part || !show(entry)) next()
+  }, [puzzle, tables, part, last, show, next])
+  const openSaved = (entry: SavedScramble) => {
+    select(entry.id)
+    if (entry.kind === part) show(entry)
+    else setSettings({ ...settings, part: entry.kind as Part })
+  }
   useEffect(() => {
     restart()
   }, [current, restart])
@@ -101,7 +124,17 @@ export default function Trainer() {
   if (finished !== locked) setLocked(finished)
   if (finished && !recorded && best !== null) {
     setRecorded(true)
-    setStats((prev) => recordSolve(prev, part, count - best, aided))
+    if (!current?.repeat) setStats((prev) => recordSolve(prev, part, count - best, aided))
+  }
+  const result = recorded && current && !current.repeat ? `${aided ? 'done with help' : 'done'} in ${count}, shortest ${best}` : null
+  const caseId = current?.id
+  useEffect(() => {
+    if (caseId && result) change(caseId, { result })
+  }, [caseId, result, change])
+  const help = () => {
+    if (recorded || !current) return
+    setAided(true)
+    change(current.id, { helped: true })
   }
 
   const solutions = useMemo(
@@ -126,7 +159,7 @@ export default function Trainer() {
 
   const eo = now && readOrientation(now)
   const play = (m: readonly string[]) => {
-    if (!recorded) setAided(true)
+    help()
     session.play(m, 'start')
   }
 
@@ -137,8 +170,8 @@ export default function Trainer() {
       title="Last Six Edges trainer"
       intro={
         <>
-          Blocks and corners are done; only M and U are left. Every position is equally likely, as in real solves. New here?
-          Start with <InlineLink to="/last-six-edges/whats-left">What is left</InlineLink>.
+          The blocks and corners are done. Now use only M and U turns. The positions are random, like in a real solve. If you
+          are new, start with <InlineLink to="/last-six-edges/whats-left">What is left</InlineLink>.
         </>
       }
       settings={
@@ -153,20 +186,28 @@ export default function Trainer() {
           </Setting>
           {(part === '4a' || part === 'both' || part === 'all') && (
             <Toggle checked={settings.light} onChange={(light) => setSettings({ ...settings, light })}>
-              Light up bad edges
+              Show bad edges
             </Toggle>
           )}
         </div>
       }
       left={
         <>
-          <ScrambleBar scramble={current?.scramble ?? null} waiting="Mapping all 184,320 positions..." />
+          <ScrambleBar scramble={current?.scramble ?? null} waiting="Getting ready: checking 184,320 positions...">
+            <ScrambleHistory
+              scrambles={scrambles}
+              label={(e) => PARTS[e.kind as Part]?.label ?? ''}
+              onOpen={openSaved}
+              disabled={!tables || !puzzle}
+            />
+          </ScrambleBar>
           <CubeStage
             scramble={current?.scramble.join(' ') ?? ''}
             moves={moves}
             mask={mask}
             home="right"
             speed={3.4}
+            pace={session.pace}
             label="Last six edges"
             className="h-[24rem] wide:h-[28rem]"
           />
@@ -174,10 +215,11 @@ export default function Trainer() {
             {finished && best !== null && (
               <Notice tone={aided ? 'plain' : count <= best ? 'good' : 'more'}>
                 {aided
-                  ? `Done with help in ${count} moves. Press Start over and try it from memory.`
+                  ? `Done with help in ${count} moves. Press Start over and try it again without help.`
                   : count <= best
-                    ? `Done in ${count}, the shortest possible.`
-                    : `Done in ${count}. The shortest is ${best}.`}
+                    ? `Done in ${count} moves. That is the fewest possible.`
+                    : `Done in ${count} moves. The shortest solution has ${best}.`}
+                {current?.repeat && ' You solved this one before, so it does not change your record.'}
               </Notice>
             )}
           </MovesBar>
@@ -192,28 +234,28 @@ export default function Trainer() {
             title={ask}
             aside={
               <Toggle checked={settings.coach} onChange={(coach) => setSettings({ ...settings, coach })}>
-                Live feedback
+                Show my progress
               </Toggle>
             }
           >
             {settings.coach ? (
               <>
                 <BigNumber value={done ? 0 : (togo ?? '–')} unit={togo === 1 && !done ? 'move to go' : 'moves to go'} />
-                {best !== null && <p className="mt-1.5 text-[0.86rem] text-ink-2">Started at {best}</p>}
+                {best !== null && <p className="mt-1.5 text-[0.86rem] text-ink-2">You started with {best} to go.</p>}
                 {eo && part !== '4b' && part !== '4c' && (
                   <p className="mt-2 text-[0.92rem]">
                     {!eo.centersReady
-                      ? "Green or blue is on top. One M or M' first; after that you can count bad edges."
+                      ? "Green or blue is on top. Turn M or M' first. Then you can count the bad edges."
                       : eo.badTop.length + eo.badBottom.length === 0
-                        ? 'Every edge is good.'
-                        : `Bad edges: ${eo.badTop.length} on top, ${eo.badBottom.length} at the bottom.${
-                            eo.badTop.length === 3 && eo.badBottom.length === 1 ? ' That is an arrow.' : ''
+                        ? 'All edges are good.'
+                        : `Bad edges: ${eo.badTop.length} on top, ${eo.badBottom.length} on the bottom.${
+                            eo.badTop.length === 3 && eo.badBottom.length === 1 ? ' This is an arrow.' : ''
                           }`}
                   </p>
                 )}
               </>
             ) : (
-              <p className="text-[0.88rem] text-ink-3">Feedback is hidden. You will still be told when it is done.</p>
+              <p className="text-[0.88rem] text-ink-3">Your progress is hidden. You will still see a message when you are done.</p>
             )}
           </Panel>
 
@@ -225,7 +267,7 @@ export default function Trainer() {
                 disabled={!tables || !now || done || playing}
                 onClick={() => {
                   if (!tables || !now) return
-                  if (!recorded) setAided(true)
+                  help()
                   const move = solveLse(tables, goal, now, 0, 1)[0]?.[0]
                   if (move) setHint({ at: moves.length, move })
                 }}
@@ -239,7 +281,7 @@ export default function Trainer() {
                 aria-expanded={revealed}
                 onClick={() => {
                   setRevealed(!revealed)
-                  if (!recorded) setAided(true)
+                  help()
                 }}
               >
                 {revealed ? 'Hide solutions' : 'Show solutions'}
@@ -247,11 +289,11 @@ export default function Trainer() {
             </div>
             {hint && hint.at === moves.length && !done && (
               <p className="mt-3 text-[0.92rem]">
-                From here, a shortest solution starts with <Alg>{hint.move}</Alg>
+                From here, you can start with <Alg>{hint.move}</Alg>
               </p>
             )}
             {aided && !recorded && (
-              <p className="mt-2 text-[0.8rem] text-ink-3">This case no longer counts towards your record.</p>
+              <p className="mt-2 text-[0.8rem] text-ink-3">You used help, so this one does not count for your record.</p>
             )}
             {solutions && (
               <div className="mt-4 flex flex-col gap-5 border-t border-line pt-4">
@@ -283,7 +325,7 @@ export default function Trainer() {
             )}
           </Panel>
 
-          <Panel title="Your record at this part">
+          <Panel title="Your record for this part">
             <StatsPanel
               level={part}
               stats={stats}

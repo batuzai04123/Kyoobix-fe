@@ -31,58 +31,58 @@ export const CMLL_GROUPS: CmllGroup[] = [
   {
     id: 's',
     name: 'Sune',
-    look: 'One corner has yellow on top. Hold it at the front-right: the other front corner shows yellow on the left, and no yellow is visible in front.',
+    look: 'One corner has yellow on top. Hold it at the front-right. Then the front-left corner shows yellow on the left, and you see no yellow on the front.',
     advice:
-      'Start here. The plain Sune is seven moves and probably the first corner sequence you ever learned; the others share its shape.',
+      'Start with this group. The normal Sune has seven moves, and you may already know it. The other cases use similar moves.',
     outOf27: 4,
   },
   {
     id: 'as',
     name: 'Anti-Sune',
-    look: 'One corner has yellow on top, but the rest turn the other way. Hold it at the front-left: the front-right corner shows yellow on the right, and no yellow is visible in front.',
-    advice: 'Each case is a Sune case undone or mirrored. Learn it next to its Sune partner and you learn two for the price of one.',
+    look: 'One corner has yellow on top, but the other three are twisted the opposite way from Sune. Hold it at the front-left. Then the front-right corner shows yellow on the right, and you see no yellow on the front.',
+    advice: 'Each case is a Sune case done backwards or mirrored. So learn each one together with its matching Sune case.',
     outOf27: 4,
   },
   {
     id: 'l',
     name: 'L',
-    look: 'Two corners have yellow on top and they are diagonal from each other. Hold them at the front-right and back-left.',
-    advice: 'Best and Good are eight moves each: learn them first. The commutator cases use D turns and need no regrip.',
+    look: 'Two corners have yellow on top, and they are diagonal to each other. Hold them at the front-right and back-left.',
+    advice: 'Learn Best and Good first, because they have only eight moves. The two commutator cases use D turns, and you do not need to change how you hold the cube.',
     outOf27: 4,
   },
   {
     id: 'u',
     name: 'U',
-    look: 'Two neighbouring corners have yellow on top. The other two show yellow on the same side, like headlights. Hold the headlights at the back.',
-    advice: "Upper row is six moves, F R U R' U' F', the shortest sequence in the whole set.",
+    look: 'Two corners next to each other have yellow on top. The other two show yellow on the same side. These two are called headlights. Hold them at the back.',
+    advice: "Learn Upper row first. It has only six moves, F R U R' U' F', and it is the shortest algorithm of all.",
     outOf27: 4,
   },
   {
     id: 't',
     name: 'T',
-    look: 'Two neighbouring corners have yellow on top. The other two show yellow on opposite sides, facing away from each other. Hold the two yellow tops in front.',
-    advice: 'Left bar and Right bar are the standard eight-move T sequences, mirrored. The rest are worth learning later.',
+    look: 'Two corners next to each other have yellow on top. The other two show yellow on opposite sides. Hold the two corners with yellow on top at the front.',
+    advice: 'Learn Left bar and Right bar first. They have eight moves and are mirrors of each other. Learn the others later.',
     outOf27: 4,
   },
   {
     id: 'pi',
     name: 'Pi',
-    look: 'No yellow on top. Two corners show yellow side by side on one face; the other two point away from each other. Hold the side-by-side pair on the left.',
-    advice: "Right bar, F (R U R' U') twice F', is one you can work out rather than memorise. Build out from there.",
+    look: 'No corner has yellow on top. Two corners show yellow next to each other on one side. The other two show yellow on opposite sides. Hold the two that are next to each other on the left.',
+    advice: "Learn Right bar first, because it is easy to remember: F, then R U R' U' two times, then F'.",
     outOf27: 4,
   },
   {
     id: 'h',
     name: 'H',
-    look: 'No yellow on top. Yellow shows as two pairs on opposite faces. Hold them front and back.',
-    advice: 'Only four cases and they come up half as often as the other groups. Leave them until the bigger groups are solid.',
+    look: 'No corner has yellow on top. You see two yellow stickers next to each other on one side, and two more on the opposite side. Hold them at the front and the back.',
+    advice: 'This group has only four cases, and you see them half as often as the other groups. Learn them last.',
     outOf27: 2,
   },
   {
     id: 'o',
     name: 'O',
-    look: 'Every corner already has yellow on top. They only need to change places, or are already done.',
-    advice: 'These are the two "place the corners" sequences from the two-look method, so you will know them already.',
+    look: 'All four corners have yellow on top. They only need to change places, or they are already solved.',
+    advice: 'You already know these two if you learned the two-look method. They are the algorithms that put the corners in place.',
     outOf27: 1,
   },
 ]
@@ -131,28 +131,28 @@ export const caseTitle = (c: CmllCase) => `${GROUP_BY_ID[c.group].name}, ${c.nam
 
 /** Two-look method: seven sequences that turn every corner yellow-side up. */
 export const TWIST_ALGS: { group: CmllGroupId; alg: string; hold: string; note: string }[] = [
-  { group: 's', alg: "R U R' U R U2 R'", hold: 'Yellow top at the front-left. The front-right corner shows yellow in front.', note: 'Right hand only: up, U, down, U, up, U2, down.' },
-  { group: 'as', alg: "R U2 R' U' R U' R'", hold: 'Yellow top at the back-right. The front-left corner shows yellow in front.', note: 'Sune run backwards.' },
-  { group: 'l', alg: "F R' F' r U R U' r'", hold: 'Yellow tops at the front-right and back-left. The front-left corner shows yellow in front.', note: 'The T sequence run backwards.' },
-  { group: 'u', alg: "R2 D R' U2 R D' R' U2 R'", hold: 'Headlights in front: both front corners show yellow in front.', note: 'Pull the D turns with the left ring finger; the right hand never lets go.' },
-  { group: 't', alg: "r U R' U' r' F R F'", hold: 'Yellow tops on the right. The left corners show yellow in front and at the back.', note: "The eight-move T with a wide first turn, which keeps the hand still." },
-  { group: 'pi', alg: "R U2 R2 U' R2 U' R2 U2 R", hold: 'Two yellows side by side on the left. The right corners show yellow in front and at the back.', note: 'Nothing but R and U, all in one rhythm.' },
-  { group: 'h', alg: "R U R' U R U' R' U R U2 R'", hold: 'Two yellows on the left, two on the right.', note: "Sune with R U' R' U added in the middle." },
+  { group: 's', alg: "R U R' U R U2 R'", hold: 'Hold the corner with yellow on top at the front-left. The front-right corner shows yellow on the front.', note: 'You only need to turn the right layer and the top layer.' },
+  { group: 'as', alg: "R U2 R' U' R U' R'", hold: 'Hold the corner with yellow on top at the back-right. The front-left corner shows yellow on the front.', note: 'This is the Sune algorithm done backwards.' },
+  { group: 'l', alg: "F R' F' r U R U' r'", hold: 'Hold the corners with yellow on top at the front-right and back-left. The front-left corner shows yellow on the front.', note: 'This is the T algorithm done backwards.' },
+  { group: 'u', alg: "R2 D R' U2 R D' R' U2 R'", hold: 'Both front corners show yellow on the front.', note: 'Turn D with your left ring finger, so your right hand can stay in place.' },
+  { group: 't', alg: "r U R' U' r' F R F'", hold: 'Hold the corners with yellow on top on the right. The left corners show yellow on the front and on the back.', note: "The first turn is r, not R. This way you do not need to change how you hold the cube." },
+  { group: 'pi', alg: "R U2 R2 U' R2 U' R2 U2 R", hold: 'Hold the two yellow stickers that are next to each other on the left. The right corners show yellow on the front and on the back.', note: 'This one uses only R and U turns.' },
+  { group: 'h', alg: "R U R' U R U' R' U R U2 R'", hold: 'Hold the cube so that you have two yellow stickers on the left side and two on the right side.', note: "This is Sune with R U' R' U added in the middle." },
 ]
 
 /** ...and two that move the corners to their places. */
 export const PLACE_ALGS: { id: 'adjacent' | 'diagonal'; name: string; alg: string; look: string }[] = [
   {
     id: 'adjacent',
-    name: 'Neighbours swap',
+    name: 'Swap two corners next to each other',
     alg: "R U R' F' R U R' U' R' F R2 U' R'",
-    look: 'One side shows two stickers of the same colour. Hold that side on the left.',
+    look: 'One side has two corner stickers of the same colour. Hold that side on the left.',
   },
   {
     id: 'diagonal',
-    name: 'Diagonals swap',
+    name: 'Swap two diagonal corners',
     alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
-    look: 'No side shows a matching pair. Any angle will do.',
+    look: 'No side has two corner stickers of the same colour. You can hold any side in front.',
   },
 ]
 

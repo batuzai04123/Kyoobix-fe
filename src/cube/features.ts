@@ -181,14 +181,14 @@ export function describeChange(before: BlockFeatures, after: BlockFeatures): str
     if (was === now || now === 'apart') continue
     if (c.pieces.every((id) => covered.has(id))) continue
     if (now === 'home') {
-      notes.push(`${capitalize(c.name)} is home`)
+      notes.push(`${capitalize(c.name)} is in place`)
     } else if (was === 'apart') {
       notes.push(
         c.id === 'block'
           ? 'All five pieces are joined'
           : c.size === 2
             ? `Joins the ${pairWords(c)}`
-            : `Builds the ${c.name}`,
+            : `Makes the ${c.name}`,
       )
     } else {
       continue // was home, now only joined: reported as a loss below
@@ -198,7 +198,7 @@ export function describeChange(before: BlockFeatures, after: BlockFeatures): str
 
   for (const p of pieces) {
     if (after.solved[p.id] && !before.solved[p.id] && !covered.has(p.id)) {
-      notes.push(`Places the ${p.name}`)
+      notes.push(`Puts the ${p.name} in place`)
       covered.add(p.id)
     }
   }
@@ -210,7 +210,7 @@ export function describeChange(before: BlockFeatures, after: BlockFeatures): str
     )
     notes.push(
       stillJoined
-        ? `Moves the ${stillJoined.name} out of the way, still in one piece`
+        ? `Moves the ${stillJoined.name} out of the way. Its pieces stay joined`
         : `Moves the ${lost.map((p) => p.name).join(' and ')} out of the way`,
     )
   }
@@ -219,7 +219,7 @@ export function describeChange(before: BlockFeatures, after: BlockFeatures): str
       const bigger = bySize.some(
         (b) => b.size > 2 && b.pieces.includes(c.pieces[0]) && b.pieces.includes(c.pieces[1]) && after.chunks[b.id] !== 'apart',
       )
-      if (!bigger && notes.length === 0) notes.push(`Breaks the ${c.name} apart`)
+      if (!bigger && notes.length === 0) notes.push(`Separates the ${c.name}`)
     }
   }
   return notes
