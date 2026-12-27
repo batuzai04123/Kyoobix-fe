@@ -299,7 +299,7 @@ export function headFor(path: string): string {
     `<meta property="og:image" content="${SITE}/share.png" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="A cube with the First Block solved, and the words: Learn the Roux method" />`,
+    `<meta property="og:image:alt" content="A cube with both blocks and the top corners solved, and the words: Learn the Roux method" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     ...facts(path, words).map((f) => `<script type="application/ld+json">${JSON.stringify(f).replace(/</g, '\\u003c')}</script>`),
   ].join('\n    ')
