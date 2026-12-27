@@ -13,6 +13,8 @@ Open an [issue](https://github.com/batuzai04123/Kyoobix-fe/issues) and tell us:
 
 A screenshot helps a lot.
 
+If it is a security problem, do not open an issue. Read [SECURITY.md](SECURITY.md) instead.
+
 ## Change the code
 
 For a big change, open an issue first, so we can agree on the idea before you start.
