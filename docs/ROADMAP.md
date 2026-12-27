@@ -158,6 +158,8 @@ Ideas that were listed from the start and are still open.
 | `src/pages/` | Lessons and tools, a folder per step |
 | `src/content/` | Worked examples and corner cases, each with a test |
 | `src/lib/` | Browser storage, keyboard, loading, solve statistics |
-| `src/app/` | Navigation and the page frame |
+| `src/app/` | Navigation, the page frame, and the titles and descriptions for search engines |
+| `build/` | The part of the build that writes every page as HTML |
 
-Adding a lesson means: write the page, add its entry to `src/app/curriculum.ts`, add it to the list in `src/App.tsx`.
+Adding a lesson means: write the page, add its entry to `src/app/curriculum.ts`, add it to the list in `src/App.tsx`, and
+write its title and description in `src/app/seo.ts`.

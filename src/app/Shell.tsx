@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
 import { ABOUT, SECTIONS, TRAINERS, findPage, neighbours, type Section } from './curriculum'
+import { pageTitle } from './seo'
 
 export function useDonePages() {
   return useStored<string[]>('done-pages', [])
@@ -107,8 +108,7 @@ export function Shell() {
 
   // The name that a bookmark gets.
   useEffect(() => {
-    const page = pathname === ABOUT.path ? ABOUT : findPage(pathname)
-    document.title = page ? `${page.title} | Roux Trainer` : 'Roux Trainer'
+    document.title = pageTitle(pathname)
   }, [pathname])
 
   // While the contents cover the page, only they scroll.

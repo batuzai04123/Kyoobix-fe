@@ -71,6 +71,7 @@ checks that they do what the text says. If you add an example, add it there.
 1. Write the page in `src/pages/`, in the folder of its step.
 2. Add it to `src/app/curriculum.ts`. The menu and the home page use this list.
 3. Add it to the list in `src/App.tsx`.
+4. Write its title and description for search engines in `src/app/seo.ts`. A test tells you if they are missing or too long.
 
 [docs/ROADMAP.md](docs/ROADMAP.md) explains how the code is arranged and what is still open.
 

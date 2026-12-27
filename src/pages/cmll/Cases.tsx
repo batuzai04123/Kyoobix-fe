@@ -96,6 +96,32 @@ export function Cases() {
           onStatus={(s) => setStatus((prev) => ({ ...prev, [picked.id]: s }))}
         />
       </div>
+
+      <h2>All algorithms in one list</h2>
+      <p>Hold the cube as in the picture: green in front and yellow on top. The first algorithm of each case is the most used one.</p>
+      {CMLL_GROUPS.map((g) => (
+        <section key={g.id} className="wide-block">
+          <h3>{g.name}</h3>
+          <ul className="mt-3 grid gap-2 !list-none !pl-0 wide:grid-cols-2">
+            {CMLL_CASES.filter((c) => c.group === g.id).map((c) => (
+              <li key={c.id} className="!mt-0 flex items-center gap-4 rounded-lg border border-line bg-white p-3">
+                <span className="size-[72px] shrink-0">
+                  {puzzle && <CornerDiagram corners={caseCorners(puzzle, c.algs[0])} size={72} label={caseTitle(c)} />}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[0.9rem] font-semibold">{caseTitle(c)}</p>
+                  {c.algs.map((alg) => (
+                    <p key={alg} className="mt-2.5 text-[0.9rem]">
+                      <Alg>{alg}</Alg>
+                    </p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
       <p className="text-[0.88rem] text-ink-3">
         The names, positions and algorithms are from{' '}
         <a href="https://speedcubedb.com/a/3x3/CMLL" target="_blank" rel="noreferrer">

@@ -1,10 +1,28 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import './index.css'
-import App from './App.tsx'
+import { AppRoutes, preload } from './App.tsx'
+import { fromOldAddress } from './app/seo.ts'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Bookmarks and shared links from before keep working.
+const moved = fromOldAddress(window.location.hash)
+if (moved) window.history.replaceState(null, '', moved)
+window.addEventListener('hashchange', () => {
+  const path = fromOldAddress(window.location.hash)
+  if (path) window.location.replace(path)
+})
+
+// The page is already on screen as plain HTML. Its code is loaded first, so that
+// React can replace it in one step, without showing "Loading..." in between.
+void preload(window.location.pathname)
+  .catch(() => {})
+  .then(() =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </StrictMode>,
+    ),
+  )

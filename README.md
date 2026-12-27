@@ -29,7 +29,9 @@ Then open the address Vite prints (by default http://localhost:5173).
 | `npx vitest run` | Run the tests |
 | `npm run lint` | Lint |
 
-The built site uses relative paths and hash-based addresses, so `dist/` can be served from any folder.
+The build writes one HTML file per page, with its text, title and description inside, so search engines and link previews
+can read every page. `dist/` must be served from the root of a domain, by a server that answers `/cmll/trainer` with
+`cmll/trainer.html`. Cloudflare does this by itself.
 
 ## What is in it
 
@@ -95,6 +97,7 @@ stops.
 - The First Block has 5,322,240 possible positions. A background worker searches all of them once (about half a
   second) and stores how far each is from solved, so every solution and every "moves to go" count is exact. The Second
   Block (1,088,640 positions) and the Last Six Edges (184,320) work the same way.
+- Titles, descriptions and the sitemap come from `src/app/seo.ts`. `build/prerender.ts` puts them into the pages.
 - Every worked example in the lessons is replayed by a test that checks what its explanation claims.
 
 ## Documents

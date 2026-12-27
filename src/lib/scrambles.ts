@@ -112,7 +112,8 @@ export interface Scrambles {
 }
 
 export function useScrambles(trainer: TrainerId): Scrambles {
-  const shelf = useSyncExternalStore(subscribe, () => read(trainer))
+  const saved = () => read(trainer)
+  const shelf = useSyncExternalStore(subscribe, saved, saved)
   const actions = useMemo(
     () => ({
       last: () => {

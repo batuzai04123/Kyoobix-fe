@@ -3,7 +3,8 @@
   "$schema": "https://developers.cloudflare.com/schemas/wrangler/config-schema.json",
   "name": "kyoobix-fe",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" },
+  // "/cmll/trainer" is answered with cmll/trainer.html, and an unknown address with 404.html.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
   // Only kyoobix.app is public. Without these two lines every deploy would turn the workers.dev addresses on again.
   "workers_dev": false,
   "preview_urls": false,

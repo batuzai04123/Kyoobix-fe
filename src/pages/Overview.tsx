@@ -15,8 +15,8 @@ export default function Overview() {
       <header className="max-w-[46rem]">
         <h1 className="text-[2.7rem] leading-[1.05] font-bold wide:text-[3.6rem]">Learn the Roux method step by step</h1>
         <p className="mt-5 text-[1.2rem] leading-[1.5] text-ink-2">
-          Roux solves the cube in four steps: a block on the left, a block on the right, the top corners and the last six
-          edges. You need to memorise only a few moves. In this course you learn each step on a cube that you can turn on
+          Roux is a way to solve the Rubik’s Cube in four steps: a block on the left, a block on the right, the top corners
+          and the last six edges. You need to memorise only a few moves. In this course you learn each step on a cube that you can turn on
           the screen.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
