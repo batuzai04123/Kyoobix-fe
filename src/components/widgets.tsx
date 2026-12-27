@@ -5,6 +5,7 @@ import { CHUNKS, readFeatures } from '../cube/features'
 import { ALL_CENTERS, CMLL_NAMES, FB_NAMES, LSE_NAMES, SB_NAMES, buildMask, fbMask } from '../cube/mask'
 import { appendMove } from '../cube/moves'
 import { KEY_TO_MOVE, MOVE_TO_KEY, isTypingTarget } from '../lib/keys'
+import { useTouch } from '../lib/useTouch'
 import { usePuzzle } from '../lib/usePuzzle'
 import { useSolver } from '../solver/client'
 import { Alg, Key, Piece } from './Bits'
@@ -265,6 +266,7 @@ const NOTATION_GROUPS: { title: string; note: string; families: string[] }[] = [
 
 export function NotationPlayground() {
   const [raw, setRaw] = useState<string[]>([])
+  const touch = useTouch()
   const mask = useMemo(() => buildMask({ rest: 'regular' }), [])
   const shown = useMemo(() => raw.reduce<string[]>(appendMove, []), [raw])
 
@@ -292,10 +294,10 @@ export function NotationPlayground() {
     <figure className="my-8 overflow-clip rounded-xl border border-line bg-white">
       <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="demo-cube flex flex-col gap-3 p-3">
-          <CubeStage scramble="" moves={raw} mask={mask} speed={2.6} label="Practice cube" className="wide:h-[23rem]" />
+          <CubeStage scramble="" moves={raw} mask={mask} speed={2.6} onTurn={(move) => setRaw((m) => [...m, move])} wide label="Practice cube" className="wide:h-[23rem]" />
           <div className="flex flex-wrap items-center gap-2 px-1">
             <p className="min-w-0 flex-1 font-mono text-[0.98rem] font-semibold break-words">
-              {shown.length ? shown.join(' ') : <span className="font-sans font-normal text-ink-3">Press a move</span>}
+              {shown.length ? shown.join(' ') : <span className="font-sans font-normal text-ink-3">{touch ? 'Swipe a layer, or press a move' : 'Press a move'}</span>}
             </p>
             <button type="button" className="btn btn-quiet" disabled={!raw.length} onClick={() => setRaw((m) => m.slice(0, -1))}>
               Undo <Key>⌫</Key>

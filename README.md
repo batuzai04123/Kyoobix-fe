@@ -57,8 +57,11 @@ Progress is kept in this browser only.
 
 ### Phones and tablets
 
-On a small screen the cube stays in sight under the top bar while the buttons, steps and solutions scroll by. On a
-phone held sideways the cube is on the left and everything else on the right.
+In the trainers the cube is fixed at the top of the screen, and everything else scrolls under it. On a phone held
+sideways the cube is on the left and everything else on the right.
+
+Swipe a layer on the cube to turn it, and swipe next to the cube to look around. **Two layers** makes wide turns such
+as r. The turn buttons are hidden on touch screens; **Turn buttons: Show** brings them back.
 
 The site is also an app (PWA). Open **Contents** and choose **Install app** (Chrome, Edge), or on an iPhone press
 **Share**, then **Add to Home Screen**. After the first visit everything works without internet, including scrambles

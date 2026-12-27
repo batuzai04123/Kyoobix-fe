@@ -7,10 +7,12 @@ import {
   InlineLink,
   MovesBar,
   Notice,
+  PadBox,
   Panel,
   ScrambleBar,
   Setting,
   SolutionList,
+  SwipeHelp,
   TrainerPage,
 } from '../../components/trainer/Layout'
 import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
@@ -237,6 +239,8 @@ export default function Trainer() {
   }
 
   const mask = drill === 'pattern' || drill === 'twist' ? TWIST_MASK : STEP_MASKS.cmll
+  /** The other two exercises are only about looking. */
+  const turning = drill !== 'pattern' && drill !== 'case'
   const info = DRILLS.find((d) => d.value === drill)!
   const drillRecords = Object.entries(records).filter(([id]) => id.startsWith(`${drill}:`))
   const seen = drillRecords.reduce((n, [, r]) => n + r.seen, 0)
@@ -333,10 +337,13 @@ export default function Trainer() {
             home="right"
             speed={3.2}
             pace={session.pace}
+            onTurn={turning ? session.turn : undefined}
+            wide
             label="Corner case"
             className="dock wide:h-[28rem]"
           />
           <MovesBar session={session} onNew={advance} ready={cases.length > 0} newLabel="Next case">
+            {turning && <SwipeHelp wide />}
             {answer && !answer.open && (
               <Notice tone={answer.right ? 'good' : 'more'}>
                 {answer.right ? 'Correct' : 'Not correct'}. Your time: {seconds(answer.ms)} seconds.
@@ -345,10 +352,10 @@ export default function Trainer() {
               </Notice>
             )}
           </MovesBar>
-          {drill !== 'pattern' && drill !== 'case' && (
-            <div className="rounded-xl border border-line bg-white p-4">
+          {turning && (
+            <PadBox>
               <MovePad rows={PAD} onMove={session.turn} disabled={answer !== null || playing || !current} />
-            </div>
+            </PadBox>
           )}
         </>
       }

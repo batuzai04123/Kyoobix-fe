@@ -19,7 +19,20 @@ import type { Analysis } from '../../solver/protocol'
 import { Alg, Key, Segmented } from '../Bits'
 import { BlockMap, BlockMapLegend } from '../BlockMap'
 import { CubeStage } from '../CubeStage'
-import { BigNumber, InlineLink, MovesBar, Notice, Panel, ScrambleBar, Setting, SolutionList, Toggle, TrainerPage } from './Layout'
+import {
+  BigNumber,
+  InlineLink,
+  MovesBar,
+  Notice,
+  PadBox,
+  Panel,
+  ScrambleBar,
+  Setting,
+  SolutionList,
+  SwipeHelp,
+  Toggle,
+  TrainerPage,
+} from './Layout'
 import { GuidePanel } from './GuidePanel'
 import { ScrambleHistory } from './ScrambleHistory'
 import { Solutions } from './Solutions'
@@ -471,10 +484,13 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             speed={3.2}
             pace={session.pace}
             arrows={arrows}
+            onTurn={session.turn}
+            wide
             label="Scrambled cube"
             className="dock wide:h-[29rem]"
           />
           <MovesBar session={session} onNew={() => void newCase()} ready={ready}>
+            <SwipeHelp wide />
             {finished && kase && (
               <Notice tone={aided ? 'plain' : count <= kase.distance ? 'good' : 'more'}>
                 {aided
@@ -492,7 +508,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               </Notice>
             )}
           </MovesBar>
-          <div className="rounded-xl border border-line bg-white p-4">
+          <PadBox>
             <MovePad rows={block === 'fb' ? FB_PAD : SB_PAD} onMove={session.turn} disabled={locked || playing || !kase} />
             <p className="mt-3 text-[0.8rem] text-ink-3 touch:hidden">
               The small letter on each button is the key on your keyboard.
@@ -504,8 +520,8 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               )}{' '}
               See all keys on the <InlineLink to="/basics/notation">notation page</InlineLink>.
             </p>
-          </div>
-          {guidePanel && <div className="scroll-mt-[calc(var(--bar)+var(--cube)+1rem)] wide:hidden" ref={guideBelow}>{guidePanel}</div>}
+          </PadBox>
+          {guidePanel && <div className="scroll-mt-[calc(var(--bar)+var(--dock)+1rem)] wide:hidden" ref={guideBelow}>{guidePanel}</div>}
         </>
       }
       right={

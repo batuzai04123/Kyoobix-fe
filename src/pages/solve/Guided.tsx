@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alg, Segmented } from '../../components/Bits'
 import { CubeStage } from '../../components/CubeStage'
 import { ScrambleInput } from '../../components/ScrambleInput'
-import { InlineLink, MovesBar, Notice, Panel, ScrambleBar, TrainerPage } from '../../components/trainer/Layout'
+import { InlineLink, MovesBar, Notice, PadBox, Panel, ScrambleBar, SwipeHelp, TrainerPage } from '../../components/trainer/Layout'
 import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
 import { FB_PAD, MovePad } from '../../components/trainer/parts'
 import { SOLVE_STEPS, STEP_NAME, currentStep, planStep, type SolveStep, type StepPlan } from '../../cube/coach'
@@ -153,15 +153,18 @@ export default function Guided() {
             side={step === 'fb' ? 'left' : 'right'}
             speed={3.2}
             pace={session.pace}
+            onTurn={session.turn}
+            wide
             label="Whole cube"
             className="dock wide:h-[29rem]"
           />
           <MovesBar session={session} onNew={next} newLabel="New scramble">
+            <SwipeHelp wide />
             {solved && moves.length > 0 && <Notice tone="good">Solved in {session.count} moves.</Notice>}
           </MovesBar>
-          <div className="rounded-xl border border-line bg-white p-4">
+          <PadBox>
             <MovePad rows={FB_PAD} onMove={session.turn} disabled={session.playing || !scramble} />
-          </div>
+          </PadBox>
         </>
       }
       right={

@@ -48,6 +48,8 @@
 :root {
   --bar: calc(3.6rem + env(safe-area-inset-top));
   --cube: clamp(14rem, 38svh, 22rem);
+  /* In the trainers, where fingers turn the cube, it is larger. */
+  --dock: clamp(15rem, 43svh, 28rem);
 }
 
 @layer base {
@@ -292,69 +294,102 @@
   .stage {
     max-height: calc(100svh - var(--bar) - 1rem);
   }
+}
 
-  @media (width < 72rem) {
-    html.menu-open {
-      overflow: hidden;
+/* Not in a layer: these must win over the utility classes. */
+@media (width < 72rem) {
+  html.menu-open {
+    overflow: hidden;
+  }
+
+  .page-grid,
+  .demo-grid {
+    display: flow-root;
+  }
+  .page-grid > div {
+    display: contents;
+  }
+  .page-grid > div > * + *,
+  .page-grid > div + div > * {
+    margin-top: 1rem;
+  }
+  /* A trainer starts with the cube, from edge to edge, and it never moves. The rest scrolls under it. */
+  main:has(.dock) {
+    padding-top: 0;
+  }
+  .trainer:has(.dock) {
+    display: flex;
+    flex-direction: column;
+  }
+  .trainer:has(.dock) :is(.trainer-head, .page-grid) {
+    display: contents;
+  }
+  .trainer:has(.dock) :is(.trainer-title, .trainer-settings, .trainer-intro) {
+    margin-top: 1rem;
+  }
+  .trainer:has(.dock) .page-grid > div > * {
+    margin-top: 1rem;
+  }
+  .trainer:has(.dock) .trainer-title {
+    order: -2;
+  }
+  .trainer:has(.dock) .trainer-title h1 {
+    font-size: 1.4rem;
+  }
+  .trainer:has(.dock) .trainer-settings {
+    order: -1;
+  }
+  .trainer:has(.dock) .trainer-intro {
+    order: 1;
+  }
+  .trainer .page-grid > div > .dock {
+    position: sticky;
+    top: var(--bar);
+    z-index: 10;
+    order: -3;
+    flex: none;
+    height: var(--dock);
+    margin: 0 calc(-1 * max(1rem, env(safe-area-inset-right))) 0 calc(-1 * max(1rem, env(safe-area-inset-left)));
+    border-radius: 0;
+  }
+  .demo-cube {
+    position: sticky;
+    top: var(--bar);
+    z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .demo-cube > .stage {
+    height: var(--cube);
+  }
+
+  @media (orientation: landscape) and (height < 32rem) {
+    .trainer:has(.dock) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 1rem;
+      align-items: start;
     }
-
-    .page-grid,
+    .trainer:has(.dock) :is(.trainer-title, .trainer-settings, .trainer-intro, .page-grid > div > *) {
+      grid-column: 2;
+    }
+    .trainer .page-grid > div > .dock {
+      grid-column: 1;
+      grid-row: 1 / span 30;
+      height: calc(100svh - var(--bar));
+      max-height: none;
+      margin-right: 0;
+    }
     .demo-grid {
-      display: flow-root;
-    }
-    .page-grid > div {
-      display: contents;
-    }
-    .page-grid > div > * + *,
-    .page-grid > div + div > * {
-      margin-top: 1rem;
-    }
-    .dock {
-      position: sticky;
-      top: calc(var(--bar) + 0.4rem);
-      z-index: 10;
-      height: var(--cube);
-      /* Covers the small gap between the bar and the cube. */
-      box-shadow: 0 -0.6rem 0 var(--color-paper);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
     .demo-cube {
-      position: sticky;
-      top: var(--bar);
-      z-index: 10;
-      background: #fff;
-      border-bottom: 1px solid var(--color-line);
+      align-self: start;
+      border-bottom: 0;
     }
     .demo-cube > .stage {
-      height: var(--cube);
-    }
-
-    @media (orientation: landscape) and (height < 32rem) {
-      .page-grid:has(.dock) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        column-gap: 1rem;
-        align-items: start;
-      }
-      .page-grid:has(.dock) > div > * {
-        grid-column: 2;
-      }
-      .page-grid > div > .dock {
-        grid-column: 1;
-        grid-row: 1 / span 20;
-        height: calc(100svh - var(--bar) - 1rem);
-        margin-top: 0;
-      }
-      .demo-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      }
-      .demo-cube {
-        align-self: start;
-        border-bottom: 0;
-      }
-      .demo-cube > .stage {
-        height: calc(100svh - var(--bar) - 5.5rem);
-      }
+      height: calc(100svh - var(--bar) - 5.5rem);
     }
   }
 }

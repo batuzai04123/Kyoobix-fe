@@ -7,6 +7,7 @@ import { joinAlg } from '../cube/moves'
 import { drawArrows } from '../lib/cubeArrows'
 import { LOOK_MS, ease, turnTime } from '../lib/cubeSpeed'
 import { fadeMask, prefersStill, swingCamera } from '../lib/cubeTransition'
+import { listenForSwipes, type Camera } from '../lib/cubeSwipe'
 import { fixDimWhite } from '../lib/dimWhite'
 import { TurnQueue } from '../lib/turnQueue'
 
@@ -28,6 +29,8 @@ export interface CubeViewProps {
   pace?: number
   /** Arrows for pieces that are about to move. */
   arrows?: readonly Travel[]
+  /** Called when a finger swipes over a layer. Without it, a swipe only turns the camera. */
+  onTurn?: (move: string) => void
   label?: string
   className?: string
 }
@@ -53,6 +56,7 @@ export function CubeView({
   speed = 1.6,
   pace,
   arrows = NO_ARROWS,
+  onTurn,
   label = 'Cube',
   className,
 }: CubeViewProps) {
@@ -61,6 +65,7 @@ export function CubeView({
   const turns = useRef<TurnQueue | null>(null)
   /** The 3D cube inside the player, once it has loaded. */
   const puzzle = useRef<unknown>(null)
+  const camera = useRef<Camera | null>(null)
   const [loaded, setLoaded] = useState(false)
   /** When the turn on screen will have finished. */
   const stillAt = useRef(0)
@@ -95,6 +100,11 @@ export function CubeView({
     void p.experimentalCurrentThreeJSPuzzleObject().then((cube) => {
       if (player.current !== p) return
       puzzle.current = cube
+      // The camera is there only once the cube is.
+      void p.experimentalCurrentVantages().then(async ([view]) => {
+        const seen = (await view?.camera()) as unknown as Camera | undefined
+        if (player.current === p) camera.current = seen ?? null
+      })
       fixDimWhite(cube)
       setLoaded(true)
       // Same curve for turns as for everything else on the cube.
@@ -102,6 +112,7 @@ export function CubeView({
     })
     return () => {
       p.remove()
+      camera.current = null
       player.current = null
       turns.current = null
       puzzle.current = null
@@ -192,5 +203,22 @@ export function CubeView({
     if (player.current) player.current.hintFacelets = hints ? 'floating' : 'none'
   }, [hints])
 
-  return <div ref={host} role="img" aria-label={label} className={className} />
+  const turnable = onTurn !== undefined
+  const turned = useRef(onTurn)
+  useEffect(() => {
+    turned.current = onTurn
+  }, [onTurn])
+  useEffect(() => {
+    if (!turnable || !host.current) return
+    return listenForSwipes(
+      host.current,
+      () =>
+        camera.current && puzzle.current
+          ? { camera: camera.current, cube: puzzle.current as { matrixWorld: Camera['projectionMatrix'] } }
+          : null,
+      (move) => turned.current?.(move),
+    )
+  }, [turnable])
+
+  return <div ref={host} role="img" aria-label={label} className={`${className ?? ''} ${turnable ? 'touch-none select-none' : ''}`} />
 }

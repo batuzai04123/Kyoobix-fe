@@ -135,6 +135,8 @@ function CaseCard({
           home="right"
           speed={2.4}
           pace={session.pace}
+          onTurn={session.turn}
+          wide
           label={caseTitle(kase)}
           className="wide:h-[320px]"
         />
@@ -143,6 +145,7 @@ function CaseCard({
             Start over
           </button>
           <span className="text-[0.82rem] text-ink-3 touch:hidden">You can also use your keyboard to turn the cube.</span>
+          <span className="hidden text-[0.82rem] text-ink-3 touch:inline">Swipe a layer to turn it.</span>
         </div>
       </div>
       <div className="flex flex-col gap-4 p-5 wide:pl-3">

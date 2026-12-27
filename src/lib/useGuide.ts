@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { BlockId, BlockState } from '../cube/block'
 import { explain, type GuideStep, type GuideTurn } from '../cube/insight'
-import { appendMove, type MoveStr } from '../cube/moves'
+import { positionAfter } from '../cube/arrows'
+import { appendMove, moveAmount, moveFamily, type MoveStr } from '../cube/moves'
 import type { Puzzle } from '../cube/puzzle'
 import type { RatedStart } from '../cube/starts'
 
@@ -21,6 +22,8 @@ export interface Guide {
   /** Step the reader is in; equal to steps.length when the block is done. */
   step: number
   next: GuideTurn | null
+  /** The other half of a turn such as R2, when the reader has made one half of it. */
+  half: MoveStr | null
   /** All turns from the scramble up to a point in the solution. */
   until: (made: number) => MoveStr[]
   stop: () => void
@@ -35,6 +38,17 @@ export interface Route {
   follows?: boolean
   /** Open with the pairs, and keep the solution hidden for now. */
   choosing?: boolean
+}
+
+/** R2 is often made as R and R. After the first one the reader is still on the way. */
+function halfTurn(route: Route, here: string): { at: number; move: MoveStr } | null {
+  for (const [at, turn] of route.solution.entries()) {
+    if (moveAmount(turn) !== 2) continue
+    for (const move of [moveFamily(turn), `${moveFamily(turn)}'`]) {
+      if (merge([...route.from, ...route.solution.slice(0, at), move]) === here) return { at, move }
+    }
+  }
+  return null
 }
 
 /** Follows a solution while its turns are made, by the reader or by the app. */
@@ -67,10 +81,14 @@ export function useGuide({
   )
 
   if (!route || !state || steps.length === 0) return { guide: null, begin, stop }
-  const at = marks.indexOf(merge(moves))
-  const made = at < 0 ? null : at
+  const here = merge(moves)
+  const at = marks.indexOf(here)
+  const halfDone = at < 0 ? halfTurn(route, here) : null
+  const made = halfDone ? halfDone.at : at < 0 ? null : at
   const step = made === null ? 0 : steps.filter((s) => s.at + s.turns.length <= made).length
   const current = steps[step]
+  const half = halfDone?.move ?? null
+  const turn = made !== null && current ? current.turns[made - current.at] : null
   return {
     guide: {
       starts: route.starts ?? [],
@@ -80,7 +98,11 @@ export function useGuide({
       steps,
       made,
       step,
-      next: made !== null && current ? current.turns[made - current.at] : null,
+      next:
+        turn && half
+          ? { ...turn, move: half, arrows: turn.arrows.map((a) => ({ from: positionAfter(a.from, half), move: half })) }
+          : turn,
+      half,
       until: (n) => [...route.from, ...route.solution.slice(0, n)],
       stop,
     },

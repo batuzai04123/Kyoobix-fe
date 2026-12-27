@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTouch } from '../lib/useTouch'
 import type { Travel } from '../cube/insight'
 import type { PieceMask } from '../cube/mask'
+import { widened } from '../cube/swipe'
 import { useStored } from '../lib/storage'
 import { Segmented } from './Bits'
 import { CubeView, type CameraSide } from './CubeView'
@@ -34,6 +35,10 @@ export interface CubeStageProps {
   pace?: number
   /** Arrows for pieces that are about to move. */
   arrows?: readonly Travel[]
+  /** Lets a finger turn the layers. */
+  onTurn?: (move: string) => void
+  /** Wide turns such as r are useful here. */
+  wide?: boolean
   label?: string
   /** Extra controls shown in the stage's toolbar. */
   tools?: ReactNode
@@ -41,10 +46,11 @@ export interface CubeStageProps {
 }
 
 /** The navy mat with a cube on it and the controls for looking at it. */
-export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, label, tools, className = '' }: CubeStageProps) {
+export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, onTurn, wide = false, label, tools, className = '' }: CubeStageProps) {
   const [view, setView] = useViewPrefs(home)
   const shownSide = side ?? view.side
   const touch = useTouch()
+  const [two, setTwo] = useState(false)
   return (
     <div className={`stage mat flex flex-col overflow-hidden rounded-xl ${className}`}>
       <div className="relative min-h-0 flex-1">
@@ -57,9 +63,22 @@ export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, p
           speed={speed}
           pace={pace}
           arrows={arrows}
+          onTurn={onTurn && ((move) => onTurn(wide && two ? widened(move) : move))}
           label={label}
           className="absolute inset-0"
         />
+        {onTurn && wide && (
+          <button
+            type="button"
+            aria-pressed={two}
+            onClick={() => setTwo(!two)}
+            className={`absolute top-2 right-2 hidden min-h-11 rounded-[7px] border-[1.5px] px-3 text-[0.84rem] font-semibold touch:block ${
+              two ? 'border-st-yellow bg-st-yellow text-ink' : 'border-mat-line bg-mat text-mat-ink-2'
+            }`}
+          >
+            Two layers
+          </button>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mat-line px-3 py-2 touch:flex-nowrap touch:justify-between touch:py-1.5">
         {side === undefined && (

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useDonePages } from '../app/Shell'
+import { TrainerLinks, useDonePages } from '../app/Shell'
 import { SECTIONS } from '../app/curriculum'
 import { StepsCube } from '../components/widgets'
 
@@ -7,6 +7,11 @@ export default function Overview() {
   const [done] = useDonePages()
   return (
     <div className="mx-auto max-w-[66rem]">
+      <section className="mb-9 wide:hidden">
+        <h2 className="mb-3 text-[1.3rem] font-semibold">Trainers</h2>
+        <TrainerLinks />
+      </section>
+
       <header className="max-w-[46rem]">
         <h1 className="text-[2.7rem] leading-[1.05] font-bold wide:text-[3.6rem]">Learn the Roux method step by step</h1>
         <p className="mt-5 text-[1.2rem] leading-[1.5] text-ink-2">
