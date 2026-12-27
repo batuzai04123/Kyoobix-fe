@@ -98,6 +98,8 @@ export function GuidePanel({
   const current = steps[step]
   const total = steps.reduce((n, s) => n + s.turns.length, 0)
   const rest = steps.flatMap((s) => s.turns.map((t) => t.move)).slice(made)
+  /** When half of a turn like R2 is made, only the other half is left. */
+  const ahead = (list: MoveStr[]) => (guide.half ? [guide.half, ...list.slice(1)] : list)
   /** Back to the beginning of this step, or of the one before when nothing of this one is done. */
   const backTo = current && made > current.at ? current.at : (steps[step - 1]?.at ?? 0)
 
@@ -118,13 +120,13 @@ export function GuidePanel({
             type="button"
             className="btn btn-primary"
             disabled={busy}
-            onClick={() => onPlay(current.turns.slice(made - current.at).map((t) => t.move))}
+            onClick={() => onPlay(ahead(current.turns.slice(made - current.at).map((t) => t.move)))}
           >
             Play step {step + 1}
           </button>
         )}
         {steps.length - step > 1 && (
-          <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => onPlay(rest)}>
+          <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => onPlay(ahead(rest))}>
             Play all
           </button>
         )}

@@ -134,9 +134,23 @@ export const SECTIONS: Section[] = [
   },
 ]
 
+/** One place to practise each step, and one for the whole solve: what people come back for. */
+export const TRAINERS: { path: string; name: string; section: Section }[] = (
+  [
+    ['fb', '/first-block/trainer', 'First Block'],
+    ['sb', '/second-block/trainer', 'Second Block'],
+    ['cmll', '/cmll/trainer', 'CMLL'],
+    ['lse', '/last-six-edges/trainer', 'Last Six Edges'],
+    ['solve', '/solve/guided', 'Full solve'],
+  ] as const
+).map(([key, path, name]) => ({ path, name, section: SECTIONS.find((s) => s.key === key)! }))
+
 export const ALL_PAGES: (PageEntry & { section: Section })[] = SECTIONS.flatMap((section) =>
   section.pages.map((p) => ({ ...p, section })),
 )
+
+/** Not part of the course: no "next lesson" and nothing to mark as done. */
+export const ABOUT = { path: '/about', title: 'About and credits' }
 
 export function findPage(path: string) {
   return ALL_PAGES.find((p) => p.path === path)

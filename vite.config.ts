@@ -55,6 +55,14 @@ const pwa = VitePWA({
     background_color: '#eceef1',
     theme_color: '#eceef1',
     categories: ['education', 'games'],
+    // Shown when the app's icon is held down.
+    shortcuts: [
+      { name: 'First Block trainer', short_name: 'First Block', url: './#/first-block/trainer' },
+      { name: 'Second Block trainer', short_name: 'Second Block', url: './#/second-block/trainer' },
+      { name: 'Corner trainer (CMLL)', short_name: 'CMLL', url: './#/cmll/trainer' },
+      { name: 'Last Six Edges trainer', short_name: 'Last Six Edges', url: './#/last-six-edges/trainer' },
+      { name: 'Guided solve', short_name: 'Full solve', url: './#/solve/guided' },
+    ],
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

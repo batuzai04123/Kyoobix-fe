@@ -6,10 +6,12 @@ import {
   InlineLink,
   MovesBar,
   Notice,
+  PadBox,
   Panel,
   ScrambleBar,
   Setting,
   SolutionList,
+  SwipeHelp,
   Toggle,
   TrainerPage,
 } from '../../components/trainer/Layout'
@@ -209,10 +211,12 @@ export default function Trainer() {
             home="right"
             speed={3.4}
             pace={session.pace}
+            onTurn={session.turn}
             label="Last six edges"
             className="dock wide:h-[28rem]"
           />
           <MovesBar session={session} onNew={next} ready={tables !== null}>
+            <SwipeHelp />
             {finished && best !== null && (
               <Notice tone={aided ? 'plain' : count <= best ? 'good' : 'more'}>
                 {aided
@@ -224,9 +228,9 @@ export default function Trainer() {
               </Notice>
             )}
           </MovesBar>
-          <div className="rounded-xl border border-line bg-white p-4">
+          <PadBox>
             <MovePad rows={PAD} onMove={session.turn} disabled={locked || playing || !current} />
-          </div>
+          </PadBox>
         </>
       }
       right={

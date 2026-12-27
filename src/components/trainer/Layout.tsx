@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useStored } from '../../lib/storage'
 import type { Session } from '../../lib/useSession'
 import { Key } from '../Bits'
 
@@ -41,19 +42,19 @@ export function TrainerPage({
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="mx-auto max-w-[78rem]">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <div>
+    <div className="trainer mx-auto max-w-[78rem]">
+      <header className="trainer-head flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="trainer-title">
           <p className="flex items-center gap-2 text-[0.88rem] font-medium text-ink-3">
             <span className="size-3 rounded-[3px]" style={{ background: color }} />
             {kicker}
           </p>
           <h1 className="mt-1.5 text-[1.75rem] font-bold sm:text-[2.2rem]">{title}</h1>
         </div>
-        <p className="max-w-[34rem] text-[0.92rem] text-ink-2">{intro}</p>
+        <p className="trainer-intro max-w-[34rem] text-[0.92rem] text-ink-2">{intro}</p>
       </header>
       {settings && (
-        <div className="mt-4 rounded-xl border border-line bg-white wide:mt-6">
+        <div className="trainer-settings mt-4 rounded-xl border border-line bg-white wide:mt-6">
           <button
             type="button"
             aria-expanded={open}
@@ -158,6 +159,40 @@ export function MovesBar({
       </div>
       {children}
     </div>
+  )
+}
+
+/** The card with the turn buttons. Fingers can swipe instead, so on phones it is closed until the reader opens it. */
+export function PadBox({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useStored('turn-buttons', false)
+  return (
+    <div className="rounded-xl border border-line bg-white">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="hidden min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-[0.92rem] touch:flex"
+      >
+        <strong className="font-semibold">Turn buttons</strong>
+        <span className="shrink-0 underline underline-offset-2">{open ? 'Hide' : 'Show'}</span>
+      </button>
+      <div className={`p-4 ${open ? 'touch:border-t touch:border-line' : 'touch:hidden'}`}>{children}</div>
+    </div>
+  )
+}
+
+/** How to turn the cube without buttons or keys. */
+export function SwipeHelp({ wide = false }: { wide?: boolean }) {
+  return (
+    <p className="mt-2.5 hidden text-[0.84rem] leading-snug text-ink-2 touch:block">
+      Swipe a layer on the cube to turn it. Swipe next to the cube to look around.
+      {wide && (
+        <>
+          {' '}
+          For turns like <span className="alg">r</span>, press <strong className="font-semibold">Two layers</strong> first.
+        </>
+      )}
+    </p>
   )
 }
 

@@ -136,7 +136,6 @@ Ideas that were listed from the start and are still open.
 - Timing in the block and last-six-edges trainers, alongside move counts.
 - Export and import of progress.
 - A "hide the cube after inspection" mode for blind planning.
-- Touch gestures for turning on phones. The layout is ready for phones, but turns are made with buttons.
 - Tune the comfort score against real solves.
 
 **Engineering**

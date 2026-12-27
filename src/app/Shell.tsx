@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
-import { SECTIONS, findPage, neighbours, type Section } from './curriculum'
+import { ABOUT, SECTIONS, TRAINERS, findPage, neighbours, type Section } from './curriculum'
 
 export function useDonePages() {
   return useStored<string[]>('done-pages', [])
@@ -66,6 +66,35 @@ function SectionNav({ section, done, onNavigate }: { section: Section; done: str
   )
 }
 
+/** Big links to the trainers, for phones. */
+export function TrainerLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2">
+      {TRAINERS.map(({ path, name, section }) => (
+        <li key={path} className="last:col-span-2">
+          <NavLink
+            to={path}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `flex min-h-14 items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2 leading-tight font-semibold ${
+                isActive ? 'border-ink bg-ink text-white' : 'border-line bg-white'
+              }`
+            }
+          >
+            <span
+              className="grid size-7 shrink-0 place-items-center rounded-[6px] text-[0.9rem] font-bold text-white"
+              style={{ background: section.color, color: section.key === 'cmll' ? 'var(--color-ink)' : undefined }}
+            >
+              {section.step ?? ''}
+            </span>
+            {name}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Shell() {
   const [done] = useDonePages()
   const [open, setOpen] = useState(false)
@@ -74,6 +103,12 @@ export function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0)
     document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [pathname])
+
+  // The name that a bookmark gets.
+  useEffect(() => {
+    const page = pathname === ABOUT.path ? ABOUT : findPage(pathname)
+    document.title = page ? `${page.title} | Roux Trainer` : 'Roux Trainer'
   }, [pathname])
 
   // While the contents cover the page, only they scroll.
@@ -123,9 +158,22 @@ export function Shell() {
           >
             Overview
           </NavLink>
+          <div className="wide:hidden">
+            <p className="mb-2 px-3 text-[0.8rem] font-semibold text-ink-3">Trainers</p>
+            <TrainerLinks onNavigate={() => setOpen(false)} />
+          </div>
           {SECTIONS.map((s) => (
             <SectionNav key={s.key} section={s} done={done} onNavigate={() => setOpen(false)} />
           ))}
+          <NavLink
+            to={ABOUT.path}
+            onClick={() => setOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+            }
+          >
+            {ABOUT.title}
+          </NavLink>
           <InstallApp />
         </div>
       </nav>

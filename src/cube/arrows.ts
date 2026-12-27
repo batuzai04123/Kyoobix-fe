@@ -17,6 +17,22 @@ const TURN: Record<string, [axis: number, sign: 1 | -1]> = {
   U: [1, -1], y: [1, -1], D: [1, 1], F: [2, -1], z: [2, -1], B: [2, 1],
 }
 
+/** The position a piece reaches with this turn, e.g. "UF" with U is "UL". */
+export function positionAfter(from: string, move: MoveStr): string {
+  const [axis, sign] = TURN[moveFamily(move)]
+  const [a, b] = [(axis + 1) % 3, (axis + 2) % 3]
+  let p = positionVector(from)
+  for (let n = moveAmount(move); n > 0; n--) {
+    const q: Vec = [...p]
+    q[a] = -sign * p[b]
+    q[b] = sign * p[a]
+    p = q
+  }
+  return Object.keys(FACE)
+    .filter((f) => FACE[f].some((x, i) => x !== 0 && x === p[i]))
+    .join('')
+}
+
 /** How far out the arrow runs: just clear of the cube's own edges. */
 const CLEAR = 2.35
 

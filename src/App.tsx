@@ -1,6 +1,8 @@
 import { Suspense, lazy, type ComponentType } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { Shell } from './app/Shell'
+import { ABOUT } from './app/curriculum'
+import About from './pages/About'
 import Overview from './pages/Overview'
 import { Notation, ProsCons, RouxVsCfop, Terms, WhatIsRoux, WhyRoux } from './pages/basics'
 import * as cmll from './pages/cmll/lessons'
@@ -81,6 +83,7 @@ export default function App() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Overview />} />
+          <Route path={ABOUT.path} element={<About />} />
           {Object.entries(PAGES).map(([path, Page]) => (
             <Route
               key={path}
