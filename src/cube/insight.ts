@@ -19,9 +19,8 @@ import {
   type BlockState,
   type PieceId,
 } from './block'
-import { BLOCK_FAMILIES } from './blockSolver'
 import { BLOCK_CHUNKS, readFeatures } from './features'
-import { moveFamily, type MoveStr } from './moves'
+import type { MoveStr } from './moves'
 import type { Puzzle } from './puzzle'
 
 export interface Travel {
@@ -34,6 +33,8 @@ export interface GuideTurn {
   move: MoveStr
   /** What this turn is for, in one or two sentences. */
   why: string
+  /** What it does to pieces that are not part of this step; empty when nothing. */
+  also: string
   /** Pieces to light up while it is explained. */
   pieces: PieceId[]
   /** True when it parts two pieces that sat joined; they have to meet again later. */
@@ -57,26 +58,11 @@ export interface GuideStep {
   parts: GuidePart[]
   /** Finished earlier and not part of this step; it has to stay in one piece. */
   built: GuidePart[]
-  /** First clue: what to look at. */
-  look: string
-  /** Second clue: who travels, where to, and which layer does it. */
-  idea: string[]
+  /** The whole step in one or two short sentences. */
+  summary: string
   /** How many joins happen on its last turn. */
   joins: number
-  /** Turns that would move one part and not the other, right now. */
-  splits: { name: string; families: string[] }[]
   turns: GuideTurn[]
-}
-
-const LAYER: Record<string, string> = {
-  U: 'the top layer',
-  D: 'the bottom layer',
-  F: 'the front layer',
-  B: 'the back layer',
-  L: 'the left layer',
-  R: 'the right layer',
-  M: 'the middle slice',
-  r: 'the right layer and the middle slice together',
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -182,70 +168,28 @@ export function explain(
     const last = moves[end - 1]
     const sEnd = states[end - 1]
     const rides = (s: BlockState, move: string, part: PieceId[]) => carries(s, move, part[0])
-    const travels = parts.filter((p) => rides(sEnd, last, p))
-    const waits = parts.filter((p) => !rides(sEnd, last, p))
     const endsHome = wholes.every((w) => w.every((id) => homeTime[id] <= end))
-    const layer = LAYER[moveFamily(last)]
     const setups = end - at - 1
 
-    /* ---- clue 1 ---- */
+    /* ---- the step in short ---- */
     const goal = joining
       ? built[0].whole.length === def.pieces.length
         ? 'Finish the block'
         : `Make ${names(built.map((b) => b.whole))}`
       : `Put ${names(goingHome)} in place`
-    const look = !joining
-      ? `${cap(names(goingHome))} ${goingHome.length > 1 ? 'only need' : 'only needs'} to go to ${goingHome.length > 1 ? 'their places' : 'its place'} next to the ${def.color} centre.`
-      : built.length > 1
-        ? `Here, one turn makes two things: ${names(built.map((b) => b.whole))}. First, find all of these pieces.`
-        : built[0].whole.length === def.pieces.length
-          ? 'These are the last parts. Join them and the block is complete.'
-          : `Find these pieces. When you join them, they make ${the(built[0].whole)}.`
-
-    /* ---- clue 2 ---- */
-    const lineUp =
+    const early = moves.slice(at, end - 1)
+    const ready =
       setups === 0
-        ? 'You can do it now, in one turn.'
-        : `But first, you need ${setups === 1 ? 'one turn' : `${setups} turns`} to get these pieces ready.`
-    const idea: string[] = []
-    const m = moveFamily(last)
-    if (joining) {
-      idea.push(
-        `${cap(names(travels))} ${travels.length > 1 ? 'move' : 'moves'}. ${cap(names(waits))} ${waits.length > 1 ? 'stay' : 'stays'} still.`,
-        `${setups === 0 ? 'Use' : 'For the last turn, use'} ${m} (${layer}). It moves ${names(travels)} but not ${list(waits.map(the), 'or')}.${
-          m === 'M'
-            ? ' M is easy to forget. Remember that it moves edges and never moves a corner.'
-            : m === 'r'
-              ? ' r turns two layers at the same time, so check the middle slice too.'
-              : ''
-        }`,
-      )
-      for (const b of built) {
-        const goes = b.parts.filter((p) => rides(sEnd, last, p))
-        const stays = b.parts.filter((p) => !rides(sEnd, last, p))
-        const g = locatePiece(states[end], PIECE[lead(goes[0])])
-        // Joined pieces always show the block's colour on the same face.
-        idea.push(
-          `${cap(the(goes[0]))} must go to the ${positionWords(g.position)}, next to ${the(stays[0])}. Then ${def.color} faces ${FACING[g.sideFace]} on both.`,
-        )
-      }
-      idea.push(lineUp)
-    } else {
-      idea.push(
-        `${setups === 0 ? 'Use' : 'For the last turn, use'} ${m} (${layer}). It puts ${names(goingHome)} in place.`,
-        setups > 0 ? `But first, you need ${setups === 1 ? 'one turn' : `${setups} turns`} to bring it to the correct spot.` : lineUp,
-      )
-    }
+        ? ''
+        : `${setups > 2 ? `The first ${setups} turns` : list([...early])} ${setups === 1 ? 'gets' : 'get'} the pieces ready. Then `
+    const joins = built.map((b) => {
+      const goes = b.parts.filter((p) => rides(sEnd, last, p))
+      const stays = b.parts.filter((p) => !rides(sEnd, last, p))
+      return `joins ${names(goes)} to ${names(stays)}`
+    })
+    const summary = `${ready}${last} ${joining ? joins.join(' and ') : `puts ${names(goingHome)} in place`}.`
 
-    const splits =
-      joining && built.length === 1 && parts.length === 2
-        ? parts.map((p, i) => ({
-            name: partName(block, p),
-            families: BLOCK_FAMILIES[block].filter((f) => rides(s0, f, p) && !rides(s0, f, parts[1 - i])),
-          }))
-        : []
-
-    /* ---- clue 3 ---- */
+    /* ---- turn by turn ---- */
     const turns = moves.slice(at, end).map((move, k): GuideTurn => {
       const i = at + k
       const s = states[i]
@@ -288,6 +232,7 @@ export function explain(
         if (together) why += ' They move together here, so they do not join yet.'
       }
 
+      let also = ''
       if (others.length > 0) {
         const placed = others.filter((p) => p.every((id) => features[i + 1].solved[id]))
         const taken = others.filter((p) => !placed.includes(p) && p.every((id) => features[i].solved[id]))
@@ -303,7 +248,7 @@ export function explain(
               }),
             )}`,
         ].filter((x) => x !== false)
-        why += notes.map((note, k) => ` ${k > 0 ? 'It also' : moved.length > 0 ? 'This turn also' : 'It'} ${note}.`).join('')
+        also = notes.map((note, k) => `${k > 0 ? 'It also' : moved.length > 0 ? 'This turn also' : 'It'} ${note}.`).join(' ')
       }
       const parted = links.filter(
         ({ pair: [a, b] }) =>
@@ -313,7 +258,7 @@ export function explain(
         why += ` It also separates ${names(pair.map((id) => [id]))}. They were already joined, and they will join again in step ${times.findIndex((t) => t >= time) + 1}.`
       }
       const shown = moved.length ? moved : others
-      return { move, why, splits: parted.length > 0, pieces: [...new Set([...focus, ...(moved.length ? [] : others.flat())])], arrows: arrowsFor(s, move, shown) }
+      return { move, why, also, splits: parted.length > 0, pieces: [...new Set([...focus, ...(moved.length ? [] : others.flat())])], arrows: arrowsFor(s, move, shown) }
     })
 
     return {
@@ -322,10 +267,8 @@ export function explain(
       pieces: focus,
       parts: parts.map((p) => ({ pieces: p, name: partName(block, p), where: partWhere(s0, features[at], p) })),
       built: finished.map((p) => ({ pieces: p, name: partName(block, p), where: partWhere(s0, features[at], p) })),
-      look,
-      idea,
+      summary,
       joins: built.length,
-      splits,
       turns,
     }
   })

@@ -48,7 +48,7 @@ describe('explaining a solution', () => {
                 if (codes.length > 1 && step.joins > 0) expect(moved.length).toBeLessThan(codes.length)
               }
               expect(turn.arrows.length).toBeGreaterThan(0)
-              expect(`${turn.why} ${step.look} ${step.idea.join(' ')} ${step.goal}`).not.toMatch(/undefined|NaN|Infinity| {2}|\.\./)
+              expect(`${turn.why} ${turn.also || '-'} ${step.summary} ${step.goal}`).not.toMatch(/undefined|NaN|Infinity| {2}|\.\./)
               state = next
             })
           }

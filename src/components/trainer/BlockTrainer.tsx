@@ -284,7 +284,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const guideBeside = useRef<HTMLDivElement>(null)
   const guideBelow = useRef<HTMLDivElement>(null)
 
-  const guideFromHere = async () => {
+  const guideFromHere = async (choosing: boolean) => {
     if (!puzzle || !state || coordNow === null) return
     help()
     setPairLit(null)
@@ -315,25 +315,25 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       return first.turns === 0 ? together : step.turns.length === first.turns && first.pieces.every((x) => step.pieces.includes(x))
     })
     const best = easiestToSee(puzzle, state, fitting.length > 0 ? fitting : routes, block)
-    if (best && id === request.current) begin(best, state, moves, fitting.length > 0 ? starts : [])
+    if (best && id === request.current) begin({ solution: best, start: state, from: moves, starts, follows: fitting.length > 0, choosing })
   }
   const explainSolution = (solution: readonly string[]) => {
     if (!puzzle || !kase) return
     help()
     restart()
-    begin(solution, puzzle.blockState(block, kase.scramble), [])
+    begin({ solution, start: puzzle.blockState(block, kase.scramble), from: [] })
     for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
   }
   // The parts of this step, plus everything built so far: it must stay in sight to be kept together.
   const lit =
     guide?.next && !done
       ? [
-          ...(guide.clue > 1 ? guide.next.pieces : guide.steps[guide.step].pieces),
+          ...guide.next.pieces,
           ...guide.steps[guide.step].built.flatMap((p) => p.pieces),
         ]
       : null
   const litKey = (guide?.choosing ? pairLit : lit)?.join() ?? ''
-  const arrows = guide?.next && guide.clue > 1 && !guide.choosing && !playing && !hovered ? guide.next.arrows : NO_ARROWS
+  const arrows = guide?.next && !guide.choosing && !playing && !hovered ? guide.next.arrows : NO_ARROWS
 
   const mask = useMemo(
     () =>
@@ -364,8 +364,9 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       shortest={distanceNow}
       ready={coordNow !== null && !done}
       busy={playing}
-      onBegin={() => void guideFromHere()}
-      onTurn={(m) => session.play(m)}
+      onBegin={(choosing) => void guideFromHere(choosing)}
+      onPlay={(m) => session.play(m)}
+      onBack={session.goTo}
     />
   ) : null
 

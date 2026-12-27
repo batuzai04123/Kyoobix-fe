@@ -551,7 +551,7 @@ export function Inspection() {
       </ul>
       <p>
         You can check your answer in the <Link to="/first-block/trainer">trainer</Link>. Press{' '}
-        <strong>Give me a clue</strong>, and it shows the number of turns for all four pairs.
+        <strong>Where do I start?</strong>, and it shows the number of turns for all four pairs.
       </p>
 
       <Callout title="Does this rule give the shortest solution?">
@@ -621,8 +621,8 @@ export function Inspection() {
       <h2>Use the trainer to practise planning</h2>
       <ul>
         <li>
-          If you cannot find a solution, press <strong>Give me a clue</strong>. The guide shows where to start. Then it
-          shows the pieces, the plan and the moves for each step. To understand one of the listed solutions, press <strong>Explain this solution</strong>.
+          If you cannot find a solution, press <strong>Where do I start?</strong> for a small hint, or{' '}
+          <strong>Show me the solution</strong> to see every step with an explanation. To understand one of the listed solutions, press <strong>Explain this solution</strong>.
         </li>
         <li>
           Turn off <strong>Show my progress</strong>. Plan your whole solution, and then turn without stopping. At the end

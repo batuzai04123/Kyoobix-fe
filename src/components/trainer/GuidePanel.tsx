@@ -2,16 +2,13 @@ import { useState } from 'react'
 import { BLOCKS, FACING, locatePiece, positionWords, type BlockId, type BlockState, type PieceId } from '../../cube/block'
 import type { MoveStr } from '../../cube/moves'
 import type { RatedStart } from '../../cube/starts'
-import type { Clue, Guide } from '../../lib/useGuide'
+import type { Guide } from '../../lib/useGuide'
 import { Alg, Piece } from '../Bits'
-import { BlockMap } from '../BlockMap'
 import { Panel } from './Layout'
 
-const TABS = ['Find the pieces', 'The plan', 'The moves']
-
 /**
- * Teaches how a solution could have been spotted. Three clues per step, each
- * giving a little more away: which pieces, what the idea is, which turns.
+ * One solution, all of it in sight: every step with its moves and what they
+ * do. The step at hand is open and explains each turn, and one button plays it.
  */
 export function GuidePanel({
   block,
@@ -22,7 +19,8 @@ export function GuidePanel({
   ready,
   busy,
   onBegin,
-  onTurn,
+  onPlay,
+  onBack,
 }: {
   block: BlockId
   state: BlockState | null
@@ -35,42 +33,45 @@ export function GuidePanel({
   ready: boolean
   /** Turns are being played. */
   busy: boolean
-  /** Start from the position on the cube. */
-  onBegin: () => void
-  onTurn: (moves: MoveStr[]) => void
+  /** Start from the position on the cube; true to show only where to start. */
+  onBegin: (choosing: boolean) => void
+  onPlay: (moves: MoveStr[]) => void
+  /** Put the cube back to these turns. */
+  onBack: (moves: MoveStr[]) => void
 }) {
   if (!guide) {
     return (
-      <Panel title="How do I find the moves?">
+      <Panel title="Need help?">
         <p className="text-[0.92rem] text-ink-2">
-          To join two pieces, use a turn that <strong className="text-ink">moves one of them while the other stays still</strong>.
-          This guide helps you find that turn. First it shows you where to start. Then, for each step, it shows the pieces,
-          the plan and the moves.
+          See a full solution, with every step explained. Or see only which pair to start with, and find the rest yourself.
         </p>
-        <button type="button" className="btn btn-primary mt-3" onClick={onBegin} disabled={!ready || busy}>
-          Give me a clue
-        </button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="btn btn-primary" onClick={() => onBegin(false)} disabled={!ready || busy}>
+            Show me the solution
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => onBegin(true)} disabled={!ready || busy}>
+            Where do I start?
+          </button>
+        </div>
       </Panel>
     )
   }
 
-  const { steps, step, clue, made, next } = guide
-  const current = steps[step]
+  const { steps, step, made, starts } = guide
   const aside = (
     <button type="button" className="text-[0.82rem] text-ink-3 underline underline-offset-2" onClick={guide.stop}>
-      Close guide
+      Close
     </button>
   )
 
   if (made === null) {
     return (
-      <Panel title="How do I find the moves?" aside={aside}>
+      <Panel title="Step by step" aside={aside}>
         <p className="text-[0.92rem] text-ink-2">
-          Your last turn is not part of this plan. That is okay. Press Undo to go back, or make a new
-          plan from here.
+          Your last turn is not part of this solution. That is okay. Press Undo to go back, or get a new solution from here.
         </p>
-        <button type="button" className="btn btn-primary mt-3" onClick={onBegin} disabled={!ready || busy}>
-          Make a new plan from here
+        <button type="button" className="btn btn-primary mt-3" onClick={() => onBegin(false)} disabled={!ready || busy}>
+          New solution from here
         </button>
       </Panel>
     )
@@ -82,7 +83,7 @@ export function GuidePanel({
         <ChooseStart
           block={block}
           state={state}
-          starts={guide.starts}
+          starts={starts}
           onLight={onLight}
           shortest={shortest}
           onDone={() => {
@@ -94,148 +95,102 @@ export function GuidePanel({
     )
   }
 
+  const current = steps[step]
+  const total = steps.reduce((n, s) => n + s.turns.length, 0)
+  const rest = steps.flatMap((s) => s.turns.map((t) => t.move)).slice(made)
+  /** Back to the beginning of this step, or of the one before when nothing of this one is done. */
+  const backTo = current && made > current.at ? current.at : (steps[step - 1]?.at ?? 0)
+
   return (
-    <Panel title="How do I find the moves?" aside={aside}>
-      {guide.starts.length > 0 && made === 0 && (
-        <button type="button" className="mb-2.5 text-[0.84rem] text-ink-2 underline underline-offset-2" onClick={() => guide.choose(true)}>
-          Why do we start here?
-        </button>
+    <Panel title={`Step by step: ${total} ${total === 1 ? 'move' : 'moves'}`} aside={aside}>
+      {starts.length > 0 && made === 0 && !busy && (
+        <p className="mb-3 text-[0.88rem] text-ink-2">
+          {guide.follows ? reason(starts) : 'This solution starts in a different way, because it is easier to follow here.'}{' '}
+          <button type="button" className="underline underline-offset-2" onClick={() => guide.choose(true)}>
+            Compare the four pairs
+          </button>
+        </p>
       )}
-      <ol className="flex flex-wrap items-center gap-1.5 text-[0.8rem]" aria-label="The plan">
+
+      <div className="mb-3 flex flex-wrap gap-2">
+        {current && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => onPlay(current.turns.slice(made - current.at).map((t) => t.move))}
+          >
+            Play step {step + 1}
+          </button>
+        )}
+        {steps.length - step > 1 && (
+          <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => onPlay(rest)}>
+            Play all
+          </button>
+        )}
+        {made > 0 && (
+          <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => onBack(guide.until(backTo))}>
+            Back
+          </button>
+        )}
+      </div>
+
+      <ol className="flex flex-col gap-1.5">
         {steps.map((s, i) => (
           <li
             key={s.at}
             aria-current={i === step ? 'step' : undefined}
-            className={`rounded-md border px-2 py-0.5 ${
-              i === step ? 'border-ink bg-ink font-medium text-white' : i < step ? 'border-line bg-paper text-ink' : 'border-line bg-white text-ink-3'
-            }`}
+            className={`rounded-lg border-[1.5px] px-3 py-2.5 leading-snug ${i === step ? 'border-ink' : 'border-line'} ${i < step ? 'bg-paper' : ''}`}
           >
-            {i + 1}. {s.goal}
-            {i < step && <span className="sr-only"> (done)</span>}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <span className="text-[0.95rem] font-semibold">
+                {i + 1}. {s.goal}
+                {i < step && <span className="font-normal text-ink-3"> (done)</span>}
+              </span>
+              <Alg>{s.turns.map((t) => t.move).join(' ')}</Alg>
+            </div>
+            {i !== step ? (
+              <p className="mt-1 text-[0.86rem] text-ink-2">{s.summary}</p>
+            ) : (
+              <div className="mt-2.5 text-[0.9rem]">
+                <ul className="flex flex-col gap-1.5">
+                  {s.parts.map((p) => (
+                    <li key={p.pieces.join()}>
+                      {p.pieces.length === 1 ? (
+                        <Piece id={p.pieces[0]} />
+                      ) : (
+                        <span className="block font-medium first-letter:uppercase">{p.name} (already joined)</span>
+                      )}
+                      {p.pieces.length === 1 && <span className="block text-[0.84rem] text-ink-3">{p.where}</span>}
+                    </li>
+                  ))}
+                </ul>
+                <ol className="mt-2.5 flex flex-col gap-2 border-t border-line pt-2.5">
+                  {s.turns.map((t, k) => (
+                    <li
+                      key={k}
+                      aria-current={s.at + k === made ? 'step' : undefined}
+                      className={`grid grid-cols-[2.6rem_1fr] items-baseline gap-2 ${s.at + k < made ? 'opacity-55' : ''}`}
+                    >
+                      <Alg>{t.move}</Alg>
+                      <span>
+                        {t.why}
+                        {t.also && <span className="mt-0.5 block text-[0.82rem] text-ink-3">{t.also}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </li>
         ))}
       </ol>
 
-      {!current ? (
-        <p className="mt-4 text-[0.95rem]">
-          The block is done. Press <strong>Start over</strong> and try to do it again without the guide.
-        </p>
-      ) : (
-        <div className="mt-4 flex flex-col gap-4 text-[0.92rem] leading-snug">
-          <div className="seg self-start" role="group" aria-label="Clues">
-            {TABS.map((name, i) => (
-              <button key={name} type="button" aria-pressed={guide.shown === i + 1} disabled={i + 1 > clue} onClick={() => guide.show((i + 1) as Clue)}>
-                {name}
-              </button>
-            ))}
-          </div>
-
-          <div aria-live="polite">
-            {guide.shown === 1 && (
-              <div className="flex items-start gap-4">
-                <div className="min-w-0 flex-1">
-                  <p>{current.look}</p>
-                  <ul className="mt-2.5 flex flex-col gap-1.5">
-                    {current.parts.map((p) => (
-                      <li key={p.pieces.join()}>
-                        {p.pieces.length === 1 ? (
-                          <Piece id={p.pieces[0]} />
-                        ) : (
-                          <span className="block font-medium first-letter:uppercase">{p.name}, (already joined)</span>
-                        )}
-                        <span className="block text-[0.84rem] text-ink-3">{p.where}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {current.built.length > 0 && (
-                    <div className="mt-3 border-t border-line pt-2.5">
-                      <p className="text-[0.84rem] text-ink-2">Already joined. Keep these pieces together:</p>
-                      <ul className="mt-1 flex flex-col gap-1.5">
-                        {current.built.map((p) => (
-                          <li key={p.pieces.join()}>
-                            <span className="block font-medium first-letter:uppercase">{p.name}</span>
-                            <span className="block text-[0.84rem] text-ink-3">{p.where}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-                <BlockMap block={block} features={null} only={current.pieces} width={104} label={`Goal: ${current.goal}`} />
-              </div>
-            )}
-
-            {guide.shown === 2 && (
-              <>
-                <div className="flex flex-col gap-2">
-                  {current.idea.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
-                {current.splits.length > 0 && current.at === made && (
-                  <dl className="mt-3 rounded-lg bg-paper px-3 py-2 text-[0.84rem]">
-                    {current.splits.map((s) => (
-                      <div key={s.name} className="flex flex-wrap items-baseline gap-x-2 py-0.5">
-                        <dt className="text-ink-2">Turns that move only the {s.name}:</dt>
-                        <dd>{s.families.length ? <Alg>{s.families.join(' ')}</Alg> : 'none right now'}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </>
-            )}
-
-            {guide.shown === 3 && (
-              <ol className="flex flex-col gap-2.5">
-                {current.turns.map((t, i) => (
-                  <li
-                    key={i}
-                    aria-current={current.at + i === made ? 'step' : undefined}
-                    className={`grid grid-cols-[2.6rem_1fr] items-baseline gap-2 ${current.at + i < made ? 'opacity-55' : ''}`}
-                  >
-                    <Alg>{t.move}</Alg>
-                    <span>{t.why}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {clue < 3 ? (
-              <button type="button" className="btn btn-primary" onClick={guide.more}>
-                {clue === 1 ? 'Show the plan' : 'Show the moves'}
-              </button>
-            ) : (
-              next && (
-                <>
-                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onTurn([next.move])}>
-                    Turn {next.move}
-                  </button>
-                  {current.at + current.turns.length - made > 1 && (
-                    <button
-                      type="button"
-                      className="btn btn-quiet"
-                      disabled={busy}
-                      onClick={() => onTurn(current.turns.slice(made - current.at).map((t) => t.move))}
-                    >
-                      Play all turns of this step
-                    </button>
-                  )}
-                </>
-              )
-            )}
-          </div>
-          {clue < 3 && (
-            <p className="text-[0.8rem] text-ink-3">
-              {clue === 1 ? current.pieces.length + current.built.flatMap((p) => p.pieces).length < 5
-                  ? 'Look at the bright pieces on the cube. You will need the darker ones in a later step.'
-                  : 'You need all five pieces now.' : 'The arrow shows the next turn.'} If you know the
-              answer, turn the cube yourself. The guide will follow you.
-            </p>
-          )}
-        </div>
-      )}
+      <p className="mt-3 text-[0.84rem] text-ink-3">
+        {current
+          ? 'The arrow on the cube shows the next turn. You can also make the turns yourself, and the steps will follow you.'
+          : 'The block is done. Press Start over and try to do it again without help.'}
+      </p>
     </Panel>
   )
 }
@@ -348,7 +303,7 @@ function ChooseStart({
       </details>
       <div>
         <button type="button" className="btn btn-primary" onClick={onDone}>
-          {best.turns === 0 ? 'Show the next step' : `Start with the ${best.name}`}
+          Show me the solution
         </button>
       </div>
     </div>
