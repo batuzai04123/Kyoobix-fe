@@ -1,8 +1,7 @@
 # Research notes: teaching the Roux method
 
 These notes are the research behind the course and trainer in this repository. They cover the whole method, with
-the most depth on the First Block, which is the only step built so far. The build plan for the remaining steps is in
-[ROADMAP.md](./ROADMAP.md).
+the most depth on the First Block. What is built and what is still open is in [ROADMAP.md](./ROADMAP.md).
 
 Numbers in this document come from three places, and each is labelled:
 
@@ -542,7 +541,7 @@ These notes come from using the trainer and reading its code.
 
 **What this project does differently**
 
-- **It teaches.** The reference tool is a drill for people who already know the method. Here the trainer sits at the
+- **Lessons come first.** Onionhoney's trainer is made for practice, and it is for people who already know the method. Here the trainer sits at the
   end of eight lessons and links back to them.
 - **Solutions are explained.** Each solution is cut into chunks at the points where something visible happens, and
   each chunk says what it achieved ("Back square is home").
