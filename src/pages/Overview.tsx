@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { TrainerLinks, useDonePages } from '../app/Shell'
-import { SECTIONS } from '../app/curriculum'
+import { ABOUT, SECTIONS } from '../app/curriculum'
 import { StepsCube } from '../components/widgets'
 
 export default function Overview() {
@@ -78,6 +78,13 @@ export default function Overview() {
           })}
         </ol>
       </section>
+
+      <footer className="mt-12 flex flex-wrap items-center gap-x-4 border-t border-line pt-5 text-[0.92rem] text-ink-2">
+        <span>Made by Nat M</span>
+        <Link to={ABOUT.path} className="inline-flex items-center underline decoration-line underline-offset-3 hover:decoration-ink touch:min-h-11">
+          {ABOUT.title}
+        </Link>
+      </footer>
     </div>
   )
 }

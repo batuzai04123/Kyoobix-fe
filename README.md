@@ -98,6 +98,8 @@ stops.
 
 ## Credits
 
+Made by Nat M. The app shows these credits on its **About and credits** page (`src/pages/About.tsx`).
+
 - [Onionhoney's Roux trainers](https://github.com/onionhoney/roux-trainers), the model for the trainer: difficulty
   by distance from solved, block-only scrambles, ranking solutions by ease of turning, and the keyboard layout.
 - *Frameworks: a structured approach to blocks*, the source of the frameworks idea and its practice benchmarks.

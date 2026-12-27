@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
-import { SECTIONS, TRAINERS, findPage, neighbours, type Section } from './curriculum'
+import { ABOUT, SECTIONS, TRAINERS, findPage, neighbours, type Section } from './curriculum'
 
 export function useDonePages() {
   return useStored<string[]>('done-pages', [])
@@ -107,7 +107,7 @@ export function Shell() {
 
   // The name that a bookmark gets.
   useEffect(() => {
-    const page = findPage(pathname)
+    const page = pathname === ABOUT.path ? ABOUT : findPage(pathname)
     document.title = page ? `${page.title} | Roux Trainer` : 'Roux Trainer'
   }, [pathname])
 
@@ -165,6 +165,15 @@ export function Shell() {
           {SECTIONS.map((s) => (
             <SectionNav key={s.key} section={s} done={done} onNavigate={() => setOpen(false)} />
           ))}
+          <NavLink
+            to={ABOUT.path}
+            onClick={() => setOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+            }
+          >
+            {ABOUT.title}
+          </NavLink>
           <InstallApp />
         </div>
       </nav>

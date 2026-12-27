@@ -149,6 +149,9 @@ export const ALL_PAGES: (PageEntry & { section: Section })[] = SECTIONS.flatMap(
   section.pages.map((p) => ({ ...p, section })),
 )
 
+/** Not part of the course: no "next lesson" and nothing to mark as done. */
+export const ABOUT = { path: '/about', title: 'About and credits' }
+
 export function findPage(path: string) {
   return ALL_PAGES.find((p) => p.path === path)
 }
