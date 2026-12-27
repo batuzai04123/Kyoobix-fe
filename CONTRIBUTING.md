@@ -1,0 +1,77 @@
+# How to contribute
+
+Thank you for helping with Roux Trainer. You can help even if you do not write code.
+
+## Report a mistake or share an idea
+
+Open an [issue](https://github.com/batuzai04123/Kyoobix-fe/issues) and tell us:
+
+- the page you were on
+- what you did, what you expected, and what happened
+- the scramble and the moves, if it is about a solve
+- your phone or computer, and your browser
+
+A screenshot helps a lot.
+
+## Change the code
+
+For a big change, open an issue first, so we can agree on the idea before you start.
+
+1. Fork the repository and clone your fork.
+2. Make a new branch from `main`:
+
+   ```sh
+   git switch -c fix-cmll-names
+   ```
+
+3. Install and start the app. You need Node.js 22.12 or newer.
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+4. Make your change. Keep it to one subject.
+5. Check it. All three commands must finish without errors:
+
+   ```sh
+   npm run build
+   npx vitest run
+   npm run lint
+   ```
+
+6. Open a pull request into `main`. Say what you changed and how you tested it. Add a screenshot if the page looks
+   different.
+
+Never push straight to `main`. Everything that is merged into `main` goes live on [kyoobix.app](https://kyoobix.app).
+
+## Rules for the content
+
+**Use simple English.** Many readers are not native speakers. Write short sentences with common words, and explain a
+cube word the first time you use it.
+
+**Hold the cube the same way everywhere:** yellow on top, green in front, red on the left.
+
+**Test every example.** The worked examples and the corner cases are in `src/content/`. A test plays the moves and
+checks that they do what the text says. If you add an example, add it there.
+
+**Name your sources.** If you use an idea or a list of algorithms from another person, add them to the credits in
+`src/pages/About.tsx` and `README.md`. Do not copy code or text unless its license allows it.
+
+## Rules for the pages
+
+- Try your change on a small phone (360 pixels wide) and on a computer.
+- Buttons must be easy to press with a finger.
+- Everything must also work without internet after the first visit.
+
+## Add a lesson
+
+1. Write the page in `src/pages/`, in the folder of its step.
+2. Add it to `src/app/curriculum.ts`. The menu and the home page use this list.
+3. Add it to the list in `src/App.tsx`.
+
+[docs/ROADMAP.md](docs/ROADMAP.md) explains how the code is arranged and what is still open.
+
+## License of your work
+
+When you send a pull request, you agree that your work is shared under the [MIT License](LICENSE) of this project.
