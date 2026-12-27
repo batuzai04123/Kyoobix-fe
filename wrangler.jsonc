@@ -1,0 +1,10 @@
+{
+  // Cloudflare publishes the built site from this folder. The name must match the project in the dashboard.
+  "$schema": "https://developers.cloudflare.com/schemas/wrangler/config-schema.json",
+  "name": "kyoobix-fe",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  // Only kyoobix.app is public. Without these two lines every deploy would turn the workers.dev addresses on again.
+  "workers_dev": false,
+  "preview_urls": false
+}
