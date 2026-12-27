@@ -541,8 +541,8 @@ These notes come from using the trainer and reading its code.
 
 **What this project does differently**
 
-- **Lessons come first.** Onionhoney's trainer is made for practice, and it is for people who already know the method. Here the trainer sits at the
-  end of eight lessons and links back to them.
+- **Lessons come first.** Onionhoney's trainer is made for practice, and it is for people who already know the
+  method. Here the trainer sits at the end of eight lessons and links back to them.
 - **Solutions are explained.** Each solution is cut into chunks at the points where something visible happens, and
   each chunk says what it achieved ("Back square is home").
 - **A step-by-step route is shown beside the shortest solution**, so a beginner sees the method they were taught
