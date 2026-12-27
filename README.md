@@ -55,6 +55,17 @@ real cube with a split for each step; and a splitter that takes a written solve 
 
 Progress is kept in this browser only.
 
+### Phones and tablets
+
+On a small screen the cube stays in sight under the top bar while the buttons, steps and solutions scroll by. On a
+phone held sideways the cube is on the left and everything else on the right.
+
+The site is also an app (PWA). Open **Contents** and choose **Install app** (Chrome, Edge), or on an iPhone press
+**Share**, then **Add to Home Screen**. After the first visit everything works without internet, including scrambles
+and solutions. When a new version is live, the app asks before it switches to it.
+
+To test this, use `npm run build` and `npm run preview`: the offline part is not active in `npm run dev`.
+
 ### Keyboard
 
 | Turn | Key | Turn | Key |
@@ -93,4 +104,4 @@ stops.
 
 ## Stack
 
-Vite, React, TypeScript, Tailwind CSS, cubing.js, Vitest.
+Vite, React, TypeScript, Tailwind CSS, cubing.js, vite-plugin-pwa, Vitest.

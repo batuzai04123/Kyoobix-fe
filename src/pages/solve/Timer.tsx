@@ -4,6 +4,8 @@ import { InlineLink, Panel, ScrambleBar, Toggle, TrainerPage } from '../../compo
 import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
 import { SOLVE_STEPS, STEP_NAME } from '../../cube/coach'
 import { parseAlg } from '../../cube/moves'
+import { useTouch } from '../../lib/useTouch'
+import { useWakeLock } from '../../lib/useWakeLock'
 import { randomFullScramble } from '../../cube/scramble'
 import { averageOf, clock, solveTime, splitMeans, type Solve } from '../../lib/solveStats'
 import { isTypingTarget } from '../../lib/keys'
@@ -107,6 +109,9 @@ export default function Timer() {
     }
   }, [press, ticking])
 
+  const touch = useTouch()
+  useWakeLock(ticking)
+
   const last = phase.name === 'done' ? phase.solve : null
   const left = phase.name === 'inspect' ? INSPECTION - (now - phase.start) : 0
   const running = phase.name === 'run' ? phase : null
@@ -122,18 +127,19 @@ export default function Timer() {
         : last
           ? clock(solveTime(last))
           : '0.00'
+  const tap = touch ? 'Tap here' : 'Tap here or press Space'
   const say =
     phase.name === 'inspect'
-      ? 'Plan your First Block. Tap here or press Space when you start to turn.'
+      ? `Plan your First Block. ${tap} when you start to turn.`
       : running
         ? settings.splits
           ? running.splits.length < 3
-            ? `Tap here or press Space when you finish: ${STEP_NAME[SOLVE_STEPS[running.splits.length]]}`
-            : 'Tap here or press Space when the cube is solved'
-          : 'Tap here or press Space when the cube is solved'
+            ? `${tap} when you finish: ${STEP_NAME[SOLVE_STEPS[running.splits.length]]}`
+            : `${tap} when the cube is solved`
+          : `${tap} when the cube is solved`
         : settings.inspection
-          ? 'Scramble your cube. Then tap here or press Space to start the inspection time'
-          : 'Scramble your cube. Then tap here or press Space to start'
+          ? `Scramble your cube. Then ${tap.toLowerCase().replace('space', 'Space')} to start the inspection time`
+          : `Scramble your cube. Then ${tap.toLowerCase().replace('space', 'Space')} to start`
 
   const stats = useMemo(() => {
     const times = solves.map(solveTime)
@@ -153,7 +159,7 @@ export default function Timer() {
       title="Timer"
       intro={
         <>
-          Use this with your real cube. Press Space at the end of each step to see how long it takes. To check your moves, use{' '}
+          Use this with your real cube. {touch ? 'Tap' : 'Press Space'} at the end of each step to see how long it takes. To check your moves, use{' '}
           <InlineLink to="/solve/reconstruct">Check a solve</InlineLink>.
         </>
       }
@@ -174,7 +180,7 @@ export default function Timer() {
           <button
             type="button"
             onClick={press}
-            className="mat flex min-h-[20rem] w-full flex-col items-center justify-center gap-4 rounded-xl px-4 py-10 text-center select-none"
+            className="mat flex min-h-[min(20rem,calc(100svh-var(--bar)-1rem))] w-full flex-col items-center justify-center gap-4 rounded-xl px-4 py-6 text-center wide:py-10 select-none"
             style={{ touchAction: 'manipulation' }}
           >
             <span
@@ -205,9 +211,9 @@ export default function Timer() {
               15 seconds of inspection
             </Toggle>
             <span className="flex-1" />
-            <span className="text-[0.82rem] text-ink-3">
-              Press <Key>Esc</Key> to stop without saving
-            </span>
+            <button type="button" className="btn btn-quiet" disabled={!ticking} onClick={() => setPhase({ name: 'idle' })}>
+              Stop without saving <Key>Esc</Key>
+            </button>
             <button type="button" className="btn btn-quiet" disabled={ticking} onClick={newScramble}>
               New scramble
             </button>

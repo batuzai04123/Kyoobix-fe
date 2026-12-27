@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '../../lib/useSession'
 import { Key } from '../Bits'
@@ -25,6 +25,7 @@ export function TrainerPage({
   title,
   intro,
   settings,
+  chosen,
   left,
   right,
 }: {
@@ -33,9 +34,12 @@ export function TrainerPage({
   title: string
   intro: ReactNode
   settings?: ReactNode
+  /** The main setting in a few words, for small screens, where the settings are folded away. */
+  chosen?: string
   left: ReactNode
   right: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
   return (
     <div className="mx-auto max-w-[78rem]">
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
@@ -44,14 +48,30 @@ export function TrainerPage({
             <span className="size-3 rounded-[3px]" style={{ background: color }} />
             {kicker}
           </p>
-          <h1 className="mt-2 text-[2.2rem] font-bold">{title}</h1>
+          <h1 className="mt-1.5 text-[1.75rem] font-bold sm:text-[2.2rem]">{title}</h1>
         </div>
         <p className="max-w-[34rem] text-[0.92rem] text-ink-2">{intro}</p>
       </header>
-      {settings && <div className="mt-6 rounded-xl border border-line bg-white p-4 wide:p-5">{settings}</div>}
-      <div className="mt-5 grid gap-5 wide:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-4">{left}</div>
-        <div className="flex min-w-0 flex-col gap-4">{right}</div>
+      {settings && (
+        <div className="mt-4 rounded-xl border border-line bg-white wide:mt-6">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-[0.92rem] wide:hidden"
+          >
+            <span>
+              <strong className="font-semibold">Settings</strong>
+              {chosen && <span className="text-ink-3">: {chosen}</span>}
+            </span>
+            <span className="shrink-0 underline underline-offset-2">{open ? 'Close' : 'Change'}</span>
+          </button>
+          <div className={`p-4 wide:block wide:p-5 ${open ? 'border-t border-line' : 'hidden'}`}>{settings}</div>
+        </div>
+      )}
+      <div className="page-grid mt-4 wide:mt-5 wide:grid wide:gap-5 wide:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="min-w-0 flex-col gap-4 wide:flex">{left}</div>
+        <div className="min-w-0 flex-col gap-4 wide:flex">{right}</div>
       </div>
     </div>
   )
@@ -114,7 +134,7 @@ export function MovesBar({
   const none = session.moves.length === 0
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-2 wide:gap-x-4">
         <p className="min-w-0 grow basis-full sm:basis-52">
           <span className="text-[0.8rem] font-medium text-ink-3">Your moves </span>
           <span className="font-mono text-[1.05rem] font-semibold break-words">
@@ -126,13 +146,13 @@ export function MovesBar({
           </span>
           {session.count > 0 && <span className="ml-2 text-[0.86rem] text-ink-3">({session.count})</span>}
         </p>
-        <button type="button" className="btn btn-quiet" onClick={session.undo} disabled={none || session.playing}>
+        <button type="button" className="btn btn-quiet max-sm:flex-1" onClick={session.undo} disabled={none || session.playing}>
           Undo <Key>⌫</Key>
         </button>
-        <button type="button" className="btn btn-quiet" onClick={session.restart} disabled={none}>
+        <button type="button" className="btn btn-quiet max-sm:flex-1 max-sm:whitespace-nowrap" onClick={session.restart} disabled={none}>
           Start over <Key>Esc</Key>
         </button>
-        <button type="button" className="btn btn-primary" onClick={onNew} disabled={!ready}>
+        <button type="button" className="btn btn-primary max-sm:flex-1 max-sm:whitespace-nowrap" onClick={onNew} disabled={!ready}>
           {newLabel} <Key>Space</Key>
         </button>
       </div>
@@ -160,7 +180,7 @@ export function Toggle({
   children: ReactNode
 }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 text-[0.84rem] text-ink-2">
+    <label className="inline-flex cursor-pointer items-center gap-2 text-[0.84rem] text-ink-2 touch:min-h-11">
       <input type="checkbox" className="size-4 accent-ink" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       {children}
     </label>
@@ -203,7 +223,7 @@ export function SolutionList({
                 </span>
               ))}
             </span>
-            <button type="button" className="btn btn-quiet !px-3 !py-1 text-[0.82rem]" onClick={() => onPlay(moves)}>
+            <button type="button" className="btn btn-quiet shrink-0 !px-3 !py-1 text-[0.82rem]" onClick={() => onPlay(moves)}>
               Play
             </button>
           </li>

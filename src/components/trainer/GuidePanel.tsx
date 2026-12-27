@@ -59,7 +59,7 @@ export function GuidePanel({
 
   const { steps, step, made, starts } = guide
   const aside = (
-    <button type="button" className="text-[0.82rem] text-ink-3 underline underline-offset-2" onClick={guide.stop}>
+    <button type="button" className="tap text-[0.82rem] text-ink-3 underline underline-offset-2" onClick={guide.stop}>
       Close
     </button>
   )
@@ -106,7 +106,7 @@ export function GuidePanel({
       {starts.length > 0 && made === 0 && !busy && (
         <p className="mb-3 text-[0.88rem] text-ink-2">
           {guide.follows ? reason(starts) : 'This solution starts in a different way, because it is easier to follow here.'}{' '}
-          <button type="button" className="underline underline-offset-2" onClick={() => guide.choose(true)}>
+          <button type="button" className="tap underline underline-offset-2" onClick={() => guide.choose(true)}>
             Compare the four pairs
           </button>
         </p>

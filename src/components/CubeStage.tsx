@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTouch } from '../lib/useTouch'
 import type { Travel } from '../cube/insight'
 import type { PieceMask } from '../cube/mask'
 import { useStored } from '../lib/storage'
@@ -43,8 +44,9 @@ export interface CubeStageProps {
 export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, label, tools, className = '' }: CubeStageProps) {
   const [view, setView] = useViewPrefs(home)
   const shownSide = side ?? view.side
+  const touch = useTouch()
   return (
-    <div className={`mat flex flex-col overflow-hidden rounded-xl ${className}`}>
+    <div className={`stage mat flex flex-col overflow-hidden rounded-xl ${className}`}>
       <div className="relative min-h-0 flex-1">
         <CubeView
           scramble={scramble}
@@ -59,29 +61,29 @@ export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, p
           className="absolute inset-0"
         />
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mat-line px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mat-line px-3 py-2 touch:flex-nowrap touch:justify-between touch:py-1.5">
         {side === undefined && (
           <Segmented
             label="Camera side"
             value={view.side}
             onChange={(s) => setView({ ...view, side: s })}
             options={[
-              { value: 'left', label: 'From the left' },
-              { value: 'right', label: 'From the right' },
+              { value: 'left', label: touch ? 'Left' : 'From the left' },
+              { value: 'right', label: touch ? 'Right' : 'From the right' },
             ]}
           />
         )}
-        <label className="inline-flex cursor-pointer items-center gap-2 text-[0.84rem] text-mat-ink-2">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-[0.84rem] text-mat-ink-2 touch:min-h-11">
           <input
             type="checkbox"
             className="size-4 accent-st-yellow"
             checked={view.hints}
             onChange={(e) => setView({ ...view, hints: e.target.checked })}
           />
-          Show hidden faces
+          {touch ? 'Hidden faces' : 'Show hidden faces'}
         </label>
         {tools}
-        <span className="ml-auto text-[0.78rem] text-mat-ink-2">Drag the cube to look around</span>
+        <span className="ml-auto text-[0.78rem] text-mat-ink-2 touch:hidden">Drag the cube to look around</span>
       </div>
     </div>
   )

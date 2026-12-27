@@ -202,8 +202,8 @@ export function RouxVsCfop() {
       lead="CFOP is the most popular method, so many people compare Roux with it. You can be very fast with both. They are only different."
     >
       <figure className="overflow-x-auto rounded-xl border border-line bg-white">
-        <table className="w-full min-w-[40rem] border-collapse text-left text-[0.92rem]">
-          <thead>
+        <table className="w-full border-collapse text-left text-[0.92rem] max-sm:block">
+          <thead className="max-sm:hidden">
             <tr className="border-b border-line">
               <th className="w-[24%] px-4 py-3 font-medium text-ink-3"> </th>
               <th className="w-[38%] px-4 py-3 font-semibold">
@@ -216,12 +216,18 @@ export function RouxVsCfop() {
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {COMPARE.map((row) => (
-              <tr key={row.topic} className="border-b border-line align-top last:border-0">
-                <th className="px-4 py-3 font-medium">{row.topic}</th>
-                <td className="px-4 py-3 text-ink-2">{row.roux}</td>
-                <td className="px-4 py-3 text-ink-2">{row.cfop}</td>
+              <tr key={row.topic} className="border-b border-line align-top last:border-0 max-sm:block max-sm:py-3">
+                <th className="px-4 py-3 font-medium max-sm:block max-sm:py-0 max-sm:font-semibold">{row.topic}</th>
+                <td className="px-4 py-3 text-ink-2 max-sm:block max-sm:py-0 max-sm:pt-1.5">
+                  <span className="font-medium text-st-red sm:hidden">Roux: </span>
+                  {row.roux}
+                </td>
+                <td className="px-4 py-3 text-ink-2 max-sm:block max-sm:py-0 max-sm:pt-1.5">
+                  <span className="font-medium text-ink sm:hidden">CFOP: </span>
+                  {row.cfop}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -483,7 +489,7 @@ export function Notation() {
 
       <h2>Keyboard</h2>
       <p>
-        You can turn every cube in this app with your keyboard. The keys are the same as in csTimer and in Onionhoney's Roux
+        If you use a computer, you can turn every cube in this app with your keyboard. The keys are the same as in csTimer and in Onionhoney's Roux
         trainers. Put your index fingers on <Key>F</Key> and <Key>J</Key>. These two keys turn the top layer.
       </p>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">

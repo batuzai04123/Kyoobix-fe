@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
+import { InstallApp, UpdateNotice } from './AppInstall'
 import { SECTIONS, findPage, neighbours, type Section } from './curriculum'
 
 export function useDonePages() {
@@ -47,7 +48,7 @@ function SectionNav({ section, done, onNavigate }: { section: Section; done: str
               to={p.path}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-md px-3 py-[0.32rem] text-[0.9rem] leading-snug transition-colors ${
+                `flex items-center gap-2 rounded-md px-3 py-[0.32rem] text-[0.9rem] leading-snug transition-colors touch:min-h-11 ${
                   isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'
                 }`
               }
@@ -75,9 +76,21 @@ export function Shell() {
     document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
   }, [pathname])
 
+  // While the contents cover the page, only they scroll.
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-open', open)
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.documentElement.classList.remove('menu-open')
+    }
+  }, [open])
+
   return (
-    <div className="min-h-screen wide:grid wide:grid-cols-[17rem_minmax(0,1fr)]">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur wide:hidden">
+    <div className="min-h-svh wide:grid wide:grid-cols-[17rem_minmax(0,1fr)]">
+      <header className="sticky top-0 z-30 flex h-(--bar) items-center justify-between border-b border-line bg-paper pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] wide:hidden">
         <Link to="/" className="flex items-center gap-2.5 font-semibold">
           <Mark /> Roux Trainer
         </Link>
@@ -90,7 +103,7 @@ export function Shell() {
         aria-label="Contents"
         className={`${
           open ? 'block' : 'hidden'
-        } border-b border-line bg-paper px-3 py-5 wide:sticky wide:top-0 wide:block wide:h-screen wide:overflow-y-auto wide:border-r wide:border-b-0 wide:py-7`}
+        } overflow-y-auto overscroll-contain bg-paper px-3 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] max-wide:fixed max-wide:inset-x-0 max-wide:top-(--bar) max-wide:bottom-0 max-wide:z-30 max-wide:pl-[max(0.75rem,env(safe-area-inset-left))] wide:sticky wide:top-0 wide:block wide:h-screen wide:border-r wide:border-line wide:py-7`}
       >
         <Link to="/" className="mb-7 hidden items-center gap-3 px-3 wide:flex" onClick={() => setOpen(false)}>
           <Mark />
@@ -105,7 +118,7 @@ export function Shell() {
             end
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
-              `rounded-md px-3 py-[0.32rem] text-[0.9rem] ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+              `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
             }
           >
             Overview
@@ -113,12 +126,14 @@ export function Shell() {
           {SECTIONS.map((s) => (
             <SectionNav key={s.key} section={s} done={done} onNavigate={() => setOpen(false)} />
           ))}
+          <InstallApp />
         </div>
       </nav>
 
-      <main className="min-w-0 px-5 py-8 wide:px-12 wide:py-12">
+      <main className="min-w-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-12 wide:py-12">
         <Outlet />
       </main>
+      <UpdateNotice />
     </div>
   )
 }
@@ -140,7 +155,7 @@ export function LessonPage({ path, lead, children }: { path: string; lead: React
           {page.section.title}
           {page.section.pages.length > 1 && `, part ${index + 1} of ${page.section.pages.length}`}
         </p>
-        <h1 className="!mt-3 text-[2.5rem] font-bold wide:text-[3rem]">{page.title}</h1>
+        <h1 className="!mt-3 text-[2rem] font-bold sm:text-[2.5rem] wide:text-[3rem]">{page.title}</h1>
         <p className="text-[1.18rem] leading-[1.5] text-ink-2">{lead}</p>
       </header>
 

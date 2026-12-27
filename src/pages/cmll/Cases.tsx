@@ -126,8 +126,8 @@ function CaseCard({
   const marks = RECOGNITION[kase.group]
   const answers = corners ? readRelations(kase.group, corners) : []
   return (
-    <section className="mt-4 grid overflow-hidden rounded-xl border border-line bg-white wide:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="p-3">
+    <section className="demo-grid mt-4 overflow-clip rounded-xl border border-line bg-white wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="demo-cube p-3">
         <CubeStage
           scramble={setup.join(' ')}
           moves={session.moves}
@@ -136,13 +136,13 @@ function CaseCard({
           speed={2.4}
           pace={session.pace}
           label={caseTitle(kase)}
-          className="h-[320px]"
+          className="wide:h-[320px]"
         />
         <div className="mt-2 flex items-center gap-3 px-1">
           <button type="button" className="btn btn-quiet" disabled={!session.moves.length} onClick={session.restart}>
             Start over
           </button>
-          <span className="text-[0.82rem] text-ink-3">You can also use your keyboard to turn the cube.</span>
+          <span className="text-[0.82rem] text-ink-3 touch:hidden">You can also use your keyboard to turn the cube.</span>
         </div>
       </div>
       <div className="flex flex-col gap-4 p-5 wide:pl-3">

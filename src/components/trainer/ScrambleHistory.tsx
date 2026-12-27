@@ -32,7 +32,7 @@ export function ScrambleHistory({
         aria-expanded={open}
         disabled={disabled}
         onClick={() => setOpen(!open)}
-        className="text-[0.82rem] text-ink-3 underline underline-offset-2"
+        className="tap text-[0.82rem] text-ink-3 underline underline-offset-2"
       >
         {open ? 'Hide earlier scrambles' : `Earlier scrambles (${list.length})`}
       </button>
