@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { version } from '../../package.json'
 
 const REPO = 'https://github.com/batuzai04123/Kyoobix-fe'
 
@@ -24,6 +25,10 @@ export default function About() {
       <p>
         Roux Trainer was made by <strong>Nat M</strong>. The code of this project is on GitHub:{' '}
         <Out href={REPO}>batuzai04123/Kyoobix-fe</Out>. It is free to use, with the MIT License.
+      </p>
+      <p>
+        You are using version {version}. The list of <Out href={`${REPO}/releases`}>all versions</Out> says what is new in each
+        one.
       </p>
 
       <h2>Sources</h2>
