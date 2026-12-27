@@ -10,24 +10,9 @@ export function useDonePages() {
 }
 
 /** The app's mark: the block as seen from the red side, one sticker lit. */
+/** The same cube as in the browser tab: both blocks and the top corners are solved. */
 function Mark() {
-  return (
-    <svg viewBox="0 0 34 23" width="34" height="23" aria-hidden>
-      {[0, 1, 2].flatMap((c) =>
-        [0, 1].map((r) => (
-          <rect
-            key={`${c}${r}`}
-            x={c * 11.5}
-            y={r * 11.5}
-            width="10"
-            height="10"
-            rx="2"
-            fill={c === 1 && r === 0 ? 'var(--color-st-red)' : 'var(--color-ink)'}
-          />
-        )),
-      )}
-    </svg>
-  )
+  return <img src="/cube.svg" alt="" width="36" height="36" className="shrink-0" />
 }
 
 function SectionNav({ section, done, onNavigate }: { section: Section; done: string[]; onNavigate: () => void }) {
