@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAGES } from '../App'
 import { ABOUT, ALL_PAGES } from './curriculum'
-import { ALL_PATHS, PAGE_WORDS, fromOldAddress, headFor, pageTitle, sitemap } from './seo'
+import { ALL_PATHS, PAGE_WORDS, SHARE_PICTURE, fromOldAddress, headFor, pageTitle, sitemap } from './seo'
 
 describe('words for search engines', () => {
   it('covers every page of the app, and nothing else', () => {
@@ -34,6 +34,10 @@ describe('words for search engines', () => {
     for (const bad of ['', '#', '#top', '#//example.com', '#/\\example.com', '#///example.com/cmll/trainer', '#/nothing-here', '#javascript:alert(1)']) {
       expect(fromOldAddress(bad), bad).toBeNull()
     }
+  })
+
+  it('has the link picture on every page', () => {
+    for (const p of ALL_PATHS) expect(headFor(p)).toContain(`/${SHARE_PICTURE}"`)
   })
 
   it('writes facts that can be read back', () => {

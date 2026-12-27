@@ -235,6 +235,12 @@ export function fromOldAddress(hash: string): string | null {
   return ALL_PATHS.find((p) => p === wanted) ?? null
 }
 
+/**
+ * The picture that shows when somebody shares a link. Other websites keep their
+ * own copy of it, so a changed picture needs a new file name.
+ */
+export const SHARE_PICTURE = 'share-2.png'
+
 /** The text in the browser tab, in bookmarks and in search results. */
 export function pageTitle(path: string): string {
   const words = wordsFor(cleanPath(path))
@@ -296,7 +302,7 @@ export function headFor(path: string): string {
     `<meta property="og:title" content="${escape(words.title)}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE}/share.png" />`,
+    `<meta property="og:image" content="${SITE}/${SHARE_PICTURE}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="A cube with both blocks and the top corners solved, and the words: Learn the Roux method" />`,
