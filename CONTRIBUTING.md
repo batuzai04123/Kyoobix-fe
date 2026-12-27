@@ -75,6 +75,32 @@ checks that they do what the text says. If you add an example, add it there.
 
 [docs/ROADMAP.md](docs/ROADMAP.md) explains how the code is arranged and what is still open.
 
+## Make a release
+
+A release gives a version number to the app and tells people what is new. The live site does not wait for a release:
+it changes with every merge into `main`. So make a release when there is something worth telling, not after every merge.
+
+Choose the next number:
+
+| What changed | Example | Next number |
+| --- | --- | --- |
+| Only small fixes | A wrong move or a typo | 0.1.0 → 0.1.1 |
+| Something new | A new trainer or lesson | 0.1.1 → 0.2.0 |
+| The app is complete and stable | | 1.0.0 |
+
+Then:
+
+1. On a new branch, change the number. This updates `package.json` and `package-lock.json`, and the "About and credits"
+   page shows it.
+
+   ```sh
+   npm version 0.1.1 --no-git-tag-version
+   ```
+
+2. Open a pull request and merge it.
+3. On GitHub, open **Releases** and **Draft a new release**. Make a new tag on `main` with a `v` in front, such as `v0.1.1`.
+4. Write in simple English what is new for the people who use the app, and publish it.
+
 ## License of your work
 
 When you send a pull request, you agree that your work is shared under the [MIT License](LICENSE) of this project.
