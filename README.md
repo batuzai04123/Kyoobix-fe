@@ -1,5 +1,7 @@
 # Roux Trainer
 
+**Open the app: [kyoobix.app](https://kyoobix.app)**
+
 A self-study course for the Roux method of solving the Rubik's cube, with a cube you can turn in the browser. The
 method is taught one step at a time, from the first turn to whole solves: 37 lessons and 9 tools.
 
@@ -8,7 +10,11 @@ for the step being taught are grey.
 
 ## Run it
 
+You need Node.js 22.12 or newer.
+
 ```sh
+git clone https://github.com/batuzai04123/Kyoobix-fe.git
+cd Kyoobix-fe
 npm install
 npm run dev
 ```
@@ -96,17 +102,29 @@ stops.
 - [docs/RESEARCH.md](docs/RESEARCH.md): the research behind the course, covering the whole method.
 - [docs/ROADMAP.md](docs/ROADMAP.md): what is built, where it differs from the plan, and what is still open.
 
+## Contributing
+
+Mistakes, ideas and code are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ## Credits
 
 Made by Nat M. The app shows these credits on its **About and credits** page (`src/pages/About.tsx`).
 
+- [Gilles Roux](http://grrroux.free.fr/method/Intro.html), who created the method and published it in 2003. The link
+  is his original website. It is old and only works with `http://`.
 - [Onionhoney's Roux trainers](https://github.com/onionhoney/roux-trainers), the model for the trainer: difficulty
   by distance from solved, block-only scrambles, ranking solutions by ease of turning, and the keyboard layout.
-- *Frameworks: a structured approach to blocks*, the source of the frameworks idea and its practice benchmarks.
 - [cubing.js](https://github.com/cubing/cubing.js) for the cube itself.
 - [SpeedCubeDB](https://speedcubedb.com/a/3x3/CMLL) for the corner cases: names, viewing angles and sequences.
-- Gilles Roux, who published the method in 2003.
 
 ## Stack
 
 Vite, React, TypeScript, Tailwind CSS, cubing.js, vite-plugin-pwa, Vitest.
+
+## License
+
+The code and the lessons are shared under the [MIT License](LICENSE): you may use, change and share them, also in paid
+products, if you keep the copyright notice.
+
+The license does not cover the work of other people. cubing.js uses the Mozilla Public License 2.0, the Rubik and
+JetBrains Mono fonts use the SIL Open Font License, and the corner case data comes from SpeedCubeDB.

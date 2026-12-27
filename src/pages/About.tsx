@@ -23,30 +23,26 @@ export default function About() {
       <h2>Who made it</h2>
       <p>
         Roux Trainer was made by <strong>Nat M</strong>. The code of this project is on GitHub:{' '}
-        <Out href={REPO}>batuzai04123/Kyoobix-fe</Out>.
+        <Out href={REPO}>batuzai04123/Kyoobix-fe</Out>. It is free to use, with the MIT License.
       </p>
 
       <h2>Sources</h2>
       <p>This app uses ideas and information from other people. Thank you to all of them.</p>
       <ul>
         <li>
+          <strong>Gilles Roux</strong> created the method that this app teaches, and published it in 2003. You can still read
+          about it on <Out href="http://grrroux.free.fr/method/Intro.html">his original website</Out>. The website is old, so
+          your browser may say that it is not secure.
+        </li>
+        <li>
           <strong>Onionhoney</strong> made the <Out href="https://onionhoney.github.io/roux-trainers/">Roux trainers</Out> that
           gave us the idea for our trainers. We also choose the level by the number of moves left, put easy solutions first,
-          and use the same keyboard keys. Their code is{' '}
+          and use the same keyboard keys. Their project is also{' '}
           <Out href="https://github.com/onionhoney/roux-trainers">on GitHub</Out>.
         </li>
         <li>
           <strong>SpeedCubeDB</strong> has a <Out href="https://speedcubedb.com/a/3x3/CMLL">list of CMLL cases</Out>. The case
           names, the viewing angles and the algorithms in our CMLL pages come from there.
-        </li>
-        <li>
-          <strong>
-            <em>Frameworks: a structured approach to blocks</em>
-          </strong>{' '}
-          is a guide to the First Block. Our lesson about frameworks and the goals in our practice plan come from it.
-        </li>
-        <li>
-          <strong>Gilles Roux</strong> created the Roux method and published it in 2003.
         </li>
       </ul>
 

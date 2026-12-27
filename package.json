@@ -1,6 +1,8 @@
 {
   "name": "trainer",
   "private": true,
+  "license": "MIT",
+  "author": "Nat M",
   "version": "0.0.0",
   "type": "module",
   "scripts": {

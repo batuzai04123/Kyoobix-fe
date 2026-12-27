@@ -25,7 +25,7 @@ Six reading pages.
 | What Roux is | The four steps, with a cube that lights up the pieces of each step |
 | Why Roux | Fewer moves, less memorising, no rotations, understanding over recipes |
 | Roux and CFOP compared | Side-by-side table and who each method suits |
-| Strengths and weaknesses | An honest list of both |
+| Strengths and weaknesses | A list of both |
 | Words and abbreviations | Glossary |
 | Notation | Every turn, with a cube that responds to buttons and keys |
 
