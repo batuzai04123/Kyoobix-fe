@@ -259,6 +259,7 @@ export default function Trainer() {
           <InlineLink to="/cmll/reading-the-top">The eight patterns</InlineLink>.
         </>
       }
+      chosen={info.label}
       settings={
         <div className="flex flex-col gap-4">
           <Setting label="Exercise">
@@ -333,7 +334,7 @@ export default function Trainer() {
             speed={3.2}
             pace={session.pace}
             label="Corner case"
-            className="h-[24rem] wide:h-[28rem]"
+            className="dock wide:h-[28rem]"
           />
           <MovesBar session={session} onNew={advance} ready={cases.length > 0} newLabel="Next case">
             {answer && !answer.open && (

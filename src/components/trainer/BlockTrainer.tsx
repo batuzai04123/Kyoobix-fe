@@ -11,6 +11,7 @@ import { fullScrambleFor, randomFullScramble } from '../../cube/scramble'
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useGuide } from '../../lib/useGuide'
+import { useTouch } from '../../lib/useTouch'
 import { usePuzzle } from '../../lib/usePuzzle'
 import { useSession } from '../../lib/useSession'
 import { useSolver } from '../../solver/client'
@@ -275,6 +276,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   /* ---------------- learning to see it ---------------- */
 
   const guided = block === 'fb' && !plusGoal
+  const touch = useTouch()
   const [pairLit, setPairLit] = useState<PieceId[] | null>(null)
   const { guide, begin, stop } = useGuide({ puzzle, block, state, moves })
   useEffect(() => {
@@ -390,6 +392,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
           </>
         )
       }
+      chosen={kindLabel(kind)}
       settings={
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           {plusGoal ? (
@@ -469,9 +472,8 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             pace={session.pace}
             arrows={arrows}
             label="Scrambled cube"
-            className="h-[24rem] wide:h-[29rem]"
+            className="dock wide:h-[29rem]"
           />
-          {guidePanel && <div className="scroll-mt-4 wide:hidden" ref={guideBelow}>{guidePanel}</div>}
           <MovesBar session={session} onNew={() => void newCase()} ready={ready}>
             {finished && kase && (
               <Notice tone={aided ? 'plain' : count <= kase.distance ? 'good' : 'more'}>
@@ -492,7 +494,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
           </MovesBar>
           <div className="rounded-xl border border-line bg-white p-4">
             <MovePad rows={block === 'fb' ? FB_PAD : SB_PAD} onMove={session.turn} disabled={locked || playing || !kase} />
-            <p className="mt-3 text-[0.8rem] text-ink-3">
+            <p className="mt-3 text-[0.8rem] text-ink-3 touch:hidden">
               The small letter on each button is the key on your keyboard.
               {block === 'fb' && (
                 <>
@@ -503,6 +505,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               See all keys on the <InlineLink to="/basics/notation">notation page</InlineLink>.
             </p>
           </div>
+          {guidePanel && <div className="scroll-mt-[calc(var(--bar)+var(--cube)+1rem)] wide:hidden" ref={guideBelow}>{guidePanel}</div>}
         </>
       }
       right={
@@ -536,8 +539,10 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 </div>
                 {state && features && (
                   <div className="mt-3">
-                    <PieceFinder block={block} state={state} features={features} onHover={setHovered} />
-                    <p className="mt-1.5 text-[0.78rem] text-ink-3">Move your mouse over a piece to see only that piece on the cube.</p>
+                    <PieceFinder block={block} state={state} features={features} picked={hovered} onHover={setHovered} />
+                    <p className="mt-1.5 text-[0.78rem] text-ink-3">
+                      {touch ? 'Press a piece to see only that piece on the cube. Press it again to see all.' : 'Move your mouse over a piece to see only that piece on the cube.'}
+                    </p>
                   </div>
                 )}
               </>

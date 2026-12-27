@@ -56,10 +56,10 @@ export function CaseGallery({
   const shownMask = maskOf?.(setup, moves) ?? mask ?? STEP_MASKS.full
 
   return (
-    <figure className="my-8 overflow-hidden rounded-xl border border-line bg-white">
+    <figure className="my-8 overflow-clip rounded-xl border border-line bg-white">
       <figcaption className="border-b border-line px-5 py-3 font-semibold">{title}</figcaption>
-      <div className="grid wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <div className="p-3">
+      <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="demo-cube p-3">
           <CubeStage
             scramble={setup.join(' ')}
             moves={moves}
@@ -67,7 +67,7 @@ export function CaseGallery({
             mask={shownMask}
             home={home}
             label={`${title}: ${kase.look}`}
-            className="h-[330px]"
+            className="wide:h-[330px]"
           />
           <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
             <button
@@ -105,7 +105,7 @@ export function CaseGallery({
             {count > 0 && <span className="font-mono text-[0.95rem] font-semibold">{moves.join(' ')}</span>}
           </div>
         </div>
-        <ul className="flex max-h-[26rem] flex-col gap-1 overflow-y-auto p-3 wide:pl-1">
+        <ul className="flex flex-col gap-1 p-3 wide:max-h-[26rem] wide:overflow-y-auto wide:pl-1">
           {cases.map((c, i) => (
             <li key={`${c.look}${c.alg}`}>
               <button

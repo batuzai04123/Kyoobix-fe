@@ -174,6 +174,7 @@ export default function Trainer() {
           are new, start with <InlineLink to="/last-six-edges/whats-left">What is left</InlineLink>.
         </>
       }
+      chosen={PARTS[part].label}
       settings={
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <Setting label="Part">
@@ -209,7 +210,7 @@ export default function Trainer() {
             speed={3.4}
             pace={session.pace}
             label="Last six edges"
-            className="h-[24rem] wide:h-[28rem]"
+            className="dock wide:h-[28rem]"
           />
           <MovesBar session={session} onNew={next} ready={tables !== null}>
             {finished && best !== null && (

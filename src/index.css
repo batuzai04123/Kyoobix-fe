@@ -2,6 +2,9 @@
 @import '@fontsource-variable/rubik';
 @import '@fontsource-variable/jetbrains-mono';
 
+/* Phones and tablets: no mouse, and most likely no keyboard. */
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
+
 /*
  * One rule runs through the whole design, and it is the same rule the cube
  * follows: whatever does not matter right now is grey, and only the pieces
@@ -37,6 +40,16 @@
   --breakpoint-wide: 72rem;
 }
 
+/*
+ * Below the "wide" breakpoint there is one column, and the cube stays in
+ * sight under the top bar while buttons, steps and solutions scroll by.
+ * A phone on its side gets the cube on the left and the rest on the right.
+ */
+:root {
+  --bar: calc(3.6rem + env(safe-area-inset-top));
+  --cube: clamp(14rem, 38svh, 22rem);
+}
+
 @layer base {
   html {
     background: var(--color-paper);
@@ -46,11 +59,13 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     margin: 0;
-    min-height: 100vh;
+    min-height: 100svh;
   }
 
   h1,
@@ -69,6 +84,8 @@
 
   button {
     cursor: pointer;
+    /* Two quick taps are two turns, not a zoom. */
+    touch-action: manipulation;
   }
   button:disabled {
     cursor: not-allowed;
@@ -196,8 +213,13 @@
       background-color 0.12s,
       transform 0.06s;
   }
-  .btn:hover:not(:disabled) {
-    background: var(--color-paper);
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      background: var(--color-paper);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #2a3346;
+    }
   }
   .btn:active:not(:disabled) {
     transform: translateY(1px);
@@ -208,9 +230,6 @@
   .btn-primary {
     background: var(--color-ink);
     color: #fff;
-  }
-  .btn-primary:hover:not(:disabled) {
-    background: #2a3346;
   }
   .btn-quiet {
     border-color: var(--color-line);
@@ -266,6 +285,104 @@
   .mat .seg > button[aria-pressed='true'] {
     background: var(--color-mat-ink);
     color: var(--color-mat);
+  }
+}
+
+@layer components {
+  .stage {
+    max-height: calc(100svh - var(--bar) - 1rem);
+  }
+
+  @media (width < 72rem) {
+    html.menu-open {
+      overflow: hidden;
+    }
+
+    .page-grid,
+    .demo-grid {
+      display: flow-root;
+    }
+    .page-grid > div {
+      display: contents;
+    }
+    .page-grid > div > * + *,
+    .page-grid > div + div > * {
+      margin-top: 1rem;
+    }
+    .dock {
+      position: sticky;
+      top: calc(var(--bar) + 0.4rem);
+      z-index: 10;
+      height: var(--cube);
+      /* Covers the small gap between the bar and the cube. */
+      box-shadow: 0 -0.6rem 0 var(--color-paper);
+    }
+    .demo-cube {
+      position: sticky;
+      top: var(--bar);
+      z-index: 10;
+      background: #fff;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .demo-cube > .stage {
+      height: var(--cube);
+    }
+
+    @media (orientation: landscape) and (height < 32rem) {
+      .page-grid:has(.dock) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 1rem;
+        align-items: start;
+      }
+      .page-grid:has(.dock) > div > * {
+        grid-column: 2;
+      }
+      .page-grid > div > .dock {
+        grid-column: 1;
+        grid-row: 1 / span 20;
+        height: calc(100svh - var(--bar) - 1rem);
+        margin-top: 0;
+      }
+      .demo-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .demo-cube {
+        align-self: start;
+        border-bottom: 0;
+      }
+      .demo-cube > .stage {
+        height: calc(100svh - var(--bar) - 5.5rem);
+      }
+    }
+  }
+}
+
+/* Fingers need more room than a mouse, and have no use for keyboard hints. */
+@media (hover: none) and (pointer: coarse) {
+  .btn,
+  .seg > button,
+  .tap {
+    min-height: 44px;
+  }
+  .tap {
+    margin-block: -0.5rem;
+  }
+  summary {
+    padding-block: 0.6rem;
+  }
+  .btn .kbd {
+    display: none;
+  }
+  .btn {
+    padding-inline: 0.85em;
+  }
+  /* iPhones zoom in on a field with smaller text. */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }
 

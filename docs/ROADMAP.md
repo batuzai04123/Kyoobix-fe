@@ -136,7 +136,7 @@ Ideas that were listed from the start and are still open.
 - Timing in the block and last-six-edges trainers, alongside move counts.
 - Export and import of progress.
 - A "hide the cube after inspection" mode for blind planning.
-- Touch gestures for turning on phones.
+- Touch gestures for turning on phones. The layout is ready for phones, but turns are made with buttons.
 - Tune the comfort score against real solves.
 
 **Engineering**
@@ -145,7 +145,7 @@ Ideas that were listed from the start and are still open.
 - Automated tests for the pages themselves. The cube model, solvers and every worked example are tested; the pages
   were only checked in a browser.
 - Split the cubing.js chunks further or preload them, to shorten the first load.
-- Publish as a static site. The build already uses relative paths and hash-based routes, so it runs from any folder.
+- Test on real phones. The phone layout and the installed app were checked in Chrome with phone sizes and touch only.
 
 ---
 

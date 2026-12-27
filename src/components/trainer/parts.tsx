@@ -42,11 +42,11 @@ export function MovePad({
                     type="button"
                     disabled={disabled}
                     onClick={() => onMove(move)}
-                    className="relative rounded-md border border-b-2 border-line bg-white py-1.5 font-mono text-[0.95rem] font-semibold transition-colors hover:bg-paper active:translate-y-px disabled:opacity-40"
+                    className="relative rounded-md border border-b-2 border-line bg-white py-1.5 font-mono text-[0.95rem] font-semibold transition-colors select-none hover:bg-paper active:translate-y-px active:bg-paper touch:min-h-11 disabled:opacity-40"
                   >
                     {move}
                     {key && (
-                      <span className="absolute top-0.5 right-1 font-sans text-[0.6rem] font-medium text-ink-3">
+                      <span className="absolute top-0.5 right-1 font-sans text-[0.6rem] font-medium text-ink-3 touch:hidden">
                         {key}
                       </span>
                     )}
@@ -69,11 +69,13 @@ export function PieceFinder({
   block,
   state,
   features,
+  picked,
   onHover,
 }: {
   block: BlockId
   state: BlockState
   features: BlockFeatures
+  picked: PieceId | null
   onHover: (id: PieceId | null) => void
 }) {
   const joined = new Set(joinedGroups(features).flat())
@@ -85,9 +87,11 @@ export function PieceFinder({
         return (
           <li
             key={p.id}
-            className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 py-1.5"
-            onMouseEnter={() => onHover(p.id)}
-            onMouseLeave={() => onHover(null)}
+            className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 py-1.5 touch:py-2.5"
+            onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(p.id)}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && onHover(null)}
+            // A finger cannot hover: press once to pick, press again to let go.
+            onClick={(e) => (e.nativeEvent as PointerEvent).pointerType !== 'mouse' && onHover(picked === p.id ? null : p.id)}
           >
             <Piece id={p.id} />
             <span
@@ -301,7 +305,7 @@ export function StatsPanel({
             Your last {recent.length} {recent.length === 1 ? 'solve' : 'solves'} without help at this level. Total: {s.solved} without
             help, {s.aided} with help.
           </p>
-          <button type="button" className="mt-2 text-[0.8rem] text-ink-3 underline underline-offset-2" onClick={onReset}>
+          <button type="button" className="tap mt-2 text-[0.8rem] text-ink-3 underline underline-offset-2" onClick={onReset}>
             Clear this level's record
           </button>
         </>

@@ -75,15 +75,15 @@ export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, ma
   )
 
   return (
-    <figure className="my-8 overflow-hidden rounded-xl border border-line bg-white">
+    <figure className="my-8 overflow-clip rounded-xl border border-line bg-white">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3">
         <span className="font-semibold">{title}</span>
         <span className="text-[0.84rem] text-ink-3">
           Setup <Alg>{scramble}</Alg>
         </span>
       </figcaption>
-      <div className="grid wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <div className="p-3 wide:sticky wide:top-4 wide:self-start">
+      <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="demo-cube p-3 wide:sticky wide:top-4 wide:self-start">
           <CubeStage
             scramble={scramble}
             moves={moves}
@@ -92,10 +92,10 @@ export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, ma
             side={sideAt?.(stepsDone) ?? side}
             home={home}
             label={title}
-            className="h-[340px]"
+            className="wide:h-[340px]"
           />
         </div>
-        <div className="flex flex-col gap-4 p-5 wide:pl-2">
+        <div className="flex flex-col gap-4 p-4 wide:p-5 wide:pl-2">
           <ol className="flex flex-col gap-1">
             {steps.map((s, i) => {
               const done = ends[i] <= count

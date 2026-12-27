@@ -289,10 +289,10 @@ export function NotationPlayground() {
   }, [])
 
   return (
-    <figure className="my-8 overflow-hidden rounded-xl border border-line bg-white">
-      <div className="grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="flex flex-col gap-3 p-3">
-          <CubeStage scramble="" moves={raw} mask={mask} speed={2.6} label="Practice cube" className="h-[23rem]" />
+    <figure className="my-8 overflow-clip rounded-xl border border-line bg-white">
+      <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div className="demo-cube flex flex-col gap-3 p-3">
+          <CubeStage scramble="" moves={raw} mask={mask} speed={2.6} label="Practice cube" className="wide:h-[23rem]" />
           <div className="flex flex-wrap items-center gap-2 px-1">
             <p className="min-w-0 flex-1 font-mono text-[0.98rem] font-semibold break-words">
               {shown.length ? shown.join(' ') : <span className="font-sans font-normal text-ink-3">Press a move</span>}
@@ -321,10 +321,10 @@ export function NotationPlayground() {
                         key={move}
                         type="button"
                         onClick={() => setRaw((m) => [...m, move])}
-                        className="relative min-w-[2.7rem] rounded-md border border-b-2 border-line bg-white px-2 py-1.5 font-mono text-[0.92rem] font-semibold transition-colors hover:bg-paper active:translate-y-px"
+                        className="relative min-w-[2.7rem] select-none rounded-md border border-b-2 border-line bg-white px-2 py-1.5 font-mono text-[0.92rem] font-semibold transition-colors hover:bg-paper active:translate-y-px touch:min-h-11"
                       >
                         {move}
-                        {key && <span className="absolute top-0 right-1 font-sans text-[0.58rem] font-medium text-ink-3">{key}</span>}
+                        {key && <span className="absolute top-0 right-1 font-sans text-[0.58rem] font-medium text-ink-3 touch:hidden">{key}</span>}
                       </button>
                     )
                   }),

@@ -154,7 +154,7 @@ export default function Guided() {
             speed={3.2}
             pace={session.pace}
             label="Whole cube"
-            className="h-[24rem] wide:h-[29rem]"
+            className="dock wide:h-[29rem]"
           />
           <MovesBar session={session} onNew={next} newLabel="New scramble">
             {solved && moves.length > 0 && <Notice tone="good">Solved in {session.count} moves.</Notice>}
