@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { build, defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { prerender } from './build/prerender.ts'
 
 /**
  * cubing.js makes full-cube scrambles in a web worker, and looks for that
@@ -49,19 +50,19 @@ const pwa = VitePWA({
     short_name: 'Roux Trainer',
     description: 'Learn the Roux method step by step, on a cube that you can turn.',
     lang: 'en',
-    start_url: './',
-    scope: './',
+    start_url: '/',
+    scope: '/',
     display: 'standalone',
     background_color: '#eceef1',
     theme_color: '#eceef1',
     categories: ['education', 'games'],
     // Shown when the app's icon is held down.
     shortcuts: [
-      { name: 'First Block trainer', short_name: 'First Block', url: './#/first-block/trainer' },
-      { name: 'Second Block trainer', short_name: 'Second Block', url: './#/second-block/trainer' },
-      { name: 'Corner trainer (CMLL)', short_name: 'CMLL', url: './#/cmll/trainer' },
-      { name: 'Last Six Edges trainer', short_name: 'Last Six Edges', url: './#/last-six-edges/trainer' },
-      { name: 'Guided solve', short_name: 'Full solve', url: './#/solve/guided' },
+      { name: 'First Block trainer', short_name: 'First Block', url: '/first-block/trainer' },
+      { name: 'Second Block trainer', short_name: 'Second Block', url: '/second-block/trainer' },
+      { name: 'Corner trainer (CMLL)', short_name: 'CMLL', url: '/cmll/trainer' },
+      { name: 'Last Six Edges trainer', short_name: 'Last Six Edges', url: '/last-six-edges/trainer' },
+      { name: 'Guided solve', short_name: 'Full solve', url: '/solve/guided' },
     ],
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -72,9 +73,15 @@ const pwa = VitePWA({
   workbox: {
     // Works offline from the first visit on, not only from the second.
     clientsClaim: true,
-    globPatterns: ['**/*.{html,js,css,woff2,svg,png}'],
+    globPatterns: ['app.html', '**/*.{js,css,woff2,svg,png}'],
+    // One page without text stands in for every address. The HTML files with text are for first visits and search engines.
+    navigateFallback: '/app.html',
+    navigateFallbackDenylist: [/^\/cdn-cgi\//, /\.\w+$/],
+    importScripts: ['/sw-upgrade.js'],
     // Parts of cubing.js for other puzzles, and letters this app does not use. They still load when online.
     globIgnores: [
+      'share.png',
+      'sw-upgrade.js',
       '**/{twips*,*4x4x4*,*megaminx*,*kilominx*,*master_tetraminx*,*fto*,*unofficial*,*side-events*}',
       '**/*-{cyrillic,cyrillic-ext,greek,vietnamese,arabic,hebrew}-*.woff2',
     ],
@@ -83,8 +90,6 @@ const pwa = VitePWA({
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Relative paths so the built site works from any folder (GitHub Pages etc.).
-  base: './',
-  plugins: [react(), tailwindcss(), cubingWorker(), pwa],
+  plugins: [react(), tailwindcss(), cubingWorker(), prerender(), pwa],
   worker: { format: 'es' },
 })

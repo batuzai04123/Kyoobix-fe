@@ -12,12 +12,16 @@ const tell = (e: InstallEvent | null) => {
   waiting = e
   heard.forEach((f) => f())
 }
-// The browser sends this once, often before the menu has been opened.
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault()
-  tell(e as InstallEvent)
-})
-window.addEventListener('appinstalled', () => tell(null))
+/** False while the build turns the pages into HTML. */
+const inBrowser = typeof window !== 'undefined'
+if (inBrowser) {
+  // The browser sends this once, often before the menu has been opened.
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault()
+    tell(e as InstallEvent)
+  })
+  window.addEventListener('appinstalled', () => tell(null))
+}
 
 const installed = () =>
   window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
@@ -32,7 +36,7 @@ export function InstallApp() {
     heard.add(update)
     return () => void heard.delete(update)
   }, [])
-  if (installed() || (!event && !isApple)) return null
+  if (!inBrowser || installed() || (!event && !isApple)) return null
   return (
     <div className="mx-3 rounded-lg border border-line bg-white p-3 text-[0.86rem] text-ink-2">
       <p className="font-semibold text-ink">Use it as an app</p>

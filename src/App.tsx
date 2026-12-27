@@ -1,7 +1,8 @@
 import { Suspense, lazy, type ComponentType } from 'react'
-import { HashRouter, Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
 import { Shell } from './app/Shell'
 import { ABOUT } from './app/curriculum'
+import { cleanPath } from './app/seo'
 import About from './pages/About'
 import Overview from './pages/Overview'
 import { Notation, ProsCons, RouxVsCfop, Terms, WhatIsRoux, WhyRoux } from './pages/basics'
@@ -11,8 +12,21 @@ import * as fb from './pages/fb/lessons'
 import * as lse from './pages/lse/lessons'
 import * as sb from './pages/sb/lessons'
 
-/** Every page by address. The order and titles live in app/curriculum.ts. */
-const PAGES: Record<string, ComponentType> = {
+type LoadedLater = ComponentType & { load?: () => Promise<void> }
+
+/** A page whose code is only fetched when it is opened. After load() it is shown without a wait. */
+function later(get: () => Promise<{ default: ComponentType }>): LoadedLater {
+  const Waiting = lazy(get)
+  let Ready: ComponentType | null = null
+  const Page: LoadedLater = () => (Ready ? <Ready /> : <Waiting />)
+  Page.load = async () => {
+    Ready = (await get()).default
+  }
+  return Page
+}
+
+/** Every page by address. The order and titles live in app/curriculum.ts, the words for search engines in app/seo.ts. */
+export const PAGES: Record<string, LoadedLater> = {
   'basics/what-is-roux': WhatIsRoux,
   'basics/why-roux': WhyRoux,
   'basics/roux-vs-cfop': RouxVsCfop,
@@ -28,7 +42,7 @@ const PAGES: Record<string, ComponentType> = {
   'first-block/frameworks': fb.Frameworks,
   'first-block/inspection': fb.Inspection,
   'first-block/practice': fb.Practice,
-  'first-block/trainer': lazy(() => import('./pages/fb/Trainer')),
+  'first-block/trainer': later(() => import('./pages/fb/Trainer')),
 
   'second-block/four-turns': sb.FourTurns,
   'second-block/r-or-wide': sb.RorWide,
@@ -39,7 +53,7 @@ const PAGES: Record<string, ComponentType> = {
   'second-block/stuck-pieces': sb.StuckPieces,
   'second-block/lookahead': sb.Lookahead,
   'second-block/from-first-block': sb.FromFirstBlock,
-  'second-block/trainer': lazy(() => import('./pages/sb/Trainer')),
+  'second-block/trainer': later(() => import('./pages/sb/Trainer')),
 
   'cmll/the-step': cmll.TheStep,
   'cmll/reading-the-top': cmll.ReadingTheTop,
@@ -48,7 +62,7 @@ const PAGES: Record<string, ComponentType> = {
   'cmll/recognition': cmll.Recognition,
   'cmll/memory': cmll.Memory,
   'cmll/cases': Cases,
-  'cmll/trainer': lazy(() => import('./pages/cmll/Trainer')),
+  'cmll/trainer': later(() => import('./pages/cmll/Trainer')),
 
   'last-six-edges/whats-left': lse.WhatsLeft,
   'last-six-edges/turning-m': lse.TurningM,
@@ -58,12 +72,12 @@ const PAGES: Record<string, ComponentType> = {
   'last-six-edges/last-four': lse.LastFour,
   'last-six-edges/joining': lse.Joining,
   'last-six-edges/eolr': lse.Eolr,
-  'last-six-edges/trainer': lazy(() => import('./pages/lse/Trainer')),
+  'last-six-edges/trainer': later(() => import('./pages/lse/Trainer')),
 
-  'solve/example': lazy(() => import('./pages/solve/Example')),
-  'solve/guided': lazy(() => import('./pages/solve/Guided')),
-  'solve/timer': lazy(() => import('./pages/solve/Timer')),
-  'solve/reconstruct': lazy(() => import('./pages/solve/Reconstruct')),
+  'solve/example': later(() => import('./pages/solve/Example')),
+  'solve/guided': later(() => import('./pages/solve/Guided')),
+  'solve/timer': later(() => import('./pages/solve/Timer')),
+  'solve/reconstruct': later(() => import('./pages/solve/Reconstruct')),
 }
 
 function NotFound() {
@@ -77,27 +91,28 @@ function NotFound() {
   )
 }
 
-export default function App() {
+/** Gets the code for the first page before it is drawn. */
+export const preload = async (path: string) => PAGES[cleanPath(path).slice(1)]?.load?.()
+
+export function AppRoutes() {
   return (
-    <HashRouter>
-      <Routes>
-        <Route element={<Shell />}>
-          <Route index element={<Overview />} />
-          <Route path={ABOUT.path} element={<About />} />
-          {Object.entries(PAGES).map(([path, Page]) => (
-            <Route
-              key={path}
-              path={path}
-              element={
-                <Suspense fallback={<p className="text-ink-3">Loading...</p>}>
-                  <Page key={path} />
-                </Suspense>
-              }
-            />
-          ))}
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-    </HashRouter>
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<Overview />} />
+        <Route path={ABOUT.path} element={<About />} />
+        {Object.entries(PAGES).map(([path, Page]) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Suspense fallback={<p className="text-ink-3">Loading...</p>}>
+                <Page key={path} />
+              </Suspense>
+            }
+          />
+        ))}
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   )
 }
