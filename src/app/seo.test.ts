@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAGES } from '../App'
 import { ABOUT, ALL_PAGES } from './curriculum'
-import { ALL_PATHS, PAGE_WORDS, headFor, pageTitle, sitemap } from './seo'
+import { ALL_PATHS, PAGE_WORDS, fromOldAddress, headFor, pageTitle, sitemap } from './seo'
 
 describe('words for search engines', () => {
   it('covers every page of the app, and nothing else', () => {
@@ -26,6 +26,14 @@ describe('words for search engines', () => {
     expect(headFor('/cmll/trainer')).toContain('rel="canonical" href="https://kyoobix.app/cmll/trainer"')
     expect(headFor('/nothing-here')).toContain('noindex')
     expect(sitemap().match(/<loc>/g)).toHaveLength(ALL_PATHS.length)
+  })
+
+  it('sends old links to their page, and never to another website', () => {
+    for (const p of ALL_PATHS) expect(fromOldAddress(`#${p}`)).toBe(p)
+    expect(fromOldAddress('#/cmll/trainer/')).toBe('/cmll/trainer')
+    for (const bad of ['', '#', '#top', '#//example.com', '#/\\example.com', '#///example.com/cmll/trainer', '#/nothing-here', '#javascript:alert(1)']) {
+      expect(fromOldAddress(bad), bad).toBeNull()
+    }
   })
 
   it('writes facts that can be read back', () => {

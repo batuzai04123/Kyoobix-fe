@@ -3,13 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import { AppRoutes, preload } from './App.tsx'
+import { fromOldAddress } from './app/seo.ts'
 
-/** Addresses used to look like "/#/cmll/trainer". Bookmarks and shared links from then keep working. */
-const oldAddress = () => (window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : null)
-const moved = oldAddress()
+// Bookmarks and shared links from before keep working.
+const moved = fromOldAddress(window.location.hash)
 if (moved) window.history.replaceState(null, '', moved)
 window.addEventListener('hashchange', () => {
-  const path = oldAddress()
+  const path = fromOldAddress(window.location.hash)
   if (path) window.location.replace(path)
 })
 

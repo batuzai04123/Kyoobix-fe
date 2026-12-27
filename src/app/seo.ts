@@ -225,6 +225,16 @@ const wordsFor = (path: string): Words | undefined => (path === '/' ? HOME : PAG
 /** "/cmll/trainer/" and "/cmll/trainer" are the same page. */
 export const cleanPath = (path: string) => path.replace(/\/+$/, '') || '/'
 
+/**
+ * Addresses used to look like "/#/cmll/trainer". Gives the page that such a
+ * link means, and only ever a page of this app: anybody can write a link.
+ */
+export function fromOldAddress(hash: string): string | null {
+  if (!hash.startsWith('#/')) return null
+  const wanted = cleanPath(hash.slice(1))
+  return ALL_PATHS.find((p) => p === wanted) ?? null
+}
+
 /** The text in the browser tab, in bookmarks and in search results. */
 export function pageTitle(path: string): string {
   const words = wordsFor(cleanPath(path))
