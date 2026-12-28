@@ -5,19 +5,19 @@
 import { ABOUT, findPage } from './curriculum'
 
 export const SITE = 'https://kyoobix.app'
-const NAME = 'Roux Trainer'
+const NAME = 'Kyoobix'
 
 interface Words {
-  /** Up to about 50 letters: the name of the app is added. */
+  /** Up to about 50 letters: the name of the app is added, except on the home page. */
   title: string
   /** One or two sentences, up to about 155 letters. */
   description: string
 }
 
 const HOME: Words = {
-  title: 'Learn the Roux method for the Rubik’s Cube',
+  title: `${NAME}: Learn the Roux Method | Free Roux Trainer`,
   description:
-    'A free course for the Roux method, from the first turn to full solves. 37 short lessons, a 3D cube you can turn, and trainers for FB, SB, CMLL and LSE.',
+    'Kyoobix is a free course for the Roux method on the Rubik’s Cube. 37 short lessons, a 3D cube you can turn, and trainers for FB, SB, CMLL and LSE.',
 }
 
 export const PAGE_WORDS: Record<string, Words> = {
@@ -213,7 +213,7 @@ export const PAGE_WORDS: Record<string, Words> = {
 
   [ABOUT.path]: {
     title: ABOUT.title,
-    description: 'Who made Roux Trainer, and the people and projects whose work it uses: Gilles Roux, Onionhoney, SpeedCubeDB and cubing.js.',
+    description: 'Who made Kyoobix, and the people and projects whose work it uses: Gilles Roux, Onionhoney, SpeedCubeDB and cubing.js.',
   },
 }
 
@@ -244,6 +244,8 @@ export const SHARE_PICTURE = 'share-2.png'
 /** The text in the browser tab, in bookmarks and in search results. */
 export function pageTitle(path: string): string {
   const words = wordsFor(cleanPath(path))
+  // The title of the home page starts with the name already.
+  if (words === HOME) return HOME.title
   return words ? `${words.title} | ${NAME}` : `Page not found | ${NAME}`
 }
 
@@ -253,7 +255,7 @@ const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quo
 function facts(path: string, words: Words): object[] {
   if (path === '/') {
     return [
-      { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: 'Kyoobix', url: `${SITE}/` },
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['Kyoobix Roux Trainer', 'kyoobix.app'], url: `${SITE}/` },
       {
         '@context': 'https://schema.org',
         '@type': 'WebApplication',

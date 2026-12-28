@@ -46,8 +46,8 @@ const pwa = VitePWA({
   registerType: 'prompt',
   injectRegister: false,
   manifest: {
-    name: 'Roux Trainer',
-    short_name: 'Roux Trainer',
+    name: 'Kyoobix: Roux Trainer',
+    short_name: 'Kyoobix',
     description: 'Learn the Roux method step by step, on a cube that you can turn.',
     lang: 'en',
     start_url: '/',

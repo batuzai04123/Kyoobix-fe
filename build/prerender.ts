@@ -73,7 +73,7 @@ export function prerender(): Plugin {
           await writeFile(join(out, file), text)
         }
 
-        await save('app.html', fill('<title>Roux Trainer</title>\n    <meta name="robots" content="noindex" />', ''))
+        await save('app.html', fill('<title>Kyoobix</title>\n    <meta name="robots" content="noindex" />', ''))
         for (const path of [...server.ALL_PATHS, '/404']) {
           const body = await server.renderPage(path)
           if (body.match(/<h1/g)?.length !== 1) throw new Error(`${path} should have one main heading`)

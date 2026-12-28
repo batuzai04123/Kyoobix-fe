@@ -36,6 +36,11 @@ describe('words for search engines', () => {
     }
   })
 
+  it('says the name of the app once in every title', () => {
+    for (const p of [...ALL_PATHS, '/nothing-here']) expect(pageTitle(p).match(/Kyoobix/g), p).toHaveLength(1)
+    expect(headFor('/')).toContain('"@type":"WebSite","name":"Kyoobix"')
+  })
+
   it('has the link picture on every page', () => {
     for (const p of ALL_PATHS) expect(headFor(p)).toContain(`/${SHARE_PICTURE}"`)
   })

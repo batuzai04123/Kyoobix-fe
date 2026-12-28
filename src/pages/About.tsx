@@ -18,13 +18,13 @@ export default function About() {
     <article className="prose mx-auto max-w-[62rem]">
       <h1 className="text-[2rem] font-bold sm:text-[2.5rem] wide:text-[3rem]">About and credits</h1>
       <p className="text-[1.18rem] leading-[1.5] text-ink-2">
-        Roux Trainer is a free course for learning the Roux method. It has lessons, trainers and a cube that you can turn on
+        Kyoobix is a free course for learning the Roux method. It has lessons, trainers and a cube that you can turn on
         the screen.
       </p>
 
       <h2>Who made it</h2>
       <p>
-        Roux Trainer was made by <strong>Nat M</strong>. The code of this project is on GitHub:{' '}
+        Kyoobix was made by <strong>Nat M</strong>. The code of this project is on GitHub:{' '}
         <Out href={REPO}>batuzai04123/Kyoobix-fe</Out>. It is free to use, with the MIT License.
       </p>
       <p>
