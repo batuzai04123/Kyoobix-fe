@@ -26,4 +26,6 @@ Only the newest version gets fixes. The live app always uses the newest version 
 
 The app has no accounts and no server of its own. Your progress, times and scrambles are saved only in your browser.
 
+If a visitor says yes, the live app counts visits with Google Analytics. Before that, it loads nothing from Google.
+
 If you find a problem in cubing.js, please report it to [that project](https://github.com/cubing/cubing.js).

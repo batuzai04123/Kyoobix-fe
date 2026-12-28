@@ -4,6 +4,7 @@ import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
 import { ABOUT, SECTIONS, TRAINERS, findPage, neighbours, type Section } from './curriculum'
 import { pageTitle } from './seo'
+import { VisitNotice } from './VisitNotice'
 
 export function useDonePages() {
   return useStored<string[]>('done-pages', [])
@@ -165,6 +166,7 @@ export function Shell() {
 
       <main className="min-w-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-12 wide:py-12">
         <Outlet />
+        <VisitNotice />
       </main>
       <UpdateNotice />
     </div>
