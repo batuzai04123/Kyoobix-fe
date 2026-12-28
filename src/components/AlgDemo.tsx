@@ -35,13 +35,15 @@ export interface AlgDemoProps {
   sideAt?: (stepsDone: number) => CameraSide
   /** Hide the block diagram when the demo is not about block progress. */
   showMap?: boolean
+  /** Says where the example starts, instead of the moves that set it up. */
+  start?: string
 }
 
 /**
  * A worked example: a cube, and a numbered list of steps that each explain
  * a few moves. The reader walks through at their own pace.
  */
-export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, maskOf, home = block === 'fb' ? 'left' : 'right', side, sideAt, showMap = true }: AlgDemoProps) {
+export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, maskOf, home = block === 'fb' ? 'left' : 'right', side, sideAt, showMap = true, start }: AlgDemoProps) {
   const puzzle = usePuzzle()
   const stepMoves = useMemo(() => steps.map((s) => parseAlg(s.alg)), [steps])
   const all = useMemo(() => stepMoves.flat(), [stepMoves])
@@ -79,7 +81,11 @@ export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, ma
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3">
         <span className="font-semibold">{title}</span>
         <span className="text-[0.84rem] text-ink-3">
-          Setup <Alg>{scramble}</Alg>
+          {start ?? (
+            <>
+              Setup <Alg>{scramble}</Alg>
+            </>
+          )}
         </span>
       </figcaption>
       <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { TrainerLinks, useDonePages } from '../app/Shell'
-import { ABOUT, SECTIONS } from '../app/curriculum'
+import { ABOUT, SECTIONS, TUTORIAL } from '../app/curriculum'
 import { StepsCube } from '../components/widgets'
 
 export default function Overview() {
@@ -22,6 +22,9 @@ export default function Overview() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/basics/what-is-roux" className="btn btn-primary">
             Start: what is Roux?
+          </Link>
+          <Link to={TUTORIAL.path} className="btn">
+            {TUTORIAL.short}
           </Link>
           <Link to="/solve/example" className="btn">
             Watch a full solve

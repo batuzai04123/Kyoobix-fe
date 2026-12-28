@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
-import { ABOUT, SECTIONS, TRAINERS, findPage, neighbours, type Section } from './curriculum'
+import { ABOUT, SECTIONS, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
 import { pageTitle } from './seo'
 import { VisitNotice } from './VisitNotice'
 
@@ -134,16 +134,27 @@ export function Shell() {
           </span>
         </Link>
         <div className="flex flex-col gap-6">
-          <NavLink
-            to="/"
-            end
-            onClick={() => setOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
-            }
-          >
-            Overview
-          </NavLink>
+          <div>
+            <NavLink
+              to="/"
+              end
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+              }
+            >
+              Overview
+            </NavLink>
+            <NavLink
+              to={TUTORIAL.path}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+              }
+            >
+              {TUTORIAL.short}
+            </NavLink>
+          </div>
           <div className="wide:hidden">
             <p className="mb-2 px-3 text-[0.8rem] font-semibold text-ink-3">Trainers</p>
             <TrainerLinks onNavigate={() => setOpen(false)} />

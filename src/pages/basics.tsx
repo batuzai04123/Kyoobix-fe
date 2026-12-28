@@ -11,7 +11,7 @@ export function WhatIsRoux() {
   return (
     <LessonPage
       path="/basics/what-is-roux"
-      lead="Roux is a fast way to solve the cube. You build two blocks, one on each side, and then finish the rest. After the first block, you do not need to turn the whole cube."
+      lead="Roux is a fast way to solve the Rubik’s Cube. You build two blocks, one on each side, and then finish the rest. After the first block, you do not need to turn the whole cube."
     >
       <p>
         Gilles Roux, a cuber from France, published this method in 2003. Many other methods, such as CFOP, solve the cube layer
@@ -199,7 +199,7 @@ export function RouxVsCfop() {
   return (
     <LessonPage
       path="/basics/roux-vs-cfop"
-      lead="CFOP is the most popular method, so many people compare Roux with it. You can be very fast with both. They are only different."
+      lead="CFOP is the most popular way to solve the Rubik’s Cube fast, so many people compare Roux with it. You can be very fast with both. They are only different."
     >
       <figure className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full border-collapse text-left text-[0.92rem] max-sm:block">
