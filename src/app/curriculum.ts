@@ -152,6 +152,14 @@ export const ALL_PAGES: (PageEntry & { section: Section })[] = SECTIONS.flatMap(
 /** Not part of the course: no "next lesson" and nothing to mark as done. */
 export const ABOUT = { path: '/about', title: 'About and credits' }
 
+/** The whole method on one page. Also not part of the course: it repeats the main points of the lessons. */
+export const TUTORIAL = {
+  path: '/roux-method-tutorial',
+  title: 'Roux method tutorial for the Rubik’s Cube',
+  /** Its name in the menu and on buttons. */
+  short: 'Tutorial on one page',
+}
+
 export function findPage(path: string) {
   return ALL_PAGES.find((p) => p.path === path)
 }

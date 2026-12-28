@@ -2,7 +2,7 @@
  * What search engines and shared links show for each page. The build writes
  * it into the HTML of every page; in the browser only the title is updated.
  */
-import { ABOUT, findPage } from './curriculum'
+import { ABOUT, TUTORIAL, findPage } from './curriculum'
 
 export const SITE = 'https://kyoobix.app'
 const NAME = 'Kyoobix'
@@ -21,6 +21,11 @@ const HOME: Words = {
 }
 
 export const PAGE_WORDS: Record<string, Words> = {
+  [TUTORIAL.path]: {
+    title: 'Roux method tutorial: solve the Rubik’s Cube in 4 steps',
+    description:
+      'Learn the Roux method step by step on one page. A free beginner tutorial with a full example solve on a 3D cube and all nine algorithms.',
+  },
   '/basics/what-is-roux': {
     title: 'What is the Roux method? The four steps',
     description: 'Roux solves the Rubik’s Cube with two blocks, the top corners and the last six edges. See each of the four steps on a 3D cube.',
