@@ -78,10 +78,13 @@ export function UpdateNotice() {
     },
   })
   if (!ready) return null
-  const update = () => {
+  const update = async () => {
     // The library itself does not reload on somebody's very first visit.
     navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
-    void updateServiceWorker(true)
+    const registration = await navigator.serviceWorker.getRegistration()
+    if (registration?.waiting) void updateServiceWorker(true)
+    // The new version is already on, for example because another tab was updated or closed. This page only has to load again.
+    else window.location.reload()
   }
   return (
     <div
@@ -92,7 +95,7 @@ export function UpdateNotice() {
       <button type="button" className="btn btn-quiet" onClick={() => setReady(false)}>
         Later
       </button>
-      <button type="button" className="btn btn-primary" onClick={update}>
+      <button type="button" className="btn btn-primary" onClick={() => void update()}>
         Update
       </button>
     </div>
