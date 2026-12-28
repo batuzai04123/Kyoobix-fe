@@ -66,6 +66,7 @@ Progress is kept in this browser only.
 **Counting visits:** the live site asks each visitor if it may count their visit with Google Analytics. Before a yes,
 nothing is loaded from Google. The code is in `src/app/analytics.ts` and only works on kyoobix.app, so your own copy sends
 nothing. If you publish your own copy and want to count visits, use your own IDs there.
+Cloudflare also counts visits to the live site, without cookies. That is a setting at Cloudflare, not in this code.
 
 ### Phones and tablets
 

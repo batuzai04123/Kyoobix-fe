@@ -44,6 +44,12 @@ export default function About() {
       </p>
       <p>If you say no, or do not answer, nothing is sent to Google. You can change your answer here at any time.</p>
       <VisitChoice />
+      <p>
+        This website runs on the servers of a company called Cloudflare. Cloudflare also counts visits, for all visitors: which
+        pages they open and how fast the pages load. It does this without cookies, and your answer above does not change it. You
+        can read more about <Out href="https://www.cloudflare.com/web-analytics/">how Cloudflare counts visits</Out>. Cloudflare
+        also saves cookies that help to protect the website from bots.
+      </p>
 
       <h2>Sources</h2>
       <p>This app uses ideas and information from other people. Thank you to all of them.</p>
