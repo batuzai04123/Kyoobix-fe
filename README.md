@@ -1,9 +1,9 @@
-# Roux Trainer
+# Kyoobix
 
 **Open the app: [kyoobix.app](https://kyoobix.app)**
 
-A self-study course for the Roux method of solving the Rubik's cube, with a cube you can turn in the browser. The
-method is taught one step at a time, from the first turn to whole solves: 37 lessons and 9 tools.
+Kyoobix is a free Roux trainer: a self-study course for the Roux method of solving the Rubik's cube, with a cube you can
+turn in the browser. The method is taught one step at a time, from the first turn to whole solves: 37 lessons and 9 tools.
 
 The cube is always held the same way: **yellow on top, green in front, red on the left.** Pieces that do not matter
 for the step being taught are grey.

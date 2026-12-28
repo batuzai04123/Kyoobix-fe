@@ -113,7 +113,7 @@ export function Shell() {
     <div className="min-h-svh wide:grid wide:grid-cols-[17rem_minmax(0,1fr)]">
       <header className="sticky top-0 z-30 flex h-(--bar) items-center justify-between border-b border-line bg-paper pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] wide:hidden">
         <Link to="/" className="flex items-center gap-2.5 font-semibold">
-          <Mark /> Roux Trainer
+          <Mark /> Kyoobix
         </Link>
         <button type="button" className="btn btn-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Close' : 'Contents'}
@@ -129,8 +129,8 @@ export function Shell() {
         <Link to="/" className="mb-7 hidden items-center gap-3 px-3 wide:flex" onClick={() => setOpen(false)}>
           <Mark />
           <span className="text-[1.05rem] leading-tight font-semibold">
-            Roux Trainer
-            <span className="block text-[0.78rem] font-normal text-ink-3">Block by block</span>
+            Kyoobix
+            <span className="block text-[0.78rem] font-normal text-ink-3">Free Roux trainer</span>
           </span>
         </Link>
         <div className="flex flex-col gap-6">

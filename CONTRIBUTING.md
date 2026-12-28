@@ -1,6 +1,6 @@
 # How to contribute
 
-Thank you for helping with Roux Trainer. You can help even if you do not write code.
+Thank you for helping with Kyoobix. You can help even if you do not write code.
 
 ## Report a mistake or share an idea
 
