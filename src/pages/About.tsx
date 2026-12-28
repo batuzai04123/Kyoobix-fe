@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { version } from '../../package.json'
+import { VisitChoice } from '../app/VisitNotice'
 
 const REPO = 'https://github.com/batuzai04123/Kyoobix-fe'
 
@@ -30,6 +31,19 @@ export default function About() {
         You are using version {version}. The list of <Out href={`${REPO}/releases`}>all versions</Out> says what is new in each
         one.
       </p>
+
+      <h2>Your privacy</h2>
+      <p>
+        You do not need an account. Your progress, times and scrambles are saved only in your browser. We cannot see them.
+      </p>
+      <p>
+        If you say yes, we count your visits with Google Analytics. It tells us which pages people open, how they use them, which
+        country or city they are in, and what kind of device and browser they have. It saves cookies in your browser. We do not
+        use it for ads. Google explains{' '}
+        <Out href="https://policies.google.com/technologies/partner-sites">how it uses this information</Out>.
+      </p>
+      <p>If you say no, or do not answer, nothing is sent to Google. You can change your answer here at any time.</p>
+      <VisitChoice />
 
       <h2>Sources</h2>
       <p>This app uses ideas and information from other people. Thank you to all of them.</p>

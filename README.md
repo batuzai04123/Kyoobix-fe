@@ -63,6 +63,10 @@ real cube with a split for each step; and a splitter that takes a written solve 
 
 Progress is kept in this browser only.
 
+**Counting visits:** the live site asks each visitor if it may count their visit with Google Analytics. Before a yes,
+nothing is loaded from Google. The code is in `src/app/analytics.ts` and only works on kyoobix.app, so your own copy sends
+nothing. If you publish your own copy and want to count visits, use your own IDs there.
+
 ### Phones and tablets
 
 In the trainers the cube is fixed at the top of the screen, and everything else scrolls under it. On a phone held
