@@ -46,7 +46,7 @@ export const PAGE_WORDS: Record<string, Words> = {
   },
   '/basics/roux-vs-cfop': {
     title: 'Roux vs CFOP: which method should you learn?',
-    description: 'Compare Roux and CFOP side by side: the steps, the number of moves, the algorithms to learn, and who each method is good for.',
+    description: 'Compare Roux and CFOP (Fridrich) side by side: the steps, the number of moves, the algorithms to learn, and who each method is good for.',
   },
   '/basics/pros-and-cons': {
     title: 'Roux method pros and cons',

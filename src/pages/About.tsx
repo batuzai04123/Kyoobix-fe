@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { version } from '../../package.json'
+import { ABOUT } from '../app/curriculum'
+import { REPO, feedbackLink } from '../app/links'
 import { VisitChoice } from '../app/VisitNotice'
-
-const REPO = 'https://github.com/batuzai04123/Kyoobix-fe'
 
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -30,6 +30,12 @@ export default function About() {
       <p>
         You are using version {version}. The list of <Out href={`${REPO}/releases`}>all versions</Out> says what is new in each
         one.
+      </p>
+
+      <h2>Send feedback</h2>
+      <p>
+        Is something confusing, wrong or missing? Do you have an idea? <Out href={feedbackLink(ABOUT.path)}>Tell us on GitHub</Out>.
+        You need a free GitHub account for this, and everybody can read your message. The same link is at the end of every page.
       </p>
 
       <h2>Your privacy</h2>

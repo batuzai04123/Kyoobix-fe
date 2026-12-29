@@ -129,8 +129,9 @@ export default function Methods() {
 
         <MethodPart id="cfop" title="CFOP: the most popular method for speed">
           <p>
-            CFOP is like the beginner method, but faster. The name comes from its steps: cross, F2L (the first two layers), OLL (yellow
-            on the whole top side) and PLL (the last pieces). In F2L, you solve a corner and an edge together, as a pair.
+            CFOP is like the beginner method, but faster. Many people call it the Fridrich method, after Jessica Fridrich, who made
+            it well known. The name CFOP comes from its steps: cross, F2L (the first two layers), OLL (yellow on the whole top side)
+            and PLL (the last pieces). In F2L, you solve a corner and an edge together, as a pair.
           </p>
           <p>
             Most record holders use CFOP. It has clear cases, and you can find a lesson for every question. But you have to memorise

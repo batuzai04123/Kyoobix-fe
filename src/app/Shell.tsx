@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
 import { ABOUT, METHODS_PAGE, SECTIONS, SHEET, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
+import { feedbackLink } from './links'
 import { pageTitle } from './seo'
 import { VisitNotice } from './VisitNotice'
 
@@ -171,6 +172,17 @@ export function Shell() {
 
       <main className="min-w-0 print:!p-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-12 wide:py-12">
         <Outlet />
+        <p className="mx-auto mt-10 max-w-[62rem] text-[0.88rem] text-ink-3 print:hidden">
+          Is something confusing, wrong or missing?{' '}
+          <a
+            href={feedbackLink(pathname)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center underline decoration-line underline-offset-3 hover:decoration-ink touch:min-h-11"
+          >
+            Send feedback
+          </a>
+        </p>
         <VisitNotice />
       </main>
       <UpdateNotice />

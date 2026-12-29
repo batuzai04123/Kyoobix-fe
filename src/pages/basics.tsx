@@ -205,7 +205,7 @@ export function RouxVsCfop() {
   return (
     <LessonPage
       path="/basics/roux-vs-cfop"
-      lead="CFOP is the most popular way to solve the Rubik’s Cube fast, so many people compare Roux with it. You can be very fast with both. They are only different."
+      lead="CFOP, also called the Fridrich method, is the most popular way to solve the Rubik’s Cube fast. So many people compare Roux with it. You can be very fast with both. They are only different."
     >
       <figure className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full border-collapse text-left text-[0.92rem] max-sm:block">
@@ -388,6 +388,7 @@ const TERMS: { group: string; items: [string, ReactNode][] }[] = [
   {
     group: 'Other words that cubers use',
     items: [
+      ['CFOP, or Fridrich method', 'The most popular way to solve the cube fast. Its steps are the cross, F2L, OLL and PLL.'],
       ['Inspection', 'The 15 seconds to look at the cube before a timed solve.'],
       ['Lookahead', 'Finding your next pieces while you still turn the current ones.'],
       ['Block building', 'Solving the cube by joining pieces into pairs and blocks.'],
