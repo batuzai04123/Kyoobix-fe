@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import madeFrom from '../../build/pdf.json'
-import { applyLse, buildLseTables, lseDistance, lseFromKey, lsePositions, meets, readOrientation, type LseState, type LseTables } from '../cube/lse'
+import { applyLse, buildLseTables, lseDistance, lseFromKey, lsePositions, meets, type LseState, type LseTables } from '../cube/lse'
 import { parseAlg } from '../cube/moves'
 import { loadPuzzle, type Puzzle } from '../cube/puzzle'
-import { SHEET_ORIENT, SHEET_SIDES, SHEET_SLICE, sheetState } from './sheetLse'
+import { SHEET_SIDES, SHEET_SLICE, sheetState } from './sheetLse'
 
 let puzzle: Puzzle
 let t: LseTables
@@ -12,10 +12,6 @@ beforeAll(async () => {
   t = buildLseTables(puzzle.codeMove)
 })
 
-const bad = (s: LseState) => {
-  const o = readOrientation(s)
-  return [...o.badTop, ...o.badBottom].join(' ')
-}
 /** Places of the yellow-red and the yellow-orange edge. */
 const sides = (s: LseState) => `${s.edges[3] >> 1} ${s.edges[1] >> 1}`
 const slice = (s: LseState) => [s.center, ...[0, 2, 4, 5].map((i) => s.edges[i] >> 1)].join(' ')
@@ -23,24 +19,12 @@ const unique = (list: string[]) => new Set(list).size === list.length
 
 describe('last six edges on the printed sheet', () => {
   it('every algorithm does its part', () => {
-    for (const [goal, algs] of [['4a', SHEET_ORIENT], ['4b', SHEET_SIDES], ['4c', SHEET_SLICE]] as const)
+    for (const [goal, algs] of [['4b', SHEET_SIDES], ['4c', SHEET_SLICE]] as const)
       for (const alg of algs) {
         const s = sheetState(puzzle, alg)
         expect(meets(goal, applyLse(t, s, parseAlg(alg))), alg).toBe(true)
         expect(lseDistance(t, goal, s), alg).toBe(parseAlg(alg).length)
       }
-  })
-
-  it('bad edges: all 31 patterns, each ending with an arrow', () => {
-    const drawn = SHEET_ORIENT.map((alg) => sheetState(puzzle, alg))
-    const turned = drawn.map((s) => new Set(['', 'U', 'U2', "U'"].map((u) => bad(applyLse(t, s, parseAlg(u))))))
-    const all = turned.flatMap((x) => [...x])
-    expect(unique(all)).toBe(true)
-    expect(all.length).toBe(2 ** 5 - 1)
-    SHEET_ORIENT.forEach((alg, i) => {
-      const o = readOrientation(applyLse(t, drawn[i], parseAlg(alg).slice(0, -3)))
-      expect([o.badTop.length, o.badBottom.length], alg).toEqual([3, 1])
-    })
   })
 
   it('left and right edges: all 29 positions, 8 of them after M2', () => {

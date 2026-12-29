@@ -1,5 +1,5 @@
 import type { StickerColor } from '../cube/block'
-import { readOrientation, type LseState } from '../cube/lse'
+import type { LseState } from '../cube/lse'
 import { STICKER_HEX } from './Bits'
 
 const S = 22
@@ -14,15 +14,10 @@ function Tile({ x, y, w = S, h = S, color }: { x: number; y: number; w?: number;
 /** Column and row of each edge place: the top layer from above, with the two bottom edges in front of it and behind it. */
 const SPOT: Record<number, [col: number, row: number]> = { 0: [1, 3.3], 1: [2, 2.3], 2: [1, 1.3], 3: [0, 2.3], 4: [1, 4.6], 6: [1, 0] }
 
-/**
- * The six places from above, green in front.
- * "bad": bad edges are dark. "sides": where the yellow-red and yellow-orange edges are.
- */
-export function EdgeDiagram({ state, show, className, label }: { state: LseState; show: 'bad' | 'sides'; className?: string; label?: string }) {
-  const o = readOrientation(state)
-  const bad = new Set<number>(show === 'bad' ? [...o.badTop, ...o.badBottom] : [])
+/** The six places from above, green in front, and where the yellow-red and yellow-orange edges are. */
+export function EdgeDiagram({ state, className, label }: { state: LseState; className?: string; label?: string }) {
   const color = (place: number): StickerColor | null =>
-    show === 'bad' ? null : state.edges[3] >> 1 === place ? 'red' : state.edges[1] >> 1 === place ? 'orange' : null
+    state.edges[3] >> 1 === place ? 'red' : state.edges[1] >> 1 === place ? 'orange' : null
   return (
     <svg viewBox={`0 0 ${at(3)} ${at(5.6)}`} className={className} role="img" aria-label={label ?? 'The last six edges'}>
       {[0, 1, 2].flatMap((r) =>
@@ -34,7 +29,7 @@ export function EdgeDiagram({ state, show, className, label }: { state: LseState
         const place = Number(key)
         const sticker = color(place)
         if (sticker) return <Tile key={key} x={at(c)} y={at(r)} color={sticker} />
-        return <rect key={key} x={at(c)} y={at(r)} width={S} height={S} rx="3" fill={bad.has(place) ? INK : '#fff'} stroke={INK} strokeWidth="1.2" />
+        return <rect key={key} x={at(c)} y={at(r)} width={S} height={S} rx="3" fill="#fff" stroke={INK} strokeWidth="1.2" />
       })}
     </svg>
   )

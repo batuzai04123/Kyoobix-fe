@@ -1,6 +1,7 @@
 /** Last-six-edges examples. demosLse.test.ts checks every claim in the notes. */
 
 import type { GalleryCase } from '../components/CaseGallery'
+import { ALL_SIX, ARROWS, TO_ARROW } from './badEdges'
 import type { DemoDef } from './demos'
 
 export const LSE_SOLVE: DemoDef = {
@@ -38,26 +39,16 @@ export const EOLR: DemoDef = {
   ],
 }
 
-/** Which edges are the wrong way round, and the shortest way to fix them. */
+/** Which edges are the wrong way round, and the shortest way to fix them. The same patterns as in the map of the lesson. */
 export const ORIENT_CASES: GalleryCase[] = [
-  {
-    look: 'The arrow points to the front. Bad edges: top-left, top-front, top-right and bottom-front',
-    alg: "M' U M'",
-    note: 'Learn this one first. You turn every other case into an arrow.',
-  },
-  {
-    look: 'The arrow points to the back. Bad edges: top-left, top-back, top-right and bottom-back',
-    alg: "M U M'",
-    note: 'This is the same shape, but it points to the other side.',
-  },
-  { look: 'Two bad edges on top, next to each other, and two on the bottom', alg: "M2 U M U M'", note: 'M2 U makes the arrow.' },
-  { look: 'Two bad edges on top, opposite each other, and two on the bottom', alg: "M U2 M' U2 M' U M'", note: "M U2 M' U2 makes the arrow." },
-  { look: 'Four bad edges on top, none on the bottom', alg: "M' U2 M' U2 M' U M'", note: "M' U2 M' U2 makes the arrow." },
-  { look: 'Two bad edges on top, opposite each other, and none on the bottom', alg: "M' U M U' M' U M'" },
-  { look: 'No bad edges on top, two on the bottom', alg: "M' U M' U' M U M'" },
-  { look: 'One bad edge on top at the left, and one at the bottom-back', alg: "M' U' M' U2 M U M'" },
-  { look: 'All six edges are bad', alg: "M' U M' U M U M' U2 M' U M'", note: 'This is the longest case, with 11 moves. You see it only once in 32 solves.' },
+  { ...ARROWS[0], note: 'Learn this one first. You turn every other case into an arrow.' },
+  { ...ARROWS[1], note: 'This is the same shape, but it points to the other side.' },
+  ...TO_ARROW.flatMap(({ setup, cases }) => cases.map((c) => ({ ...c, note: `${setup} makes the arrow. Then turn the top until it points to the bad edge on the bottom.` }))),
+  { ...ALL_SIX, note: 'This is the longest case, with 11 moves. You see it only once in 32 solves.' },
 ]
+
+/** A few of them, to practise seeing which edges are bad. */
+export const BAD_EXAMPLES: GalleryCase[] = [...ARROWS, TO_ARROW[2].cases[0], TO_ARROW[3].cases[1], TO_ARROW[1].cases[2]]
 
 export const SIDE_CASES: GalleryCase[] = [
   {

@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { SHEET, TUTORIAL } from '../app/curriculum'
+import { BadEdgesMap } from '../components/BadEdgesMap'
 import { CaseDiagram, CornerDiagram } from '../components/CornerDiagram'
+import { EdgeCube } from '../components/EdgeCube'
 import { EdgeDiagram, SliceDiagram } from '../components/EdgeDiagram'
+import { ARROWS } from '../content/badEdges'
 import { CASE_BY_ID, CMLL_CASES, GROUP_BY_ID, PLACE_ALGS, TWIST_ALGS, caseCorners, type CmllGroupId } from '../content/cmll'
-import { SHEET_ORIENT, SHEET_SIDES, SHEET_SLICE, sheetState } from '../content/sheetLse'
+import { SHEET_SIDES, SHEET_SLICE, sheetState } from '../content/sheetLse'
 import type { LseState } from '../cube/lse'
 import type { Puzzle } from '../cube/puzzle'
 import { usePuzzle } from '../lib/usePuzzle'
 import './sheet.css'
 
-const PAGES = 4
+const PAGES = 5
 
 /** One sheet of paper. On the screen it is a white card; "npm run pdf" and the print button make a page of it. */
 function Paper({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -62,11 +65,6 @@ const TURNS = [
   ["R'  R2", 'a small line means the other direction, and a 2 means a half turn'],
 ]
 
-const ARROWS = [
-  { name: 'The arrow points to the front', look: 'The bad edge on the bottom is at the front.', alg: SHEET_ORIENT[0] },
-  { name: 'The arrow points to the back', look: 'The bad edge on the bottom is at the back.', alg: SHEET_ORIENT[1] },
-]
-
 const picture = 'size-full'
 
 function CornerCases({ puzzle, group }: { puzzle: Puzzle | null; group: CmllGroupId }) {
@@ -113,7 +111,7 @@ export default function Sheet() {
         <header className="prose">
           <h1 className="text-[2rem] font-bold sm:text-[2.5rem] wide:text-[3rem]">{SHEET.title}</h1>
           <p className="text-[1.18rem] leading-[1.5] text-ink-2">
-            The algorithms for the Roux method on the Rubik’s Cube, on four pages that you can print. If you are a beginner, start
+            The algorithms for the Roux method on the Rubik’s Cube, on five pages that you can print. If you are a beginner, start
             with the first page.
           </p>
         </header>
@@ -134,7 +132,10 @@ export default function Sheet() {
               <strong>Pages 2 and 3:</strong> all 42 CMLL cases, with one algorithm for each.
             </li>
             <li>
-              <strong>Page 4:</strong> the last six edges (LSE).
+              <strong>Page 4:</strong> the last six edges (LSE), part 1. One map shows how to fix all patterns of bad edges.
+            </li>
+            <li>
+              <strong>Page 5:</strong> parts 2 and 3 of the last six edges.
             </li>
           </ul>
           <p>
@@ -190,8 +191,8 @@ export default function Sheet() {
         <Heading>Last six edges: solve the arrow</Heading>
         <Note>
           First, turn <M>M</M> until yellow or white is on top. An edge is bad when its yellow or white side does not face up or
-          down. In the pictures, bad edges are dark. The single squares at the top and bottom of a picture are the bottom edges at the back and at the front. Turn the top until you see
-          one of these two arrows. Page 4 shows the other patterns and the rest of this step.
+          down. Bad edges are pink in the pictures. Turn the top until you see one of these two arrows. Page 4 shows the other
+          patterns, and page 5 shows the rest of this step.
         </Note>
         <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
           {ARROWS.map((c) => (
@@ -199,9 +200,9 @@ export default function Sheet() {
               key={c.alg}
               name={c.name}
               alg={c.alg}
-              picture={puzzle && <EdgeDiagram state={sheetState(puzzle, c.alg)} show="bad" className="h-full" label={c.name} />}
+              picture={<EdgeCube bad={c.bad} className={picture} label={c.look} />}
             >
-              {c.look}
+              {c.bad.includes('DF') ? 'The bottom-front edge is bad too.' : 'The bottom-front edge is good.'}
             </Case>
           ))}
         </ul>
@@ -227,29 +228,38 @@ export default function Sheet() {
         </p>
       </Paper>
 
-      <Paper n={4} title="Last six edges (LSE) algorithms">
-        <Heading>Part 1: fix the bad edges (EO, or 4a)</Heading>
-        <Note>
-          First, turn <M>M</M> until yellow or white is on top. Bad edges are dark in the pictures. The single squares are the
-          bottom edges: the back one is at the top of the picture, and the front one is at the bottom. Turn the top layer until it
-          looks like a picture.
-        </Note>
-        <Tiles
-          puzzle={puzzle}
-          algs={SHEET_ORIENT}
-          picture={(s, alg) => <EdgeDiagram state={s} show="bad" className="h-full" label={`Bad edges, solved with ${alg}`} />}
-        />
+      <Paper n={4} title="Last six edges, part 1: fix the bad edges (EO, or 4a)">
+        <ol className="mt-3 mb-6 list-decimal space-y-1 pl-5 text-[0.92rem] text-ink-2 print:mt-2 print:mb-[8mm] print:text-[9pt]">
+          <li>
+            Turn <M>M</M> until yellow or white is on top.
+          </li>
+          <li>
+            Find the bad edges. An edge is bad when its yellow or white side does not face up or down. In the pictures, bad edges
+            are pink.
+          </li>
+          <li>Turn the top layer until your cube looks like a picture. Do the moves next to it, and follow the line.</li>
+          <li>Turn the top layer again until your cube looks like a picture there, and do those moves.</li>
+        </ol>
+        <BadEdgesMap />
+        <p className="mt-6 text-[0.92rem] text-ink-2 print:mt-[8mm] print:text-[9pt]">
+          <strong className="text-ink">Tip:</strong> you do not need to check the edge at the bottom-back. The five edges that you
+          can see from the front are always enough to find your picture.
+        </p>
+      </Paper>
+
+      <Paper n={5} title="Last six edges, parts 2 and 3">
         <Heading>Part 2: the left and right edges (4b)</Heading>
         <Note>
-          Turn the top layer until the two corners with red are on the left. The red square is the yellow-red edge,
-          and the orange square is the yellow-orange edge. If one of them is on the left or right, and the other one is at the front or
+          These pictures show the top layer from above. The single squares are the bottom edges: the back one is at the top of the
+          picture, and the front one is at the bottom. Turn the top layer until the two corners with red are on the left. The red
+          square is the yellow-red edge, and the orange square is the yellow-orange edge. If one of them is on the left or right, and the other one is at the front or
           back of the top layer, do <M>M2</M> first and look again.
         </Note>
         <Tiles
           puzzle={puzzle}
           algs={SHEET_SIDES}
           picture={(s, alg) => (
-            <EdgeDiagram state={s} show="sides" className="h-full" label={`Yellow-red and yellow-orange edges, solved with ${alg}`} />
+            <EdgeDiagram state={s} className="h-full" label={`Yellow-red and yellow-orange edges, solved with ${alg}`} />
           )}
         />
         <Heading>Part 3: the middle slice (4c)</Heading>
