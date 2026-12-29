@@ -19,8 +19,10 @@ export interface Session {
   undo: () => void
   /** Back to the scramble. */
   restart: () => void
-  /** Jump back to an earlier point. */
-  goTo: (moves: readonly string[]) => void
+  /** Jump to another point. When it is only one turn away, `slowly` shows that turn as slowly as a played one. */
+  goTo: (moves: readonly string[], slowly?: boolean) => void
+  /** Stop a sequence after the turn on screen. */
+  pause: () => void
   /** Turn a sequence on the cube, from here or from the scramble. */
   play: (sequence: readonly string[], from?: 'here' | 'start') => void
 }
@@ -65,11 +67,12 @@ export function useSession({
     setPlayed(null)
     setMoves([])
   }, [])
-  const goTo = useCallback((to: readonly string[]) => {
+  const goTo = useCallback((to: readonly string[], slowly = false) => {
     setQueue([])
-    setPlayed(null)
+    setPlayed(slowly ? (to[to.length - 1] ?? '') : null)
     setMoves([...to])
   }, [])
+  const pause = useCallback(() => setQueue([]), [])
   const play = useCallback((sequence: readonly string[], from: 'here' | 'start' = 'here') => {
     if (from === 'start') setMoves([])
     setPlayed(null)
@@ -114,5 +117,5 @@ export function useSession({
   }, [onNew, undo, restart, turn])
 
   const merged = useMemo(() => moves.reduce<string[]>(appendMove, []), [moves])
-  return { moves, merged, count: countMoves(merged), playing, pace: played === null ? undefined : TRAINER_PACE, turn, undo, restart, goTo, play }
+  return { moves, merged, count: countMoves(merged), playing, pace: played === null ? undefined : TRAINER_PACE, turn, undo, restart, goTo, pause, play }
 }

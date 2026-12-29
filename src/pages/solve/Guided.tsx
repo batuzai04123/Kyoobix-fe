@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Alg, Segmented } from '../../components/Bits'
+import { Segmented } from '../../components/Bits'
 import { CubeStage } from '../../components/CubeStage'
 import { ScrambleInput } from '../../components/ScrambleInput'
 import { InlineLink, MovesBar, Notice, PadBox, Panel, ScrambleBar, SwipeHelp, TrainerPage } from '../../components/trainer/Layout'
 import { ScrambleHistory } from '../../components/trainer/ScrambleHistory'
 import { FB_PAD, MovePad } from '../../components/trainer/parts'
-import { SOLVE_STEPS, STEP_NAME, currentStep, planStep, type SolveStep, type StepPlan } from '../../cube/coach'
+import { Walkthrough, type WalkPart } from '../../components/trainer/Walkthrough'
+import { SOLVE_STEPS, STEP_NAME, currentStep, planStep, type SolveStep } from '../../cube/coach'
+import type { Travel } from '../../cube/insight'
 import { STEP_MASKS } from '../../cube/mask'
+import { moveArrows } from '../../cube/moveWords'
 import { countMoves, parseAlg } from '../../cube/moves'
 import { tidy } from '../../cube/readAlg'
 import { randomFullScramble } from '../../cube/scramble'
+import { follow, pathMarks, type Path } from '../../lib/follow'
 import { STEP_VIEW } from '../../lib/stepView'
 import { useScrambles } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
@@ -27,6 +31,14 @@ const AIM: Record<SolveStep, string> = {
 /** Order of the steps; a solved cube comes after all of them. */
 const rank = (s: SolveStep | null) => (s === null ? 4 : SOLVE_STEPS.indexOf(s))
 
+/** Moves that the reader asked for. No parts when the app has no answer. */
+interface Help {
+  path: Path
+  parts: WalkPart[]
+}
+
+const NO_ARROWS: Travel[] = []
+
 const SHOW = { step: 'This step only', all: 'All colours' } as const
 
 export default function Guided() {
@@ -34,8 +46,7 @@ export default function Guided() {
   const { tools, progress, error } = useCoach()
   const [show, setShow] = useStored<keyof typeof SHOW>('guided-colours', 'step')
   const [scramble, setScramble] = useState<string[] | null>(null)
-  const [plan, setPlan] = useState<{ at: number; plan: StepPlan | null } | null>(null)
-  const [whole, setWhole] = useState(false)
+  const [help, setHelp] = useState<Help | null>(null)
   // Which step each position so far was at. Positions repeat, so remember them.
   const [seen] = useState(() => new Map<string, SolveStep | null>())
 
@@ -45,7 +56,7 @@ export default function Guided() {
   const place = useCallback(
     (s: string[]) => {
       seen.clear()
-      setPlan(null)
+      setHelp(null)
       setScramble(s)
     },
     [seen],
@@ -101,7 +112,12 @@ export default function Guided() {
     const entry = last()
     if (result && entry && !entry.result) change(entry.id, { result })
   }, [result, last, change])
-  const opened = step !== null && rank(actual) < rank(step) && !session.playing
+  const marks = useMemo(() => (help ? pathMarks(help.path) : []), [help])
+  // Undo and "Start over" can go back to before the help began. Then it is closed.
+  const followed = help && moves.length >= help.path.from.length ? follow(help.path, marks, moves) : null
+  const helping = followed !== null && followed.made !== null && help!.parts.length > 0
+  const nextTurn = helping && !session.playing ? (followed.half ?? help!.path.solution[followed.made!]) : undefined
+  const opened = step !== null && rank(actual) < rank(step) && !session.playing && !helping
 
   const spent = useMemo(
     () =>
@@ -113,14 +129,15 @@ export default function Guided() {
     [passed, moves, step],
   )
 
-  const ask = async (showAll: boolean) => {
+  const ask = async (whole: boolean) => {
     if (!tools || !scramble) return
-    setWhole(showAll)
-    const at = moves.length
-    setPlan({ at, plan: await planStep(tools, [...scramble, ...moves], 'route') })
+    const id = request.current
+    const plan = await planStep(tools, [...scramble, ...moves], 'route')
+    // Another scramble may have come while the solver was busy.
+    if (id !== request.current) return
+    const parts = plan ? (whole ? plan.chunks : plan.chunks.slice(0, 1)) : []
+    setHelp({ path: { from: moves, solution: parts.flatMap((c) => c.moves) }, parts })
   }
-  const current = plan && plan.at === moves.length && !session.playing ? plan : null
-  const chunks = current?.plan ? (whole ? current.plan.chunks : current.plan.chunks.slice(0, 1)) : []
 
   return (
     <TrainerPage
@@ -153,6 +170,7 @@ export default function Guided() {
             side={step === 'fb' ? 'left' : 'right'}
             speed={3.2}
             pace={session.pace}
+            arrows={nextTurn ? moveArrows(nextTurn) : NO_ARROWS}
             onTurn={session.turn}
             wide
             label="Whole cube"
@@ -192,11 +210,14 @@ export default function Guided() {
                     style={{ background: done || s === step ? STEP_VIEW[s].color : 'var(--color-masked)' }}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className={s === step ? 'font-semibold' : done ? '' : 'text-ink-3'}>{STEP_NAME[s]}</span>
+                    {/* The number is beside the name only, so that the text below never wraps in a new way. */}
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className={s === step ? 'font-semibold' : done ? '' : 'text-ink-3'}>{STEP_NAME[s]}</span>
+                      <span className="text-[0.86rem] whitespace-nowrap text-ink-3">
+                        {(done || (s === step && count > 0)) && `${done ? 'done, ' : ''}${count} ${count === 1 ? 'move' : 'moves'}`}
+                      </span>
+                    </span>
                     {s === step && <span className="mt-0.5 block text-[0.88rem] leading-snug text-ink-2">{AIM[s]}</span>}
-                  </span>
-                  <span className="text-[0.86rem] text-ink-3">
-                    {done ? `done, ${count} ${count === 1 ? 'move' : 'moves'}` : s === step && count > 0 ? `${count} moves` : ''}
                   </span>
                 </li>
               ))}
@@ -223,26 +244,28 @@ export default function Guided() {
                   </button>
                 </div>
                 {!tools && <p className="mt-2 text-[0.84rem] text-ink-3">Getting ready, {Math.round(progress * 100)}%</p>}
-                {current && !current.plan && (
+                {help && followed && help.parts.length === 0 && followed.made !== null && (
                   <p className="mt-3 text-[0.92rem]">
                     The app cannot help in this position, because the whole cube was turned. Turn it back until the red centre
                     is on the left and the orange centre is on the right.
                   </p>
                 )}
-                {chunks.length > 0 && (
-                  <ol className="mt-3 flex flex-col gap-2">
-                    {chunks.map((c, i) => (
-                      <li key={i} className="rounded-lg border border-line px-3 py-2">
-                        <Alg>{c.moves.join(' ')}</Alg>
-                        <p className="mt-1 text-[0.88rem] leading-snug text-ink-2">{c.note}</p>
-                      </li>
-                    ))}
-                    <li>
-                      <button type="button" className="btn" onClick={() => session.play(chunks.flatMap((c) => c.moves))}>
-                        Do these moves for me
-                      </button>
-                    </li>
-                  </ol>
+                {help && followed && help.parts.length > 0 && (
+                  <Walkthrough
+                    parts={help.parts}
+                    path={help.path}
+                    followed={followed}
+                    session={session}
+                    finished={
+                      solved ? (
+                        <strong>The cube is solved!</strong>
+                      ) : (
+                        <>
+                          <strong>These moves are done.</strong> To go on, press "What do I do next?" above.
+                        </>
+                      )
+                    }
+                  />
                 )}
               </>
             )}
