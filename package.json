@@ -11,7 +11,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "pdf": "npm run build && node build/pdf.mjs",
-    "share": "npm run build && node build/share.mjs"
+    "share": "npm run build && node build/share.mjs",
+    "indexnow": "node build/indexnow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
