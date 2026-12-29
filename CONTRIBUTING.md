@@ -101,6 +101,18 @@ Then:
 3. On GitHub, open **Releases** and **Draft a new release**. Make a new tag on `main` with a `v` in front, such as `v0.1.1`.
 4. Write in simple English what is new for the people who use the app, and publish it.
 
+## Tell search engines about a change
+
+Bing and some other search engines (not Google) can hear about a new or changed page right away, with
+[IndexNow](https://www.indexnow.org). Wait until the change is live, and then name the pages:
+
+```sh
+npm run indexnow /about /basics/terms
+```
+
+Only send pages whose text is new or different. `npm run indexnow all` sends every page. Use it only after a change to the
+whole site.
+
 ## License of your work
 
 When you send a pull request, you agree that your work is shared under the [MIT License](LICENSE) of this project.
