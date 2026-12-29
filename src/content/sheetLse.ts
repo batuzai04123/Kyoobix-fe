@@ -1,26 +1,12 @@
 /**
  * The last six edges on paper. A reader has no 3D cube there, so these lists
  * leave out no position, and each one is drawn. sheetLse.test.ts checks that.
+ * The bad edges come from badEdges.ts, which the lesson uses too.
  */
 
 import { lseFromCube, type LseState } from '../cube/lse'
 import { invertAlg, parseAlg } from '../cube/moves'
 import type { Puzzle } from '../cube/puzzle'
-
-/** Every pattern of bad edges, apart from turns of the top. All end with the arrow. */
-export const SHEET_ORIENT = [
-  "M' U M'",
-  "M U M'",
-  "M2 U M U M'",
-  "M U2 M' U2 M' U M'",
-  "M' U2 M' U2 M' U M'",
-  "M' U M U' M' U M'",
-  "M' U M U2 M' U M'",
-  "M' U M' U' M U M'",
-  "M' U' M' U2 M U M'",
-  "M U M U M' U M'",
-  "M' U M' U M U M' U2 M' U M'",
-]
 
 /** The left and right edges. When only one of them is at the top-front or top-back and the other is on a side, M2 leads to one of these. */
 export const SHEET_SIDES = [

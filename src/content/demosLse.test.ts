@@ -65,8 +65,9 @@ describe('last six edges demos', () => {
       return bad(at(setup))
     })
     expect(looks).toEqual([
-      'UF UR UL DF', 'UR UB UL DB', 'UF UL DF DB', 'UR UL DF DB', 'UF UR UB UL', 'UF UB', 'DF DB', 'UL DB', 'UF UR UB UL DF DB',
+      'UF UR UL DF', 'UR UB UL DB', 'UB DF', 'UF UB', 'UF DB', 'UB UL', 'DF DB', 'UR UB DF DB', 'UR UL DF DB', 'UF UR UB UL', 'UF UR UB UL DF DB',
     ])
+    expect(d.BAD_EXAMPLES.length).toBe(5)
   })
 
   it('what the lessons say about arrows and drills', () => {

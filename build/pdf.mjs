@@ -22,9 +22,12 @@ const SOURCES = [
   'src/pages/Sheet.tsx',
   'src/components/CornerDiagram.tsx',
   'src/components/EdgeDiagram.tsx',
+  'src/components/EdgeCube.tsx',
+  'src/components/BadEdgesMap.tsx',
   'src/content/cmll.ts',
   'src/content/cmllCases.ts',
   'src/content/sheetLse.ts',
+  'src/content/badEdges.ts',
 ]
 
 const hashOf = async (file) =>

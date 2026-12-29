@@ -24,7 +24,7 @@ export const PAGE_WORDS: Record<string, Words> = {
   [SHEET.path]: {
     title: 'Roux algorithms PDF: CMLL and LSE cheat sheet',
     description:
-      'Free PDF to print with the Roux method algorithms: 2-look CMLL for beginners, all 42 CMLL cases and the last six edges. Four pages with pictures.',
+      'Free PDF to print with the Roux method algorithms: 2-look CMLL for beginners, all 42 CMLL cases and the last six edges. Five pages with pictures.',
   },
   [TUTORIAL.path]: {
     title: 'Roux method tutorial: solve the Rubik’s Cube in 4 steps',

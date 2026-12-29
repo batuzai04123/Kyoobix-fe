@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { LessonPage } from '../../app/Shell'
 import { AlgDemo } from '../../components/AlgDemo'
+import { BadEdgesMap } from '../../components/BadEdgesMap'
 import { Alg, Callout } from '../../components/Bits'
 import { CaseGallery } from '../../components/CaseGallery'
 import { CubeStage } from '../../components/CubeStage'
@@ -179,7 +180,7 @@ export function GoodAndBad() {
         In these examples, only the bad edges have colours. Press Play and see how they become good. When a green or blue centre
         is on top, no edge has colours, because the rule does not work at that moment.
       </p>
-      <CaseGallery title="Only the bad edges have colours" cases={demo.ORIENT_CASES.slice(0, 5)} maskOf={maskOf} />
+      <CaseGallery title="Only the bad edges have colours" cases={demo.BAD_EXAMPLES} maskOf={maskOf} />
 
       <h2>The edge that you cannot see</h2>
       <p>
@@ -226,12 +227,27 @@ export function Orienting() {
         You can also use <Alg>U'</Alg> in the middle. Remember this, because you will need it for an advanced lesson later.
       </p>
 
-      <h2>All the cases</h2>
-      <CaseGallery title="Fix the bad edges" cases={demo.ORIENT_CASES} maskOf={maskOf} />
+      <h2>Every case leads to the arrow</h2>
       <p>
-        Look at the last three moves of each solution. They always solve an arrow. So you do not need to memorise nine different
-        solutions. Learn the arrow, and then learn how to make one.
+        This map shows all the patterns. First make sure that yellow or white is on top. Then turn the top until your cube looks
+        like one of the pictures, do the moves next to it, and follow the line. Before the next moves, turn the top again until
+        your cube looks like a picture there.
       </p>
+      <figure className="overflow-hidden rounded-xl border border-line bg-white px-3 py-5 sm:px-5">
+        <BadEdgesMap />
+        <figcaption className="mx-auto mt-5 max-w-[60ch] border-t border-line pt-3 text-[0.88rem] text-ink-2">
+          The bad edges are pink. You look at the front and the right side of the cube. The bottom-back edge is hidden there, so
+          when it is bad, it is a pink tile below the cube.
+        </figcaption>
+      </figure>
+      <p>
+        So you do not need to memorise eleven different solutions. Learn the arrow, and then learn the four ways to make one. The
+        moves <Alg>M' U M'</Alg> are in the map three times, so start with them.
+      </p>
+
+      <h2>See each case on the cube</h2>
+      <p>These are the same patterns as in the map. On this cube, only the bad edges have colours. Choose one and press Play.</p>
+      <CaseGallery title="Fix the bad edges" cases={demo.ORIENT_CASES} maskOf={maskOf} />
 
       <h2>How often you see each case</h2>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">

@@ -4,6 +4,12 @@
 
 /* Phones and tablets: no mouse, and most likely no keyboard. */
 @custom-variant touch (@media (hover: none) and (pointer: coarse));
+/* Room for things beside each other: a tablet, a computer or paper. */
+@custom-variant beside {
+  @media print, (width >= 48rem) {
+    @slot;
+  }
+}
 
 /*
  * One rule runs through the whole design, and it is the same rule the cube
@@ -36,6 +42,8 @@
   --color-st-green: #13a05a;
   --color-st-blue: #2569d9;
   --color-st-white: #ffffff;
+  /* Bad edges in pictures. It is not a colour of the cube, so nobody looks for a red or orange edge. */
+  --color-bad: #ff4f8b;
 
   --breakpoint-wide: 72rem;
 }
@@ -123,6 +131,22 @@
     border-bottom-width: 2px;
     border-radius: 5px;
     padding: 0.05em 0.42em 0.08em;
+  }
+  /* The map of bad edges: the height of a cube and of a row. */
+  .edge-map {
+    --cube: 4.9rem;
+  }
+  @media (width >= 48rem) {
+    .edge-map {
+      --cube: 5.6rem;
+      --row: 6.9rem;
+    }
+  }
+  @media print {
+    .edge-map {
+      --cube: 27mm;
+      --row: 32mm;
+    }
   }
   .alg-long {
     display: inline-block;
