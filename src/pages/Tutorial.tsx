@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { SECTIONS, TUTORIAL } from '../app/curriculum'
+import { SECTIONS, SHEET, TUTORIAL } from '../app/curriculum'
 import { TrainerLinks } from '../app/Shell'
 import { AlgDemo } from '../components/AlgDemo'
 import { Alg, Callout } from '../components/Bits'
@@ -190,6 +190,9 @@ export default function Tutorial() {
         <p>
           Do you know the CFOP method? Then you may know these two already. They are the J perm and the Y perm. Later, you can
           learn <Link to="/cmll/cases">all 42 CMLL cases</Link> and solve the corners with one algorithm.
+        </p>
+        <p>
+          Do you want them on paper? <Link to={SHEET.path}>Print the algorithms or get the PDF</Link>.
         </p>
 
         <StepHeading step={4}>solve the last six edges (LSE)</StepHeading>

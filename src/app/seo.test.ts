@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { PAGES } from '../App'
-import { ABOUT, ALL_PAGES, TUTORIAL } from './curriculum'
+import { ABOUT, ALL_PAGES, SHEET, TUTORIAL } from './curriculum'
 import { ALL_PATHS, PAGE_WORDS, SHARE_PICTURE, fromOldAddress, headFor, pageTitle, sitemap } from './seo'
 
 describe('words for search engines', () => {
   it('covers every page of the app, and nothing else', () => {
     const course = ALL_PAGES.map((p) => p.path)
-    expect(Object.keys(PAGE_WORDS).sort()).toEqual([...course, ABOUT.path, TUTORIAL.path].sort())
+    expect(Object.keys(PAGE_WORDS).sort()).toEqual([...course, ABOUT.path, TUTORIAL.path, SHEET.path].sort())
     expect(Object.keys(PAGES).map((p) => `/${p}`).sort()).toEqual([...course].sort())
   })
 

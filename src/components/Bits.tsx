@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { PIECE, type PieceId, type StickerColor } from '../cube/block'
 import { parseAlg } from '../cube/moves'
 
@@ -41,15 +41,22 @@ export function Piece({ id, short = false }: { id: PieceId; short?: boolean }) {
 }
 
 /** Move notation, one chip per move so a line can wrap between moves. */
+/** Moves as text. A line can break between two moves, but never inside one, and the text can be copied. */
+export function Moves({ moves }: { moves: readonly string[] }) {
+  return moves.map((m, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="whitespace-nowrap">{m}</span>
+    </Fragment>
+  ))
+}
+
+/** One move, or a whole algorithm in one box. */
 export function Alg({ children, className = '' }: { children: string; className?: string }) {
   const moves = parseAlg(children)
   return (
-    <span className={`inline-flex flex-wrap gap-1 align-baseline ${className}`}>
-      {moves.map((m, i) => (
-        <span key={i} className="alg">
-          {m}
-        </span>
-      ))}
+    <span className={`alg ${moves.length > 1 ? 'alg-long' : ''} ${className}`}>
+      <Moves moves={moves} />
     </span>
   )
 }

@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom'
 import { LessonPage } from '../../app/Shell'
 import { Alg, Callout } from '../../components/Bits'
 import { CaseGallery } from '../../components/CaseGallery'
-import { CornerDiagram } from '../../components/CornerDiagram'
+import { CaseDiagram, CornerDiagram } from '../../components/CornerDiagram'
 import { CubeStage } from '../../components/CubeStage'
 import {
+  CASE_BY_ID,
   CMLL_CASES,
   CMLL_GROUPS,
   GROUP_BY_ID,
@@ -237,7 +238,13 @@ export function TwoLookTwist() {
 
 /* ------------------------------------------------------------------ */
 
+const SWAPS = [
+  { id: 'o-adjacent', text: 'One side matches. Here it is the left side, with two blue stickers. Swap the two corners on the right.' },
+  { id: 'o-diagonal', text: 'No side matches. Swap two diagonal corners.' },
+]
+
 export function TwoLookPlace() {
+  const puzzle = usePuzzle()
   return (
     <LessonPage
       path="/cmll/two-look-place"
@@ -261,6 +268,14 @@ export function TwoLookPlace() {
           <strong>No side matches:</strong> swap two diagonal corners. You can start from any side.
         </li>
       </ul>
+      <figure className="grid gap-x-6 gap-y-4 rounded-xl border border-line bg-white p-5 sm:grid-cols-2">
+        {SWAPS.map((s) => (
+          <div key={s.id} className="flex items-center gap-4">
+            <span className="size-[112px] shrink-0">{puzzle && <CaseDiagram puzzle={puzzle} kase={CASE_BY_ID[s.id]} size={112} />}</span>
+            <p className="text-[0.88rem] leading-snug text-ink-2">{s.text}</p>
+          </div>
+        ))}
+      </figure>
 
       <CaseGallery
         title="Put the corners in place"
@@ -287,6 +302,11 @@ export function TwoLookPlace() {
 /* ------------------------------------------------------------------ */
 
 const ANSWER = { same: 'same', opposite: 'opposite', neighbour: 'other' }
+
+/** One case for each kind of name. */
+const PATTERNS = [
+  's-left-bar', 's-right-bar', 's-columns', 's-up-slash', 's-down-slash', 's-x', 't-bottom-row-2', 't-bottom-row-1', 't-rows',
+]
 
 export function Recognition() {
   const puzzle = usePuzzle()
@@ -350,12 +370,30 @@ export function Recognition() {
         If they are opposite colours, swap the diagonal corners. If not, swap two corners that are next to each other.
       </p>
 
-      <Callout title="There are other ways to recognise cases">
-        <p>
-          Many solvers look for bigger patterns, such as bars, columns or slashes. The names of the cases come from these
-          patterns. Start with the three stickers. After you see a case many times, you will recognise its pattern too.
-        </p>
-      </Callout>
+      <h2>Where the names come from</h2>
+      <p>
+        Most names describe a pattern of four stickers, one on each corner. In the groups Pi and H, look at the top of all four
+        corners. In Sune, Anti-Sune, U and T, look at the top of the two back corners and at the front of the two front corners.
+        Find the stickers that have the same colour, and think of a line between them:
+      </p>
+      <figure className="rounded-xl border border-line bg-white p-4">
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4 wide:grid-cols-6">
+          {PATTERNS.map((id) => (
+            <div key={id} className="flex flex-col items-center text-center">
+              {puzzle && <CaseDiagram puzzle={puzzle} kase={CASE_BY_ID[id]} size={92} className="h-auto w-[76px] sm:w-[92px]" />}
+              <p className="mt-1.5 text-[0.84rem] font-medium">{CASE_BY_ID[id].name}</p>
+              <p className="text-[0.8rem] text-ink-3">{GROUP_BY_ID[CASE_BY_ID[id].group].name}</p>
+            </div>
+          ))}
+        </div>
+      </figure>
+      <p>
+        The names of the O cases say which corners must change places. The names of the L cases do not come from these patterns.
+      </p>
+      <p>
+        Many solvers recognise a case by its pattern. Start with the three stickers. After you see a case many times, you will
+        recognise its pattern too. You can see the lines for every case in <Link to="/cmll/cases">All 42 cases</Link>.
+      </p>
     </LessonPage>
   )
 }
