@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pdf": "npm run build && node build/pdf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

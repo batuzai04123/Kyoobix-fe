@@ -1,7 +1,7 @@
 import { Suspense, lazy, type ComponentType } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { Shell } from './app/Shell'
-import { ABOUT, TUTORIAL } from './app/curriculum'
+import { ABOUT, SHEET, TUTORIAL } from './app/curriculum'
 import { cleanPath } from './app/seo'
 import About from './pages/About'
 import Overview from './pages/Overview'
@@ -11,6 +11,7 @@ import { Cases } from './pages/cmll/Cases'
 import * as fb from './pages/fb/lessons'
 import * as lse from './pages/lse/lessons'
 import * as sb from './pages/sb/lessons'
+import Sheet from './pages/Sheet'
 import Tutorial from './pages/Tutorial'
 
 type LoadedLater = ComponentType & { load?: () => Promise<void> }
@@ -102,6 +103,7 @@ export function AppRoutes() {
         <Route index element={<Overview />} />
         <Route path={ABOUT.path} element={<About />} />
         <Route path={TUTORIAL.path} element={<Tutorial />} />
+        <Route path={SHEET.path} element={<Sheet />} />
         {Object.entries(PAGES).map(([path, Page]) => (
           <Route
             key={path}

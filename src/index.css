@@ -124,6 +124,14 @@
     border-radius: 5px;
     padding: 0.05em 0.42em 0.08em;
   }
+  .alg-long {
+    display: inline-block;
+    white-space: normal;
+    text-wrap: balance;
+    word-spacing: 0.12em;
+    line-height: 1.55;
+    padding: 0.08em 0.6em 0.1em;
+  }
   .mat .alg {
     background: var(--color-mat-2);
     border-color: var(--color-mat-line);

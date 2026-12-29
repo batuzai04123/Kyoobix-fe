@@ -160,6 +160,14 @@ export const TUTORIAL = {
   short: 'Tutorial on one page',
 }
 
+/** All algorithms on paper. "npm run pdf" makes the file. */
+export const SHEET = {
+  path: '/roux-algorithms',
+  title: 'Roux algorithms: printable PDF',
+  short: 'Algorithms to print',
+  file: '/kyoobix-roux-algorithms.pdf',
+}
+
 export function findPage(path: string) {
   return ALL_PAGES.find((p) => p.path === path)
 }

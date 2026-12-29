@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { SHEET } from '../../app/curriculum'
 import { LessonPage } from '../../app/Shell'
-import { Alg, Segmented } from '../../components/Bits'
-import { CornerDiagram } from '../../components/CornerDiagram'
+import { Moves, Segmented } from '../../components/Bits'
+import { CaseDiagram, CornerDiagram } from '../../components/CornerDiagram'
 import { CubeStage } from '../../components/CubeStage'
 import {
   CMLL_CASES,
@@ -12,13 +14,15 @@ import {
   caseCorners,
   caseSetup,
   caseTitle,
+  nameLinks,
+  nameReason,
   readRelations,
   stickerWords,
   type CmllCase,
   type CmllGroupId,
 } from '../../content/cmll'
 import { STEP_MASKS } from '../../cube/mask'
-import { parseAlg } from '../../cube/moves'
+import { moveFamily, parseAlg } from '../../cube/moves'
 import { STATUS_LABEL, useCaseStatus, type CaseStatus } from '../../lib/cmllProgress'
 import { usePuzzle } from '../../lib/usePuzzle'
 import { useSession } from '../../lib/useSession'
@@ -76,7 +80,7 @@ export function Cases() {
                   c.id === picked.id ? 'border-ink bg-paper' : 'border-line hover:border-ink'
                 }`}
               >
-                {puzzle && <CornerDiagram corners={caseCorners(puzzle, c.algs[0])} size={88} label={caseTitle(c)} />}
+                {puzzle && <CaseDiagram puzzle={puzzle} kase={c} size={88} />}
                 <span className="mt-2 flex items-center gap-1.5 text-center text-[0.84rem] leading-tight font-medium">
                   <span
                     className="size-2.5 shrink-0 rounded-[2px]"
@@ -98,24 +102,33 @@ export function Cases() {
       </div>
 
       <h2>All algorithms in one list</h2>
-      <p>Hold the cube as in the picture: green in front and yellow on top. The first algorithm of each case is the most used one.</p>
+      <p>
+        Hold the cube as in the picture: green in front and yellow on top. The lines join stickers of the same colour, and they
+        show <Link to="/cmll/recognition">where the names come from</Link>. The first algorithm of each case is the most
+        used one. A grey <span className="font-mono">U</span> turn at the start only brings the case to the correct side. You can also <Link to={SHEET.path}>print them or get the PDF</Link>.
+      </p>
       {CMLL_GROUPS.map((g) => (
         <section key={g.id} className="wide-block">
           <h3>{g.name}</h3>
           <ul className="mt-3 grid gap-2 !list-none !pl-0 wide:grid-cols-2">
             {CMLL_CASES.filter((c) => c.group === g.id).map((c) => (
-              <li key={c.id} className="!mt-0 flex items-center gap-4 rounded-lg border border-line bg-white p-3">
-                <span className="size-[72px] shrink-0">
-                  {puzzle && <CornerDiagram corners={caseCorners(puzzle, c.algs[0])} size={72} label={caseTitle(c)} />}
+              <li
+                key={c.id}
+                className="!mt-0 grid grid-cols-[72px_minmax(0,1fr)] content-center items-center gap-x-4 gap-y-2 rounded-lg border border-line bg-white p-3 sm:grid-cols-[88px_minmax(0,1fr)]"
+              >
+                <span className="aspect-square sm:row-span-2">
+                  {puzzle && <CaseDiagram puzzle={puzzle} kase={c} className="size-full" />}
                 </span>
-                <div className="min-w-0">
-                  <p className="text-[0.9rem] font-semibold">{caseTitle(c)}</p>
-                  {c.algs.map((alg) => (
-                    <p key={alg} className="mt-2.5 text-[0.9rem]">
-                      <Alg>{alg}</Alg>
-                    </p>
+                <p className="text-[0.95rem] font-semibold">{caseTitle(c)}</p>
+                {/* On a phone the algorithms get the full width, below the picture. */}
+                <ol className="!m-0 flex flex-col gap-1.5 !list-none !pl-0 max-sm:col-span-2 sm:col-start-2">
+                  {c.algs.map((alg, i) => (
+                    <li key={alg} className="!mt-0 flex items-baseline gap-2.5 rounded-md bg-paper px-2.5 py-1.5">
+                      <Rank n={i + 1} />
+                      <CaseAlg alg={alg} />
+                    </li>
                   ))}
-                </div>
+                </ol>
               </li>
             ))}
           </ul>
@@ -127,10 +140,30 @@ export function Cases() {
         <a href="https://speedcubedb.com/a/3x3/CMLL" target="_blank" rel="noreferrer">
           SpeedCubeDB
         </a>
-        . On that site, four names are used for two cases each. Here we number them 1 and 2. This app has checked that every
-        algorithm solves the corners and does not break the blocks.
+        . This app has checked that every algorithm solves the corners and does not break the blocks.
       </p>
     </LessonPage>
+  )
+}
+
+/** Number of an algorithm in its list. The first one is the most used. */
+const Rank = ({ n }: { n: number }) => (
+  <span
+    className={`grid size-5 shrink-0 place-items-center rounded-[5px] text-[0.72rem] font-semibold ${n === 1 ? 'bg-st-yellow text-ink' : 'bg-white text-ink-3'}`}
+  >
+    {n}
+  </span>
+)
+
+/** One algorithm on one line, or on two when it is long. The U turn that only lines the case up is grey. */
+function CaseAlg({ alg }: { alg: string }) {
+  const moves = parseAlg(alg)
+  const lineUp = moveFamily(moves[0]) === 'U' ? 1 : 0
+  return (
+    <span className="block font-mono text-[0.98rem] leading-normal font-semibold text-balance [word-spacing:0.12em]">
+      {lineUp > 0 && <span className="font-medium text-ink-3">{moves[0]} </span>}
+      <Moves moves={moves.slice(lineUp)} />
+    </span>
   )
 }
 
@@ -150,6 +183,7 @@ function CaseCard({
   const setup = useMemo(() => caseSetup(kase.algs[0]), [kase])
   const corners = puzzle ? caseCorners(puzzle, kase.algs[0]) : null
   const marks = RECOGNITION[kase.group]
+  const reason = corners && nameReason(kase, nameLinks(kase.group, corners))
   const answers = corners ? readRelations(kase.group, corners) : []
   return (
     <section className="demo-grid mt-4 overflow-clip rounded-xl border border-line bg-white wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -184,6 +218,14 @@ function CaseCard({
             options={(Object.keys(STATUS_LABEL) as CaseStatus[]).map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
           />
         </div>
+        {puzzle && reason && (
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="grid w-[144px] place-items-center">
+              <CaseDiagram puzzle={puzzle} kase={kase} size={120} />
+            </span>
+            <p className="min-w-0 flex-1 basis-56 text-[0.92rem] text-ink-2">{reason}</p>
+          </div>
+        )}
         {corners && (
           <div className="flex flex-wrap items-center gap-4">
             <CornerDiagram corners={corners} size={144} marks={marks} label="Stickers to compare" />
@@ -201,9 +243,10 @@ function CaseCard({
         )}
         <ul className="flex flex-col gap-1.5 !list-none !pl-0">
           {kase.algs.map((alg, i) => (
-            <li key={alg} className="!mt-0 flex items-center gap-3 rounded-lg border border-line px-3 py-2">
-              <span className="flex-1">
-                <Alg>{alg}</Alg>
+            <li key={alg} className="!mt-0 flex items-center gap-3 rounded-lg bg-paper px-3 py-2">
+              <Rank n={i + 1} />
+              <span className="min-w-0 flex-1">
+                <CaseAlg alg={alg} />
                 <span className="mt-0.5 block text-[0.78rem] text-ink-3">
                   {algLength(alg)} moves{i === 0 ? ', most used' : ''}
                 </span>

@@ -12,6 +12,7 @@ import {
   algFor,
   caseCorners,
   caseSetup,
+  nameLinks,
   randomView,
   readRelations,
   recognise,
@@ -100,6 +101,38 @@ describe('the 42 cases', () => {
     for (const c of CMLL_CASES) {
       const y = yellows(caseCorners(puzzle, c.algs[0]))
       expect(['ULF', 'UFR', 'URB', 'UBL'].map((p) => `${p}:${y[p]}`).join(' '), c.id).toBe(held[c.group])
+    }
+  })
+
+  it('the lines on the sheet show what the names say', () => {
+    const [bl, br, fl, fr] = ['UBL', 'URB', 'ULF', 'UFR']
+    const LINES: Record<string, string[]> = {
+      'Left bar': [bl + fl], 'Right bar': [br + fr], Column: [br + fr], Columns: [bl + fl, br + fr],
+      'Upper row': [bl + br], 'Top row': [bl + br], 'Bottom row': [fl + fr], Row: [fl + fr], Rows: [bl + br, fl + fr],
+      'Up slash': [br + fl], 'Down slash': [bl + fr], X: [bl + fr, br + fl],
+    }
+    for (const c of CMLL_CASES.filter((x) => x.group !== 'l' && x.group !== 'o')) {
+      const lines = nameLinks(c.group, caseCorners(puzzle, c.algs[0])).map(([a, b]) => a[0] + b[0])
+      expect(lines, c.id).toEqual(LINES[c.name])
+    }
+    for (const g of CMLL_GROUPS) {
+      const names = CMLL_CASES.filter((c) => c.group === g.id).map((c) => c.name)
+      expect(new Set(names).size, g.name).toBe(names.length)
+    }
+  })
+
+  it('the arrows on the sheet join the two corners that must change places', () => {
+    const PLACES = ['UFR', 'URB', 'UBL', 'ULF']
+    for (const c of CMLL_CASES.filter((x) => x.group === 'o')) {
+      const corners = caseCorners(puzzle, c.algs[0])
+      const [[[a], [b]]] = nameLinks('o', corners)
+      const solved = sig([0, 3, 6, 9])
+      expect(sig(corners), c.id).not.toBe(solved)
+      const place = (code: number) => PLACES[Math.floor(code / 3)]
+      const [i, j] = [a, b].map((p) => corners.findIndex((code) => place(code) === p))
+      const swapped = [...corners] as TopCorners
+      ;[swapped[i], swapped[j]] = [corners[j], corners[i]]
+      expect(sig(swapped), c.id).toBe(solved)
     }
   })
 

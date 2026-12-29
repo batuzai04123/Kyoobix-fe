@@ -1,0 +1,24 @@
+/* The algorithm sheet on paper: each .sheet is one page. It fits on A4 and on US Letter. */
+@page sheet {
+  size: A4;
+  margin: 10mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  .sheet {
+    page: sheet;
+    break-after: page;
+    break-inside: avoid;
+    min-height: 256mm;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    print-color-adjust: exact;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

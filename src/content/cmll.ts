@@ -106,6 +106,40 @@ export const RECOGNITION: Record<CmllGroupId, StickerAt[]> = {
   o: [['ULF', 'F'], ['UFR', 'F']],
 }
 
+/** Two stickers with a line between them. */
+export type Link = [StickerAt, StickerAt]
+
+/**
+ * Where a case's name comes from. Most names describe the stickers that have
+ * the same colour: a bar, a slash, an X. Read them on the top, or on the front
+ * where the top is yellow. The names of the O cases say which corners must
+ * change places. The names of the L cases do not come from a pattern.
+ */
+export function nameLinks(group: CmllGroupId, corners: TopCorners): Link[] {
+  if (group === 'l') return []
+  const stickers = cornerStickers(corners)
+  if (group === 'o') {
+    const sides: [Face, 'ULF' | 'UFR' | 'URB' | 'UBL', 'ULF' | 'UFR' | 'URB' | 'UBL'][] = [
+      ['L', 'UBL', 'ULF'], ['F', 'ULF', 'UFR'], ['R', 'UFR', 'URB'], ['B', 'URB', 'UBL'],
+    ]
+    const right = sides.findIndex(([face, a, b]) => stickers[a][face] === stickers[b][face])
+    // Two corners that are already right next to each other: the two on the other side must swap.
+    const [, a, b] = right < 0 ? (['U', 'UBL', 'UFR'] as const) : sides[(right + 2) % 4]
+    return [[[a, 'U'], [b, 'U']]]
+  }
+  const front: Face = group === 'pi' || group === 'h' ? 'U' : 'F'
+  const spots: StickerAt[] = [['UBL', 'U'], ['URB', 'U'], ['ULF', front], ['UFR', front]]
+  return spots.flatMap((a, i) => spots.slice(i + 1).filter((b) => stickers[a[0]][a[1]] === stickers[b[0]][b[1]]).map((b): Link => [a, b]))
+}
+
+/** The same in words, for one case. Null when the name has no picture. */
+export function nameReason(c: CmllCase, links: readonly Link[]): string | null {
+  if (!links.length) return null
+  if (c.group === 'o') return 'The arrow shows the two corners that must change places.'
+  const lines = links.length === 1 ? 'The line joins two stickers' : 'Each line joins two stickers'
+  return `${lines} of the same colour. That is why this case is called "${c.name}".`
+}
+
 export type Relation = 'same' | 'opposite' | 'neighbour'
 const OPPOSITE: Partial<Record<StickerColor, StickerColor>> = { green: 'blue', blue: 'green', red: 'orange', orange: 'red' }
 
@@ -127,7 +161,7 @@ export function readRelations(group: CmllGroupId, corners: TopCorners): Relation
 export const GROUP_BY_ID = Object.fromEntries(CMLL_GROUPS.map((g) => [g.id, g])) as Record<CmllGroupId, CmllGroup>
 export const CASE_BY_ID = Object.fromEntries(CMLL_CASES.map((c) => [c.id, c])) as Record<string, CmllCase>
 
-export const caseTitle = (c: CmllCase) => `${GROUP_BY_ID[c.group].name}, ${c.name.toLowerCase()}`
+export const caseTitle = (c: CmllCase) => `${GROUP_BY_ID[c.group].name}, ${c.name === 'X' ? 'X' : c.name.toLowerCase()}`
 
 /** Two-look method: seven sequences that turn every corner yellow-side up. */
 export const TWIST_ALGS: { group: CmllGroupId; alg: string; hold: string; note: string }[] = [

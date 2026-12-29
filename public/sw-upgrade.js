@@ -3,13 +3,16 @@
  * address of this one:
  * - Versions from before every page had its own address answer "/cmll/trainer"
  *   with a page that cannot load its files.
- * - Versions before the tutorial say that the tutorial does not exist.
+ * - Versions from before a page was added say that this page does not exist.
  * Someone with such a version who opens such a link gets this version at once.
  * Everyone else is asked first, as usual.
  */
-const NEW_PAGES = ['/roux-method-tutorial']
-/** This store exists as soon as a version that knows NEW_PAGES has been on. */
-const KNOWS_NEW_PAGES = 'knows-tutorial'
+
+/** Added pages. Each has a store that exists as soon as a version that knows the page has been on. */
+const NEW_PAGES = {
+  '/roux-method-tutorial': 'knows-tutorial',
+  '/roux-algorithms': 'knows-algorithms',
+}
 
 const openWindows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
 const pathOf = (client) => new URL(client.url).pathname.replace(/\/+$/, '') || '/'
@@ -27,8 +30,9 @@ async function hasFirstVersion() {
 async function findBroken() {
   if (await hasFirstVersion()) return (client) => pathOf(client) !== '/'
   // On a first visit there is no saved version, and the page came from the website itself.
-  if (self.registration.active && !(await caches.has(KNOWS_NEW_PAGES))) return (client) => NEW_PAGES.includes(pathOf(client))
-  return () => false
+  if (!self.registration.active) return () => false
+  const known = await caches.keys()
+  return (client) => pathOf(client) in NEW_PAGES && !known.includes(NEW_PAGES[pathOf(client)])
 }
 
 let broken = null
@@ -47,7 +51,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      await caches.open(KNOWS_NEW_PAGES)
+      for (const store of Object.values(NEW_PAGES)) await caches.open(store)
       if (!broken) return
       await self.clients.claim()
       // Not awaited: a page can only load again once this worker is active.

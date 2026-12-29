@@ -6,6 +6,8 @@
  * an algorithm lines the case up from the angle it is shown at. Every
  * algorithm is checked by cmll.test.ts: it must solve the four corners and
  * leave both blocks standing.
+ *
+ * Saved progress uses the ids, so an id stays the same when a name changes.
  */
 
 export type CmllGroupId = 'o' | 's' | 'as' | 'l' | 'u' | 't' | 'pi' | 'h'
@@ -41,23 +43,23 @@ export const CMLL_CASES: CmllCase[] = [
   { id: "u-up-slash", group: 'u', name: "Up slash", algs: ["U2 R2 D R' U2 R D' R' U2 R'", "U2 R r D r' U2 r D' r' U2 R'", "F R' F' U2 R U R U' R' U R' U R"] },
   { id: "u-down-slash", group: 'u', name: "Down slash", algs: ["R2 D' R U2 R' D R U2 R", "R' F R U R' F R U F U2 F'", "U2 L2 D' L U2 L' D L U2 L"] },
   { id: "u-bottom-row", group: 'u', name: "Bottom row", algs: ["R' U' R U' R' U2 R2 U R' U R U2 R'", "U' R2 F2 r U r' F R2 U2 r' U' r", "R2 F U' F U F2 R2 U' R' F R"] },
-  { id: "u-rows-1", group: 'u', name: "Rows 1", algs: ["U' F R2 D R' U R D' R2 U' F'", "F U R2 D R' U' R D' R2 F'", "U' R' U' R F R2 D' R U R' D R2 U' F'"] },
-  { id: "u-rows-2", group: 'u', name: "Rows 2", algs: ["U2 r U' r' U r' D' r U' r' D r", "F R U' R' U R U R' U R U' R' F'", "r' U r' D' r U r' D r U' r"] },
+  { id: "u-rows-1", group: 'u', name: "Rows", algs: ["U' F R2 D R' U R D' R2 U' F'", "F U R2 D R' U' R D' R2 F'", "U' R' U' R F R2 D' R U R' D R2 U' F'"] },
+  { id: "u-rows-2", group: 'u', name: "X", algs: ["U2 r U' r' U r' D' r U' r' D r", "F R U' R' U R U R' U R U' R' F'", "r' U r' D' r U r' D r U' r"] },
   { id: "u-upper-row", group: 'u', name: "Upper row", algs: ["U' F R U R' U' F'", "U F U R U' R' F'", "U' F U' R' U R U F' R' U2 R"] },
   { id: "t-left-bar", group: 't', name: "Left bar", algs: ["U' R U R' U' R' F R F'", "U' r U R' U' r' F R F'"] },
   { id: "t-right-bar", group: 't', name: "Right bar", algs: ["U L' U' L U L F' L' F", "U r' F' r U r U' r' F", "U' F R U' R' U R U R' F'"] },
   { id: "t-rows", group: 't', name: "Rows", algs: ["R U2 R' U' R U' R2 U2 R U R' U R", "F R' F R2 U' R' U' R U R' F2", "r' U r U2 R2 F' r U' r' F2 R2"] },
-  { id: "t-bottom-row-1", group: 't', name: "Bottom row 1", algs: ["r' U r U2 R2 F R F' R", "R U R2 F R F' U r U r'", "U2 r U' r' U' F R' F' R2 U' R'"] },
-  { id: "t-bottom-row-2", group: 't', name: "Bottom row 2", algs: ["r' D' r U r' D r U' r U r'", "U R' D R U' R U R' U R' D' R", "U2 F R U R' U' R U' R' U' R U R' F'"] },
+  { id: "t-bottom-row-1", group: 't', name: "Bottom row", algs: ["r' U r U2 R2 F R F' R", "R U R2 F R F' U r U r'", "U2 r U' r' U' F R' F' R2 U' R'"] },
+  { id: "t-bottom-row-2", group: 't', name: "Top row", algs: ["r' D' r U r' D r U' r U r'", "U R' D R U' R U R' U R' D' R", "U2 F R U R' U' R U' R' U' R U R' F'"] },
   { id: "t-columns", group: 't', name: "Columns", algs: ["U2 r U' r2 D' r U2 r' D r2 U r'", "U2 r2 D' r U r' D r2 U' r' U' r", "R' U R2 D r' U2 r D' R2 U' R"] },
   { id: "pi-right-bar", group: 'pi', name: "Right bar", algs: ["F R U R' U' R U R' U' F'", "r' U r2 U' r2 U' r2 U r'", "U2 F U R U' R' U R U' R' F'"] },
-  { id: "pi-down-slash-1", group: 'pi', name: "Down slash 1", algs: ["U F R' F' R U2 R U' R' U R U2 R'", "U F U R U' R2 F' R U2 R U2 R'", "U M F R' F' r U2 R U' R' U R U2 R'"] },
-  { id: "pi-down-slash-2", group: 'pi', name: "Down slash 2", algs: ["R' F2 D R2 U' R2 D' F2 R", "U' R' F R U F U' R U R' U' F'", "r' F2 D R2 U' R2 D' F2 r"] },
+  { id: "pi-down-slash-1", group: 'pi', name: "Down slash", algs: ["U F R' F' R U2 R U' R' U R U2 R'", "U F U R U' R2 F' R U2 R U2 R'", "U M F R' F' r U2 R U' R' U R U2 R'"] },
+  { id: "pi-down-slash-2", group: 'pi', name: "X", algs: ["R' F2 D R2 U' R2 D' F2 R", "U' R' F R U F U' R U R' U' F'", "r' F2 D R2 U' R2 D' F2 r"] },
   { id: "pi-up-slash", group: 'pi', name: "Up slash", algs: ["R U2 R' U' R U R' U2 R' F R F'", "R U2 R' U2 R' F R2 U R' U' F'", "R U2 R' U' R U R' U2 r' F R F' M'"] },
   { id: "pi-columns", group: 'pi', name: "Columns", algs: ["U' r U' r2 D' r U r' D r2 U r'", "U2 R' F R F' r U' r' U' R U' R'", "U2 R' F R F' r U' R' U' R U' r'"] },
   { id: "pi-left-bar", group: 'pi', name: "Left bar", algs: ["U' R' U' R' F R F' R U' R' U2 R", "R' F' U' F U' R U R' U R", "U2 R U R' U R U' B U' B' R'"] },
   { id: "h-columns", group: 'h', name: "Columns", algs: ["U R U R' U R U' R' U R U2 R'", "R U2 R' U' R U R' U' R U' R'", "r U' r' U' r U r' U r U r'"] },
   { id: "h-rows", group: 'h', name: "Rows", algs: ["F R U R' U' R U R' U' R U R' U' F'", "F U R U' R' U R U' R' U R U' R' F'", "F U' R2 D R' U2 R D' R2 U F'"] },
-  { id: "h-column-1", group: 'h', name: "Column 1", algs: ["R' F2 D R2 U R2 D' F2 R", "U R U2 R2 F R F' U2 R' F R F'", "U' F R U R' U' R U' R' U R U R' F'"] },
-  { id: "h-column-2", group: 'h', name: "Column 2", algs: ["U2 r U' r2 D' r U' r' D r2 U r'", "U' R U R' U R U r' F R' F' r", "U' R U R' U R U L' U R' U' L"] },
+  { id: "h-column-1", group: 'h', name: "Column", algs: ["R' F2 D R2 U R2 D' F2 R", "U R U2 R2 F R F' U2 R' F R F'", "U' F R U R' U' R U' R' U R U R' F'"] },
+  { id: "h-column-2", group: 'h', name: "Row", algs: ["U2 r U' r2 D' r U' r' D r2 U r'", "U' R U R' U R U r' F R' F' r", "U' R U R' U R U L' U R' U' L"] },
 ]

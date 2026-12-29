@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
-import { ABOUT, SECTIONS, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
+import { ABOUT, SECTIONS, SHEET, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
 import { pageTitle } from './seo'
 import { VisitNotice } from './VisitNotice'
 
@@ -111,7 +111,7 @@ export function Shell() {
 
   return (
     <div className="min-h-svh wide:grid wide:grid-cols-[17rem_minmax(0,1fr)]">
-      <header className="sticky top-0 z-30 flex h-(--bar) items-center justify-between border-b border-line bg-paper pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] wide:hidden">
+      <header className="sticky top-0 z-30 flex print:hidden h-(--bar) items-center justify-between border-b border-line bg-paper pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] wide:hidden">
         <Link to="/" className="flex items-center gap-2.5 font-semibold">
           <Mark /> Kyoobix
         </Link>
@@ -124,7 +124,7 @@ export function Shell() {
         aria-label="Contents"
         className={`${
           open ? 'block' : 'hidden'
-        } overflow-y-auto overscroll-contain bg-paper px-3 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] max-wide:fixed max-wide:inset-x-0 max-wide:top-(--bar) max-wide:bottom-0 max-wide:z-30 max-wide:pl-[max(0.75rem,env(safe-area-inset-left))] wide:sticky wide:top-0 wide:block wide:h-screen wide:border-r wide:border-line wide:py-7`}
+        } print:hidden overflow-y-auto overscroll-contain bg-paper px-3 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] max-wide:fixed max-wide:inset-x-0 max-wide:top-(--bar) max-wide:bottom-0 max-wide:z-30 max-wide:pl-[max(0.75rem,env(safe-area-inset-left))] wide:sticky wide:top-0 wide:block wide:h-screen wide:border-r wide:border-line wide:py-7`}
       >
         <Link to="/" className="mb-7 hidden items-center gap-3 px-3 wide:flex" onClick={() => setOpen(false)}>
           <Mark />
@@ -135,25 +135,19 @@ export function Shell() {
         </Link>
         <div className="flex flex-col gap-6">
           <div>
-            <NavLink
-              to="/"
-              end
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
-              }
-            >
-              Overview
-            </NavLink>
-            <NavLink
-              to={TUTORIAL.path}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
-              }
-            >
-              {TUTORIAL.short}
-            </NavLink>
+            {[{ path: '/', short: 'Overview' }, TUTORIAL, SHEET].map((p) => (
+              <NavLink
+                key={p.path}
+                to={p.path}
+                end
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
+                }
+              >
+                {p.short}
+              </NavLink>
+            ))}
           </div>
           <div className="wide:hidden">
             <p className="mb-2 px-3 text-[0.8rem] font-semibold text-ink-3">Trainers</p>
@@ -175,7 +169,7 @@ export function Shell() {
         </div>
       </nav>
 
-      <main className="min-w-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-12 wide:py-12">
+      <main className="min-w-0 print:!p-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-12 wide:py-12">
         <Outlet />
         <VisitNotice />
       </main>

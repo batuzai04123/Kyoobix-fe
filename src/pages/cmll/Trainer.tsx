@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alg, Segmented } from '../../components/Bits'
-import { CornerDiagram } from '../../components/CornerDiagram'
+import { CaseDiagram, CornerDiagram } from '../../components/CornerDiagram'
 import { CubeStage } from '../../components/CubeStage'
 import {
   BigNumber,
@@ -417,7 +417,7 @@ export default function Trainer() {
                             : 'border-line enabled:hover:border-ink'
                       }`}
                     >
-                      <CornerDiagram corners={caseCorners(puzzle, c.algs[0])} size={80} label={c.name} />
+                      <CaseDiagram puzzle={puzzle} kase={c} size={80} label={c.name} />
                       <span className="mt-1">{c.name}</span>
                     </button>
                   ))}

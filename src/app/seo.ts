@@ -2,7 +2,7 @@
  * What search engines and shared links show for each page. The build writes
  * it into the HTML of every page; in the browser only the title is updated.
  */
-import { ABOUT, TUTORIAL, findPage } from './curriculum'
+import { ABOUT, SHEET, TUTORIAL, findPage } from './curriculum'
 
 export const SITE = 'https://kyoobix.app'
 const NAME = 'Kyoobix'
@@ -21,6 +21,11 @@ const HOME: Words = {
 }
 
 export const PAGE_WORDS: Record<string, Words> = {
+  [SHEET.path]: {
+    title: 'Roux algorithms PDF: CMLL and LSE cheat sheet',
+    description:
+      'Free PDF to print with the Roux method algorithms: 2-look CMLL for beginners, all 42 CMLL cases and the last six edges. Four pages with pictures.',
+  },
   [TUTORIAL.path]: {
     title: 'Roux method tutorial: solve the Rubik’s Cube in 4 steps',
     description:
