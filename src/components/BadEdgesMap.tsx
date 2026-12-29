@@ -4,7 +4,7 @@ import { EdgeCube } from './EdgeCube'
 
 /** Every row has the same height, so that the lines meet the middle of each one. The sizes are in index.css (.edge-map). */
 const ROW = 'beside:h-(--row)'
-const CUBE = 'h-(--cube) aspect-[54/71] shrink-0'
+const CUBE = 'h-(--cube) aspect-[54/62] shrink-0'
 
 const Title = ({ children }: { children: ReactNode }) => (
   <p className="mb-1.5 text-center text-[0.92rem] font-semibold print:text-[10pt]">{children}</p>

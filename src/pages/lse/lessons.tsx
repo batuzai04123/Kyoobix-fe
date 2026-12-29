@@ -212,8 +212,9 @@ export function Orienting() {
       <p>
         In an arrow, three edges on top are bad, and one edge on the bottom is bad. The three bad edges on top look like the
         point of an arrow. The good edge is at the opposite side. Turn the top until the{' '}
-        <strong>arrow points to the bad edge on the bottom</strong>. If that edge is at the bottom-front, the arrow must point to
-        the front. If it is at the bottom-back, the arrow must point to the back. Then do these moves:
+        <strong>arrow points to the bad edge on the bottom</strong>. You only need to look at the bottom-front edge. If it is
+        bad, the arrow must point to the front. If it is good, the bad one is at the back, so the arrow must point to the back.
+        Then do these moves:
       </p>
       <ul>
         <li>
@@ -236,8 +237,8 @@ export function Orienting() {
       <figure className="overflow-hidden rounded-xl border border-line bg-white px-3 py-5 sm:px-5">
         <BadEdgesMap />
         <figcaption className="mx-auto mt-5 max-w-[60ch] border-t border-line pt-3 text-[0.88rem] text-ink-2">
-          The bad edges are pink. You look at the front and the right side of the cube. The bottom-back edge is hidden there, so
-          when it is bad, it is a pink tile below the cube.
+          The bad edges are pink. You do not need to check the edge at the bottom-back. The five edges that you can see are always
+          enough to find your picture.
         </figcaption>
       </figure>
       <p>

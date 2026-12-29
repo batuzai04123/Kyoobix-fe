@@ -134,17 +134,17 @@
   }
   /* The map of bad edges: the height of a cube and of a row. */
   .edge-map {
-    --cube: 4.9rem;
+    --cube: 4.3rem;
   }
   @media (width >= 48rem) {
     .edge-map {
-      --cube: 5.6rem;
-      --row: 6.9rem;
+      --cube: 5.1rem;
+      --row: 6.5rem;
     }
   }
   @media print {
     .edge-map {
-      --cube: 27mm;
+      --cube: 25mm;
       --row: 32mm;
     }
   }

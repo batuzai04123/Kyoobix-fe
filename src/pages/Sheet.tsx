@@ -191,8 +191,7 @@ export default function Sheet() {
         <Heading>Last six edges: solve the arrow</Heading>
         <Note>
           First, turn <M>M</M> until yellow or white is on top. An edge is bad when its yellow or white side does not face up or
-          down. Bad edges are pink in the pictures. You look at the front and the right side of the cube, so the tile below it is
-          the hidden edge at the bottom-back. Turn the top until you see one of these two arrows. Page 4 shows the other
+          down. Bad edges are pink in the pictures. Turn the top until you see one of these two arrows. Page 4 shows the other
           patterns, and page 5 shows the rest of this step.
         </Note>
         <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
@@ -203,7 +202,7 @@ export default function Sheet() {
               alg={c.alg}
               picture={<EdgeCube bad={c.bad} className={picture} label={c.look} />}
             >
-              {c.bad.includes('DF') ? 'The bad edge on the bottom is at the front.' : 'The bad edge on the bottom is at the back.'}
+              {c.bad.includes('DF') ? 'The bottom-front edge is bad too.' : 'The bottom-front edge is good.'}
             </Case>
           ))}
         </ul>
@@ -236,15 +235,15 @@ export default function Sheet() {
           </li>
           <li>
             Find the bad edges. An edge is bad when its yellow or white side does not face up or down. In the pictures, bad edges
-            are pink. You cannot see the bottom-back edge from the front, so when it is bad, it is a tile below the cube.
+            are pink.
           </li>
           <li>Turn the top layer until your cube looks like a picture. Do the moves next to it, and follow the line.</li>
           <li>Turn the top layer again until your cube looks like a picture there, and do those moves.</li>
         </ol>
         <BadEdgesMap />
         <p className="mt-6 text-[0.92rem] text-ink-2 print:mt-[8mm] print:text-[9pt]">
-          <strong className="text-ink">Tip:</strong> the number of bad edges is always even. Count the four edges on top and the one
-          at the bottom-front. If the number is odd, the hidden edge at the bottom-back is bad too.
+          <strong className="text-ink">Tip:</strong> you do not need to check the edge at the bottom-back. The five edges that you
+          can see from the front are always enough to find your picture.
         </p>
       </Paper>
 

@@ -35,6 +35,8 @@ describe('the map of bad edges', () => {
     const all = [...ARROWS, ...TO_ARROW.flatMap((g) => g.cases), ALL_SIX].flatMap((p) => [...new Set(turned(from(p)))])
     expect(new Set(all).size).toBe(all.length)
     expect(all.length).toBe(2 ** 5 - 1)
+    // The pictures leave out the edge that the reader cannot see, and they are still all different.
+    expect(new Set(all.map((n) => n.replace('DB', '').trim())).size).toBe(all.length)
   })
 
   it('leads from each picture to an arrow', () => {
