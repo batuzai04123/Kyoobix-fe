@@ -1,9 +1,11 @@
 {
-  "src/pages/Sheet.tsx": "74e460c09da2c7b9a23b901292d33e5cb04eb8eaa11fdefad5095d70697ba92f",
+  "src/pages/Sheet.tsx": "c82c2ca8b397dee858d7f712f777961c339b4c10bb07327f7bf76902d4dad827",
   "src/components/CornerDiagram.tsx": "e1e45e62b505a324fe33874f52d5eff2b5a0268a7468df8a9d5c8d297db85669",
   "src/components/EdgeDiagram.tsx": "109e431414af482b502357aa387dcdc5d64a26beaacb619694ee0d05d7480d9e",
-  "src/components/EdgeCube.tsx": "0fcd12ec2036bdc244d8a6a5bc054d7a1aaa69c9bc194d66b982b7479a9232e5",
+  "src/components/EdgeCube.tsx": "388a5db90c5e2a7a1192c7f9b14ecf3b4d993dd934ce8aa40bd32e5ce5a75dcb",
+  "src/components/IsoCube.tsx": "93dabb86a76e9848e2bd0cea37cf6a7be26a20892355231b2ba36d9d7fd5a396",
   "src/components/BadEdgesMap.tsx": "36efca3074bc0188ba4fc74571b3cc30b29e6c15dd3538f3093b69f4c8059b53",
+  "src/cube/isoView.ts": "833ca9fccc4f9cae05ad253aa568cc75d5b92be164fb161b126b4fb7762ea7a3",
   "src/content/cmll.ts": "faabb434f0c18eed11c390c1ba820c9a5df417271c0ef056331f1c40981aa2d6",
   "src/content/cmllCases.ts": "ff1d34270e1b4aee226441f1b1ed57885a7587272ede66c414fc9587ad2a89a7",
   "src/content/sheetLse.ts": "0cda4fc855a4371b740167409db282ba9cda0cd00d2d9e90a4dd00302c20f111",

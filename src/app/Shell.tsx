@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStored } from '../lib/storage'
 import { InstallApp, UpdateNotice } from './AppInstall'
-import { ABOUT, SECTIONS, SHEET, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
+import { ABOUT, METHODS_PAGE, SECTIONS, SHEET, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
 import { pageTitle } from './seo'
 import { VisitNotice } from './VisitNotice'
 
@@ -135,7 +135,7 @@ export function Shell() {
         </Link>
         <div className="flex flex-col gap-6">
           <div>
-            {[{ path: '/', short: 'Overview' }, TUTORIAL, SHEET].map((p) => (
+            {[{ path: '/', short: 'Overview' }, TUTORIAL, SHEET, METHODS_PAGE].map((p) => (
               <NavLink
                 key={p.path}
                 to={p.path}

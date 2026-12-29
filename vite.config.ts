@@ -81,6 +81,7 @@ const pwa = VitePWA({
     // Parts of cubing.js for other puzzles, and letters this app does not use. They still load when online.
     globIgnores: [
       'share-*.png',
+      'pictures/**',
       'sw-upgrade.js',
       '**/{twips*,*4x4x4*,*megaminx*,*kilominx*,*master_tetraminx*,*fto*,*unofficial*,*side-events*}',
       '**/*-{cyrillic,cyrillic-ext,greek,vietnamese,arabic,hebrew}-*.woff2',

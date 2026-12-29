@@ -2,7 +2,7 @@
  * What search engines and shared links show for each page. The build writes
  * it into the HTML of every page; in the browser only the title is updated.
  */
-import { ABOUT, SHEET, TUTORIAL, findPage } from './curriculum'
+import { ABOUT, METHODS_PAGE, SHEET, TUTORIAL, findPage } from './curriculum'
 
 export const SITE = 'https://kyoobix.app'
 const NAME = 'Kyoobix'
@@ -30,6 +30,11 @@ export const PAGE_WORDS: Record<string, Words> = {
     title: 'Roux method tutorial: solve the Rubik’s Cube in 4 steps',
     description:
       'Learn the Roux method step by step on one page. A free beginner tutorial with a full example solve on a 3D cube and all nine algorithms.',
+  },
+  [METHODS_PAGE.path]: {
+    title: 'Rubik’s Cube methods: CFOP vs Roux vs ZZ vs Petrus',
+    description:
+      'Compare the best-known 3x3 methods: the beginner method, CFOP, Roux, ZZ and Petrus. See the steps, moves and algorithms, and which one is easiest.',
   },
   '/basics/what-is-roux': {
     title: 'What is the Roux method? The four steps',
@@ -245,11 +250,28 @@ export function fromOldAddress(hash: string): string | null {
   return ALL_PATHS.find((p) => p === wanted) ?? null
 }
 
+interface SharePicture {
+  file: string
+  /** What is in the picture, for people who cannot see it. */
+  alt: string
+}
+
 /**
- * The picture that shows when somebody shares a link. Other websites keep their
- * own copy of it, so a changed picture needs a new file name.
+ * The pictures that show when somebody shares a link. Other websites keep their
+ * own copy of them, so a changed picture needs a new file name. "npm run share"
+ * makes them, except the first one.
  */
-export const SHARE_PICTURE = 'share-2.png'
+const MAIN_PICTURE: SharePicture = {
+  file: 'share-2.png',
+  alt: 'A cube with both blocks and the top corners solved, and the words: Learn the Roux method',
+}
+const OWN_PICTURES: Record<string, SharePicture> = {
+  [TUTORIAL.path]: { file: 'share-tutorial-1.png', alt: 'The cube after each of the four steps, and the words: Roux method tutorial' },
+  [SHEET.path]: { file: 'share-algorithms-1.png', alt: 'A page of the algorithm sheet, and the words: Roux algorithms to print' },
+  [METHODS_PAGE.path]: { file: 'share-methods-1.png', alt: 'Four half-solved cubes, and the words: Roux, CFOP, ZZ or Petrus?' },
+  '/cmll/cases': { file: 'share-cmll-1.png', alt: 'Nine pictures of top corners, and the words: All 42 CMLL cases' },
+}
+export const SHARE_PICTURES = [MAIN_PICTURE, ...Object.values(OWN_PICTURES)].map((p) => p.file)
 
 /** The text in the browser tab, in bookmarks and in search results. */
 export function pageTitle(path: string): string {
@@ -305,6 +327,7 @@ export function headFor(path: string): string {
   if (!words) return `<title>${title}</title>\n    <meta name="robots" content="noindex" />`
   const description = escape(words.description)
   const url = path === '/' ? `${SITE}/` : SITE + path
+  const picture = OWN_PICTURES[path] ?? MAIN_PICTURE
   return [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
@@ -314,10 +337,10 @@ export function headFor(path: string): string {
     `<meta property="og:title" content="${escape(words.title)}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE}/${SHARE_PICTURE}" />`,
+    `<meta property="og:image" content="${SITE}/${picture.file}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="A cube with both blocks and the top corners solved, and the words: Learn the Roux method" />`,
+    `<meta property="og:image:alt" content="${escape(picture.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     ...facts(path, words).map((f) => `<script type="application/ld+json">${JSON.stringify(f).replace(/</g, '\\u003c')}</script>`),
   ].join('\n    ')

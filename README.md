@@ -28,7 +28,8 @@ Then open the address Vite prints (by default http://localhost:5173).
 | `npm run preview` | Serve the built site |
 | `npx vitest run` | Run the tests |
 | `npm run lint` | Lint |
-| `npm run pdf` | Build, then make the PDF of the algorithm sheet again (needs Chrome). A test tells you when this is necessary |
+| `npm run pdf` | Build, then make the PDF and the pictures of the algorithm sheet again (needs Chrome). A test tells you when this is necessary |
+| `npm run share` | Build, then make the pictures for shared links again (needs Chrome) |
 
 The build writes one HTML file per page, with its text, title and description inside, so search engines and link previews
 can read every page. `dist/` must be served from the root of a domain, by a server that answers `/cmll/trainer` with

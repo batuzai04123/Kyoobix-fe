@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { TrainerLinks, useDonePages } from '../app/Shell'
-import { ABOUT, SECTIONS, TUTORIAL } from '../app/curriculum'
+import { ABOUT, METHODS_PAGE, SECTIONS, TUTORIAL } from '../app/curriculum'
 import { StepsCube } from '../components/widgets'
 
 export default function Overview() {
@@ -30,6 +30,13 @@ export default function Overview() {
             Watch a full solve
           </Link>
         </div>
+        <p className="mt-4 text-[0.95rem] text-ink-2">
+          Are you still choosing a method?{' '}
+          <Link to={METHODS_PAGE.path} className="underline decoration-line underline-offset-3 hover:decoration-ink">
+            Compare Roux with CFOP, ZZ and others
+          </Link>
+          .
+        </p>
       </header>
 
       <section className="mt-10">

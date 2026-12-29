@@ -3,14 +3,15 @@
   "private": true,
   "license": "MIT",
   "author": "Nat M",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "pdf": "npm run build && node build/pdf.mjs"
+    "pdf": "npm run build && node build/pdf.mjs",
+    "share": "npm run build && node build/share.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

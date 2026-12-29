@@ -9,7 +9,7 @@ interface Server {
   headFor: (path: string) => string
   renderPage: (path: string) => Promise<string>
   sitemap: () => string
-  SHARE_PICTURE: string
+  SHARE_PICTURES: string[]
 }
 
 /**
@@ -54,7 +54,8 @@ export function prerender(): Plugin {
         const server = (await import(`${pathToFileURL(join(temp, 'entry-server.js')).href}?${Date.now()}`)) as Server
         // Fetch the main font at once, so that the text does not jump when it arrives.
         const font = (await readdir(join(out, 'assets'))).find((f) => /^rubik-latin-wght-normal-.*\.woff2$/.test(f))
-        if (!(await readdir(out)).includes(server.SHARE_PICTURE)) throw new Error(`${server.SHARE_PICTURE} is missing from the build`)
+        const files = await readdir(out)
+        for (const picture of server.SHARE_PICTURES) if (!files.includes(picture)) throw new Error(`${picture} is missing from the build`)
         if (!font) throw new Error('The main font is missing from the build')
         const template = (await readFile(join(out, 'index.html'), 'utf8')).replace(
           '<!-- /head -->',

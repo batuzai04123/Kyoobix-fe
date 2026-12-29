@@ -168,6 +168,13 @@ export const SHEET = {
   file: '/kyoobix-roux-algorithms.pdf',
 }
 
+/** For people who are still choosing a method. */
+export const METHODS_PAGE = {
+  path: '/rubiks-cube-methods',
+  title: 'Rubik’s Cube methods: which one is for you?',
+  short: 'Compare methods',
+}
+
 export function findPage(path: string) {
   return ALL_PAGES.find((p) => p.path === path)
 }

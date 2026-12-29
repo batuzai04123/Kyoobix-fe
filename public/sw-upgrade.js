@@ -12,6 +12,7 @@
 const NEW_PAGES = {
   '/roux-method-tutorial': 'knows-tutorial',
   '/roux-algorithms': 'knows-algorithms',
+  '/rubiks-cube-methods': 'knows-methods',
 }
 
 const openWindows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
