@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { METHODS_PAGE, SHEET, TUTORIAL } from '../app/curriculum'
 import { LessonPage } from '../app/Shell'
 import { Alg, Callout, Key } from '../components/Bits'
 import { NotationPlayground, StepsCube } from '../components/widgets'
@@ -52,6 +53,10 @@ export function WhatIsRoux() {
         With Roux, you can hold the cube the same way for almost the whole solve. At the end, you do many quick <Alg>M</Alg> and{' '}
         <Alg>U</Alg> turns.
       </p>
+      <p>
+        Do you want to see a full solve now? The <Link to={TUTORIAL.path}>Roux method tutorial</Link> shows the whole method on one
+        page, from the scramble to the last move.
+      </p>
 
       <Callout title="Why the First Block is so important">
         <p>
@@ -88,7 +93,8 @@ export function WhyRoux() {
       <h2>Less to memorise</h2>
       <p>
         You solve both blocks and most of the last six edges by understanding them. You memorise algorithms only for the corners:
-        nine at the start, and 42 for the full method. Full CFOP needs 78.
+        nine at the start, and 42 for the full method. Full CFOP needs 78. All the algorithms for Roux fit on{' '}
+        <Link to={SHEET.path}>five pages that you can print</Link>.
       </p>
 
       <h2>It is easier to find the next piece</h2>
@@ -243,6 +249,10 @@ export function RouxVsCfop() {
         If you already use CFOP, some of your skills will help you. You know how to turn <Alg>R</Alg> and <Alg>U</Alg> quickly, and
         you know how to make pairs. You may also know some of the corner algorithms. But you have to change two habits: do not solve
         the whole bottom layer first, and do not turn the whole cube when a piece is at the back.
+      </p>
+      <p>
+        Roux and CFOP are not the only methods. You can also{' '}
+        <Link to={METHODS_PAGE.path}>compare them with ZZ, Petrus and the beginner method</Link>.
       </p>
     </LessonPage>
   )

@@ -8,6 +8,7 @@ import { EdgeDiagram, SliceDiagram } from '../components/EdgeDiagram'
 import { ARROWS } from '../content/badEdges'
 import { CASE_BY_ID, CMLL_CASES, GROUP_BY_ID, PLACE_ALGS, TWIST_ALGS, caseCorners, type CmllGroupId } from '../content/cmll'
 import { SHEET_SIDES, SHEET_SLICE, sheetState } from '../content/sheetLse'
+import PICTURES from '../content/sheetPictures.json'
 import type { LseState } from '../cube/lse'
 import type { Puzzle } from '../cube/puzzle'
 import { usePuzzle } from '../lib/usePuzzle'
@@ -102,7 +103,14 @@ const Note = ({ children }: { children: ReactNode }) => (
   <p className="mb-3 text-[0.84rem] text-ink-2 print:mb-1.5 print:text-[8pt] print:leading-snug">{children}</p>
 )
 
-/** All algorithms on paper. "npm run pdf" makes the PDF file from this page. */
+/** Files that people can keep on a phone. "npm run pdf" makes them from the pages above. */
+const TO_SAVE = [
+  { ...PICTURES.beginner, name: 'For beginners', alt: 'Roux method algorithms for beginners: 2-look CMLL and the arrow for the last six edges' },
+  { ...PICTURES.cmll, name: 'All 42 CMLL cases', alt: 'CMLL algorithms: pictures of all 42 cases with one algorithm for each' },
+  { ...PICTURES.edges, name: 'Bad edges (EO)', alt: 'Map of all patterns of bad edges in the last six edges of the Roux method, with the moves that fix them' },
+]
+
+/** All algorithms on paper. "npm run pdf" makes the files from this page. */
 export default function Sheet() {
   const puzzle = usePuzzle()
   return (
@@ -122,6 +130,9 @@ export default function Sheet() {
           <button type="button" className="btn" disabled={!puzzle} onClick={() => window.print()}>
             Print this page
           </button>
+          <a href="#pictures" className="btn">
+            Save as pictures
+          </a>
         </div>
         <div className="prose mt-6">
           <ul>
@@ -145,134 +156,154 @@ export default function Sheet() {
         </div>
       </div>
 
-      <Paper n={1} title="Roux algorithms for beginners">
-        <p className="mt-3 text-[0.92rem] print:mt-2 print:text-[9pt]">
-          <strong>Hold the cube with yellow on top, green in front and red on the left.</strong> The pictures show the top of the
-          cube from above, with the front at the bottom of the picture.
-        </p>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.84rem] print:mt-2 print:text-[8pt]">
-          {TURNS.map(([moves, what]) => (
-            <div key={moves} className="contents">
-              <dt className="font-mono font-semibold whitespace-pre">{moves}</dt>
-              <dd className="text-ink-2">{what}</dd>
-            </div>
+      {/* The last sheet must be the last child here: see sheet.css. */}
+      <div>
+        <Paper n={1} title="Roux algorithms for beginners">
+          <p className="mt-3 text-[0.92rem] print:mt-2 print:text-[9pt]">
+            <strong>Hold the cube with yellow on top, green in front and red on the left.</strong> The pictures show the top of the
+            cube from above, with the front at the bottom of the picture.
+          </p>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.84rem] print:mt-2 print:text-[8pt]">
+            {TURNS.map(([moves, what]) => (
+              <div key={moves} className="contents">
+                <dt className="font-mono font-semibold whitespace-pre">{moves}</dt>
+                <dd className="text-ink-2">{what}</dd>
+              </div>
+            ))}
+          </dl>
+          <Heading>2-look CMLL, first look: bring yellow to the top of all four corners</Heading>
+          <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2 print:gap-y-2">
+            {TWIST_ALGS.map((t) => (
+              <Case
+                key={t.group}
+                name={GROUP_BY_ID[t.group].name}
+                alg={t.alg}
+                picture={
+                  puzzle && (
+                    <CornerDiagram corners={caseCorners(puzzle, t.alg)} yellowOnly className={picture} label={GROUP_BY_ID[t.group].name} />
+                  )
+                }
+              >
+                {t.hold}
+              </Case>
+            ))}
+          </ul>
+          <Heading>2-look CMLL, second look: move the corners to their places</Heading>
+          <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
+            {PLACE_ALGS.map((p) => (
+              <Case
+                key={p.id}
+                name={p.name}
+                alg={p.alg}
+                picture={puzzle && <CaseDiagram puzzle={puzzle} kase={CASE_BY_ID[`o-${p.id}`]} className={picture} label={p.name} />}
+              >
+                {p.look}
+              </Case>
+            ))}
+          </ul>
+          <Heading>Last six edges: solve the arrow</Heading>
+          <Note>
+            First, turn <M>M</M> until yellow or white is on top. An edge is bad when its yellow or white side does not face up or
+            down. Bad edges are pink in the pictures. Turn the top until you see one of these two arrows.{' '}
+            <span className="other-pages">Page 4 shows the other patterns, and page 5 shows the rest of this step.</span>
+          </Note>
+          <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
+            {ARROWS.map((c) => (
+              <Case
+                key={c.alg}
+                name={c.name}
+                alg={c.alg}
+                picture={<EdgeCube bad={c.bad} className={picture} label={c.look} />}
+              >
+                {c.bad.includes('DF') ? 'The bottom-front edge is bad too.' : 'The bottom-front edge is good.'}
+              </Case>
+            ))}
+          </ul>
+        </Paper>
+
+        <Paper n={2} title="All CMLL algorithms (1 of 2)">
+          <p className="mt-3 text-[0.84rem] text-ink-2 print:mt-2 print:text-[8pt] print:leading-snug">
+            The lines join stickers of the same colour, and they show where the names come from. A bar is on one side, a slash goes
+            from corner to corner, and an X is two slashes. The L cases have no lines, because their names do not come from these
+            patterns.
+          </p>
+          {(['s', 'as', 'l', 'u'] as const).map((g) => (
+            <CornerCases key={g} puzzle={puzzle} group={g} />
           ))}
-        </dl>
-        <Heading>2-look CMLL, first look: bring yellow to the top of all four corners</Heading>
-        <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2 print:gap-y-2">
-          {TWIST_ALGS.map((t) => (
-            <Case
-              key={t.group}
-              name={GROUP_BY_ID[t.group].name}
-              alg={t.alg}
-              picture={
-                puzzle && (
-                  <CornerDiagram corners={caseCorners(puzzle, t.alg)} yellowOnly className={picture} label={GROUP_BY_ID[t.group].name} />
-                )
-              }
-            >
-              {t.hold}
-            </Case>
+        </Paper>
+
+        <Paper n={3} title="All CMLL algorithms (2 of 2)">
+          {(['t', 'pi', 'h', 'o'] as const).map((g) => (
+            <CornerCases key={g} puzzle={puzzle} group={g} />
+          ))}
+          <p className="mt-4 text-[0.76rem] text-ink-3 print:text-[7.5pt]">
+            In the O cases, the arrow shows the two corners that must change places. Case names and algorithms: SpeedCubeDB. A <span className="font-mono">U</span> turn at the start brings the case to the correct side.
+          </p>
+        </Paper>
+
+        <Paper n={4} title="Last six edges, part 1: fix the bad edges (EO, or 4a)">
+          <ol className="mt-3 mb-6 list-decimal space-y-1 pl-5 text-[0.92rem] text-ink-2 print:mt-2 print:mb-[8mm] print:text-[9pt]">
+            <li>
+              Turn <M>M</M> until yellow or white is on top.
+            </li>
+            <li>
+              Find the bad edges. An edge is bad when its yellow or white side does not face up or down. In the pictures, bad edges
+              are pink.
+            </li>
+            <li>Turn the top layer until your cube looks like a picture. Do the moves next to it, and follow the line.</li>
+            <li>Turn the top layer again until your cube looks like a picture there, and do those moves.</li>
+          </ol>
+          <BadEdgesMap />
+          <p className="mt-6 text-[0.92rem] text-ink-2 print:mt-[8mm] print:text-[9pt]">
+            <strong className="text-ink">Tip:</strong> you do not need to check the edge at the bottom-back. The five edges that you
+            can see from the front are always enough to find your picture.
+          </p>
+        </Paper>
+
+        <Paper n={5} title="Last six edges, parts 2 and 3">
+          <Heading>Part 2: the left and right edges (4b)</Heading>
+          <Note>
+            These pictures show the top layer from above. The single squares are the bottom edges: the back one is at the top of the
+            picture, and the front one is at the bottom. Turn the top layer until the two corners with red are on the left. The red
+            square is the yellow-red edge, and the orange square is the yellow-orange edge. If one of them is on the left or right, and the other one is at the front or
+            back of the top layer, do <M>M2</M> first and look again.
+          </Note>
+          <Tiles
+            puzzle={puzzle}
+            algs={SHEET_SIDES}
+            picture={(s, alg) => (
+              <EdgeDiagram state={s} className="h-full" label={`Yellow-red and yellow-orange edges, solved with ${alg}`} />
+            )}
+          />
+          <Heading>Part 3: the middle slice (4c)</Heading>
+          <Note>
+            Turn the top layer until the corners are correct. If white is on top, do <M>M2</M> first. The pictures show only the
+            middle slice, seen from the right side of the cube, so the front is on the left. The arrows show where each edge must go.
+          </Note>
+          <Tiles
+            puzzle={puzzle}
+            algs={SHEET_SLICE}
+            picture={(s, alg) => <SliceDiagram state={s} className="h-full" label={`Middle slice, solved with ${alg}`} />}
+          />
+        </Paper>
+      </div>
+
+      <section className="mt-12 print:hidden">
+        <h2 id="pictures" className="scroll-mt-20 text-[1.5rem] font-semibold">
+          Save the algorithms as pictures
+        </h2>
+        <p className="mt-2 text-ink-2">Open a picture, and save it on your phone or computer. You can share it too.</p>
+        <ul className="mt-5 grid items-start gap-5 sm:grid-cols-3">
+          {TO_SAVE.map(({ src, width, height, name, alt }) => (
+            <li key={src}>
+              <a href={src} target="_blank" rel="noreferrer" className="block">
+                <img src={src} width={width} height={height} alt={alt} loading="lazy" className="h-auto w-full rounded-xl border border-line bg-white" />
+                <span className="mt-2 block font-medium underline decoration-line underline-offset-3">{name}</span>
+              </a>
+            </li>
           ))}
         </ul>
-        <Heading>2-look CMLL, second look: move the corners to their places</Heading>
-        <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
-          {PLACE_ALGS.map((p) => (
-            <Case
-              key={p.id}
-              name={p.name}
-              alg={p.alg}
-              picture={puzzle && <CaseDiagram puzzle={puzzle} kase={CASE_BY_ID[`o-${p.id}`]} className={picture} label={p.name} />}
-            >
-              {p.look}
-            </Case>
-          ))}
-        </ul>
-        <Heading>Last six edges: solve the arrow</Heading>
-        <Note>
-          First, turn <M>M</M> until yellow or white is on top. An edge is bad when its yellow or white side does not face up or
-          down. Bad edges are pink in the pictures. Turn the top until you see one of these two arrows. Page 4 shows the other
-          patterns, and page 5 shows the rest of this step.
-        </Note>
-        <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
-          {ARROWS.map((c) => (
-            <Case
-              key={c.alg}
-              name={c.name}
-              alg={c.alg}
-              picture={<EdgeCube bad={c.bad} className={picture} label={c.look} />}
-            >
-              {c.bad.includes('DF') ? 'The bottom-front edge is bad too.' : 'The bottom-front edge is good.'}
-            </Case>
-          ))}
-        </ul>
-      </Paper>
-
-      <Paper n={2} title="All CMLL algorithms (1 of 2)">
-        <p className="mt-3 text-[0.84rem] text-ink-2 print:mt-2 print:text-[8pt] print:leading-snug">
-          The lines join stickers of the same colour, and they show where the names come from. A bar is on one side, a slash goes
-          from corner to corner, and an X is two slashes. The L cases have no lines, because their names do not come from these
-          patterns.
-        </p>
-        {(['s', 'as', 'l', 'u'] as const).map((g) => (
-          <CornerCases key={g} puzzle={puzzle} group={g} />
-        ))}
-      </Paper>
-
-      <Paper n={3} title="All CMLL algorithms (2 of 2)">
-        {(['t', 'pi', 'h', 'o'] as const).map((g) => (
-          <CornerCases key={g} puzzle={puzzle} group={g} />
-        ))}
-        <p className="mt-4 text-[0.76rem] text-ink-3 print:text-[7.5pt]">
-          In the O cases, the arrow shows the two corners that must change places. Case names and algorithms: SpeedCubeDB. A <span className="font-mono">U</span> turn at the start brings the case to the correct side.
-        </p>
-      </Paper>
-
-      <Paper n={4} title="Last six edges, part 1: fix the bad edges (EO, or 4a)">
-        <ol className="mt-3 mb-6 list-decimal space-y-1 pl-5 text-[0.92rem] text-ink-2 print:mt-2 print:mb-[8mm] print:text-[9pt]">
-          <li>
-            Turn <M>M</M> until yellow or white is on top.
-          </li>
-          <li>
-            Find the bad edges. An edge is bad when its yellow or white side does not face up or down. In the pictures, bad edges
-            are pink.
-          </li>
-          <li>Turn the top layer until your cube looks like a picture. Do the moves next to it, and follow the line.</li>
-          <li>Turn the top layer again until your cube looks like a picture there, and do those moves.</li>
-        </ol>
-        <BadEdgesMap />
-        <p className="mt-6 text-[0.92rem] text-ink-2 print:mt-[8mm] print:text-[9pt]">
-          <strong className="text-ink">Tip:</strong> you do not need to check the edge at the bottom-back. The five edges that you
-          can see from the front are always enough to find your picture.
-        </p>
-      </Paper>
-
-      <Paper n={5} title="Last six edges, parts 2 and 3">
-        <Heading>Part 2: the left and right edges (4b)</Heading>
-        <Note>
-          These pictures show the top layer from above. The single squares are the bottom edges: the back one is at the top of the
-          picture, and the front one is at the bottom. Turn the top layer until the two corners with red are on the left. The red
-          square is the yellow-red edge, and the orange square is the yellow-orange edge. If one of them is on the left or right, and the other one is at the front or
-          back of the top layer, do <M>M2</M> first and look again.
-        </Note>
-        <Tiles
-          puzzle={puzzle}
-          algs={SHEET_SIDES}
-          picture={(s, alg) => (
-            <EdgeDiagram state={s} className="h-full" label={`Yellow-red and yellow-orange edges, solved with ${alg}`} />
-          )}
-        />
-        <Heading>Part 3: the middle slice (4c)</Heading>
-        <Note>
-          Turn the top layer until the corners are correct. If white is on top, do <M>M2</M> first. The pictures show only the
-          middle slice, seen from the right side of the cube, so the front is on the left. The arrows show where each edge must go.
-        </Note>
-        <Tiles
-          puzzle={puzzle}
-          algs={SHEET_SLICE}
-          picture={(s, alg) => <SliceDiagram state={s} className="h-full" label={`Middle slice, solved with ${alg}`} />}
-        />
-      </Paper>
+      </section>
     </article>
   )
 }

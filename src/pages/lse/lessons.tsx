@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { SHEET } from '../../app/curriculum'
 import { LessonPage } from '../../app/Shell'
 import { AlgDemo } from '../../components/AlgDemo'
 import { BadEdgesMap } from '../../components/BadEdgesMap'
@@ -243,7 +244,8 @@ export function Orienting() {
       </figure>
       <p>
         So you do not need to memorise eleven different solutions. Learn the arrow, and then learn the four ways to make one. The
-        moves <Alg>M' U M'</Alg> are in the map three times, so start with them.
+        moves <Alg>M' U M'</Alg> are in the map three times, so start with them. You can also{' '}
+        <Link to={SHEET.path}>print this map or save it as a picture</Link>.
       </p>
 
       <h2>See each case on the cube</h2>
@@ -386,6 +388,10 @@ export function LastFour() {
         Sometimes you do not need the last <Alg>U2</Alg>. You can do it at the start, or join it with the turn that puts the top
         in position. The <Link to="/last-six-edges/trainer">trainer</Link> shows all the shortest solutions, so you can find
         these there.
+      </p>
+      <p>
+        Pictures of the cases for this part and for the left and right edges are on the last page of the{' '}
+        <Link to={SHEET.path}>algorithm sheet</Link>.
       </p>
     </LessonPage>
   )

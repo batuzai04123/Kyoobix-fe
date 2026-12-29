@@ -1,0 +1,17 @@
+{
+  "beginner": {
+    "src": "/pictures/roux-algorithms-for-beginners.png",
+    "width": 1290,
+    "height": 1809
+  },
+  "cmll": {
+    "src": "/pictures/cmll-algorithms.png",
+    "width": 1740,
+    "height": 2820
+  },
+  "edges": {
+    "src": "/pictures/roux-bad-edges-eo.png",
+    "width": 1350,
+    "height": 1323
+  }
+}

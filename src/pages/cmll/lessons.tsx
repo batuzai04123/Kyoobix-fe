@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { SHEET } from '../../app/curriculum'
 import { LessonPage } from '../../app/Shell'
 import { Alg, Callout } from '../../components/Bits'
 import { CaseGallery } from '../../components/CaseGallery'
@@ -295,6 +296,13 @@ export function TwoLookPlace() {
         You can look for the matching side while you do the last two or three turns of the twist algorithm. You already know
         these turns, so you do not have to watch them.
       </p>
+
+      <h2>All nine on one page</h2>
+      <p>
+        Now you have seen all nine algorithms for two looks. They are together on the first page of the{' '}
+        <Link to={SHEET.path}>algorithm sheet</Link>. Print it, or save it as a picture on your phone, and keep it next to you when
+        you practise.
+      </p>
     </LessonPage>
   )
 }
@@ -445,6 +453,10 @@ export function Memory() {
       <p>
         The trainer shows you the cases that you missed more often. Practise for ten minutes a day. Mark a case as "Known" when
         you solved it from memory on three different days.
+      </p>
+      <p>
+        Some people like to learn from paper. You can <Link to={SHEET.path}>print all 42 cases</Link> and mark the ones that you
+        know.
       </p>
 
       <Callout tone="warn">
