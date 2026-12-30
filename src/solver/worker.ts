@@ -12,7 +12,9 @@ import {
   buildRouteTables,
   depthHistogram,
   distanceOf,
+  finishAfter,
   randomCoordAtDepth,
+  randomCoordToPrepare,
   randomCoordWith,
   randomSolutionOfLength,
   solveBlock,
@@ -58,9 +60,17 @@ async function handle(req: SolverRequest): Promise<unknown> {
       const t = need()
       return req.coords.map((c) => distanceOf(t, c))
     }
+    case 'finishes': {
+      const t = need()
+      return req.coords.map((c) => finishAfter(t, c, req.after))
+    }
     case 'randomCase': {
       const t = need()
-      const coord = req.home ? randomCoordWith(t, req.home) : randomCoordAtDepth(t, req.depth ?? pickRealisticDepth(t))
+      const coord = req.prepare
+        ? randomCoordToPrepare(t)
+        : req.home
+          ? randomCoordWith(t, req.home)
+          : randomCoordAtDepth(t, req.depth ?? pickRealisticDepth(t))
       const distance = distanceOf(t, coord)
       let path: string[] | null = null
       for (const extra of [req.pad, req.pad + 1, req.pad - 1, 0]) {

@@ -453,6 +453,39 @@ export function Frameworks() {
       <AlgDemo {...demo.FRAME_ONE_SLICE} />
       <AlgDemo {...demo.FRAME_THREE_DROPS} />
 
+      <h2>Before you make the square, look at the last two pieces</h2>
+      <p>
+        Many people make the square first, and only then look for the last two pieces. But the turn that makes the square
+        can also move those two pieces. One extra turn before it can make the end much easier.
+      </p>
+      <p>When your square needs only one more turn, stop and ask three questions:</p>
+      <ol>
+        <li>
+          <strong>Which turn makes the square?</strong>
+        </li>
+        <li>
+          <strong>Which layers can I turn before that, without moving the pieces of the square?</strong> Often they are the
+          right layer and the top layer.
+        </li>
+        <li>
+          <strong>Can one of these layers move my last two pieces?</strong> If not, make the square right away. If yes,
+          think about each turn, for example <Alg>R</Alg>, <Alg>R'</Alg> and <Alg>R2</Alg>. Where do the two pieces go?
+          And where are they after you make the square?
+        </li>
+      </ol>
+      <AlgDemo {...demo.PREPARE_BACK_PAIR} />
+      <p>
+        In this example, <Alg>D</Alg> alone also makes the square. But then you need four more moves:{' '}
+        <Alg>R B2 U' B</Alg>. With <Alg>R'</Alg> first, you need only two more: <Alg>R B'</Alg>.
+      </p>
+      <Callout title="Does an extra turn always help?">
+        <p>
+          No. We tested all 420 positions where <Alg>D</Alg> makes the front square. In 64 of them (15%), one turn of the
+          right or top layer before it makes the block shorter. In the other positions, it does not save moves. So look for
+          it, but if you do not see it in a few seconds, make the square.
+        </p>
+      </Callout>
+
       <h2>How to practise</h2>
       <ol>
         <li>
@@ -467,6 +500,10 @@ export function Frameworks() {
         <li>
           While you practise, say which group you see: "a square and a pair", "two pairs" or "edges in the middle slice".
           This helps you find the same positions in a full scramble.
+        </li>
+        <li>
+          Choose <strong>Prepare the last pair</strong>. In every position there, one turn before the square makes the end
+          shorter. Find that turn before you make the square.
         </li>
         <li>
           When you reach these goals, spend more time on full scrambles. Go back to the 3-move and 4-move levels when you

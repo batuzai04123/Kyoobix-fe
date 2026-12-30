@@ -5,7 +5,8 @@ export type SolverRequest =
   | { id: number; type: 'init'; block: BlockId }
   | { id: number; type: 'analyze'; coord: number; slack: number; limit: number }
   | { id: number; type: 'distances'; coords: number[] }
-  | { id: number; type: 'randomCase'; depth: number | null; pad: number; home?: PieceId[] }
+  | { id: number; type: 'randomCase'; depth: number | null; pad: number; home?: PieceId[]; prepare?: boolean }
+  | { id: number; type: 'finishes'; coords: number[]; after: string }
   | { id: number; type: 'plusEdge'; coord: number; edge: number; limit: number }
 
 export interface SolverReply {

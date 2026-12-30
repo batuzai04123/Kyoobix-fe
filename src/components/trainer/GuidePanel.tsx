@@ -5,6 +5,7 @@ import type { RatedStart } from '../../cube/starts'
 import type { Guide } from '../../lib/useGuide'
 import { Alg, Piece } from '../Bits'
 import { Panel } from './Layout'
+import { LookAheadBox } from './LookAheadBox'
 
 /**
  * One solution, all of it in sight: every step with its moves and what they
@@ -96,6 +97,7 @@ export function GuidePanel({
   }
 
   const current = steps[step]
+  const look = guide.looks.find((l) => l.step === step)
   const total = steps.reduce((n, s) => n + s.turns.length, 0)
   const rest = steps.flatMap((s) => s.turns.map((t) => t.move)).slice(made)
   /** When half of a turn like R2 is made, only the other half is left. */
@@ -182,6 +184,7 @@ export function GuidePanel({
                     </li>
                   ))}
                 </ol>
+                {look && <LookAheadBox key={look.at} look={look} />}
               </div>
             )}
           </li>

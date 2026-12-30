@@ -53,6 +53,10 @@ Six reading pages.
   random positions this gives 7.3 moves on average; the shortest solutions average 6.8 (`src/cube/starts.ts`).
 - "Show me the solution": all steps in one list, each with its moves and a short reason. The current step explains every
   turn, with its pieces lit and arrows on the cube, and one button plays it. Works from any position and for any listed solution.
+- Looking ahead: a turn that its own step does not need is explained by the later pieces it prepares. Before a square is
+  finished, the guide compares the layers that can be turned first and what each one leaves (`src/cube/lookahead.ts`).
+  After a solve that was longer than needed, it shows the join where another first turn would have saved the most.
+- "Prepare the last pair": positions where one turn before the square is the shortest way.
 - "Show the next move" for a single hint.
 - Solutions: every shortest one, the ones a move longer, and the step-by-step route from the lessons, each cut into
   explained chunks and playable on the cube.

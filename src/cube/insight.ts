@@ -39,6 +39,8 @@ export interface GuideTurn {
   pieces: PieceId[]
   /** True when it parts two pieces that sat joined; they have to meet again later. */
   splits: boolean
+  /** True when this step works without it: the turn is there for pieces of a later step. */
+  ahead: boolean
   /** One arrow per part that rides along. */
   arrows: Travel[]
 }
@@ -58,6 +60,8 @@ export interface GuideStep {
   parts: GuidePart[]
   /** Finished earlier and not part of this step; it has to stay in one piece. */
   built: GuidePart[]
+  /** Pieces that are not part of this step and were not in place before it. */
+  later: PieceId[]
   /** The whole step in one or two short sentences. */
   summary: string
   /** How many joins happen on its last turn. */
@@ -152,9 +156,9 @@ export function explain(
       return { from: locatePiece(s, PIECE[lead(part)]).position, move }
     })
 
-  return times.map((end, index) => {
+  /** What each step brings together, before any words are put to it. */
+  const outline = times.map((end, index) => {
     const at = index === 0 ? 0 : times[index - 1]
-    const s0 = states[at]
     const before = partsAt(at)
     const built = partsAt(end)
       .map((whole) => ({ whole, parts: before.filter((p) => p.every((id) => whole.includes(id))) }))
@@ -163,13 +167,30 @@ export function explain(
     const joining = built.length > 0
     const wholes = joining ? built.map((b) => b.whole) : goingHome
     const parts = joining ? built.flatMap((b) => b.parts) : goingHome
-    const focus = wholes.flat()
+    return { at, end, before, built, goingHome, joining, wholes, parts, focus: wholes.flat() }
+  })
+  const rides = (s: BlockState, move: string, part: PieceId[]) => carries(s, move, part[0])
+  /** A turn that moves nothing its own step needs. It gets pieces ready for a later step. */
+  const isAhead = (i: number) => {
+    const o = outline.find((x) => i < x.end)
+    return o !== undefined && i < o.end - 1 && !o.parts.some((p) => rides(states[i], moves[i], p))
+  }
+  /** What such turns are good for: the next thing that is made with the pieces they move. */
+  const target = (index: number, parts: PieceId[][]) => {
+    const ids = parts.flat()
+    const next = outline.slice(index + 1).find((o) => o.focus.some((id) => ids.includes(id)))
+    const whole = next?.joining ? next.wholes.find((w) => w.some((id) => ids.includes(id))) : undefined
+    return whole && whole.length < def.pieces.length && BLOCK_CHUNKS[block].some((c) => same(c.pieces, whole)) ? the(whole) : names(parts)
+  }
+
+  return outline.map(({ at, end, before, built, goingHome, joining, wholes, parts, focus }, index) => {
+    const s0 = states[at]
     const finished = before.filter((p) => (p.length > 1 || homeTime[p[0]] <= at) && !p.some((id) => focus.includes(id)))
     const last = moves[end - 1]
     const sEnd = states[end - 1]
-    const rides = (s: BlockState, move: string, part: PieceId[]) => carries(s, move, part[0])
     const endsHome = wholes.every((w) => w.every((id) => homeTime[id] <= end))
-    const setups = end - at - 1
+    const later = def.pieces.map((p) => p.id).filter((id) => !focus.includes(id) && homeTime[id] > at)
+    const otherParts = before.filter((p) => !p.some((id) => focus.includes(id)))
 
     /* ---- the step in short ---- */
     const goal = joining
@@ -177,11 +198,16 @@ export function explain(
         ? 'Finish the block'
         : `Make ${names(built.map((b) => b.whole))}`
       : `Put ${names(goingHome)} in place`
-    const early = moves.slice(at, end - 1)
-    const ready =
-      setups === 0
-        ? ''
-        : `${setups > 2 ? `The first ${setups} turns` : list([...early])} ${setups === 1 ? 'gets' : 'get'} the pieces ready. Then `
+    const early = moves.slice(at, end - 1).map((move, k) => ({ move, i: at + k, ahead: isAhead(at + k) }))
+    const needed = early.filter((t) => !t.ahead).map((t) => t.move)
+    const extra = early.filter((t) => t.ahead)
+    const helped = otherParts.filter((p) => extra.some((t) => rides(states[t.i], t.move, p)))
+    const clauses = [
+      needed.length > 0 &&
+        `${needed.length > 2 && extra.length === 0 ? `The first ${needed.length} turns` : list(needed)} ${needed.length === 1 ? 'gets' : 'get'} the pieces ready`,
+      helped.length > 0 && `${list(extra.map((t) => t.move))} ${extra.length === 1 ? 'prepares' : 'prepare'} ${target(index, helped)}`,
+    ].filter((x) => x !== false)
+    const ready = clauses.length === 0 ? '' : `${clauses.join(', and ')}. Then `
     const joins = built.map((b) => {
       const goes = b.parts.filter((p) => rides(sEnd, last, p))
       const stays = b.parts.filter((p) => !rides(sEnd, last, p))
@@ -196,8 +222,25 @@ export function explain(
       const next = states[i + 1]
       const isLast = i === end - 1
       const moved = parts.filter((p) => rides(s, move, p))
-      const others = before.filter((p) => !p.some((id) => focus.includes(id)) && rides(s, move, p))
+      const others = otherParts.filter((p) => rides(s, move, p))
+      const ahead = isAhead(i)
       const trip = (p: PieceId[]) => `${cap(the(p))} goes from the ${spot(s, lead(p))} to the ${spot(next, lead(p))}`
+      const still = (p: PieceId[], a: BlockState, b: BlockState) => p.every((id) => codeOf(a, id) === codeOf(b, id))
+      /** A piece that was moved out of the way in an earlier step, and now comes back. */
+      const comesBack = (p: PieceId[]) => {
+        for (let j = at - 1; j >= 0; j--) {
+          if (isAhead(j) && rides(states[j], moves[j], p) && still(p, states[j], next)) {
+            return ` Now ${the(p)} is back where it was before ${moves[j]} in step ${outline.findIndex((o) => j < o.end) + 1}.`
+          }
+        }
+        return ''
+      }
+      /** What a turn made ahead of time does for a piece, seen from the turn that ends this step. */
+      const prepares = (p: PieceId[]) => {
+        if (!still(p, next, sEnd)) return ''
+        if (rides(next, last, p)) return ` Then ${last} brings it to the ${spot(states[end], lead(p))}.`
+        return rides(s, last, p) ? ` Now ${last} will not move it.` : ''
+      }
       /** What the trip of one part is good for, seen from the turn that joins or places it. */
       const purpose = (p: PieceId[]) => {
         const inBefore = rides(s, last, p)
@@ -218,14 +261,17 @@ export function explain(
             const stays = b.parts.filter((p) => !rides(s, move, p))
             return b.parts
               .filter((p) => rides(s, move, p))
-              .map((p) => `${trip(p)}. It joins ${names(stays)}, which ${stays.length > 1 ? 'stay' : 'stays'} still.`)
+              .map((p) => `${trip(p)}. It joins ${names(stays)}, which ${stays.length > 1 ? 'stay' : 'stays'} still.${comesBack(p)}`)
           })
           .join(' ')
         if (endsHome) why += ' All of these pieces are now in place.'
       } else if (isLast) {
         why = `${moved.map(trip).join('. ')}. ${moved.length > 1 ? 'They are' : 'It is'} now in place.`
-      } else if (moved.length === 0) {
-        why = 'This turn gets other pieces ready.'
+      } else if (ahead) {
+        why =
+          others.length === 0
+            ? 'This turn does not move any piece of the block.'
+            : `This turn is not for ${names(wholes)}. It prepares ${target(index, others)}. ${others.map((p) => `${trip(p)}.${prepares(p)}`).join(' ')}`
       } else {
         why = `${moved.map((p) => trip(p) + purpose(p)).join('. ')}.`
         const together = built.some((b) => b.parts.every((p) => moved.includes(p)))
@@ -233,7 +279,7 @@ export function explain(
       }
 
       let also = ''
-      if (others.length > 0) {
+      if (others.length > 0 && !ahead) {
         const placed = others.filter((p) => p.every((id) => features[i + 1].solved[id]))
         const taken = others.filter((p) => !placed.includes(p) && p.every((id) => features[i].solved[id]))
         const rest = others.filter((p) => !placed.includes(p) && !taken.includes(p))
@@ -248,7 +294,7 @@ export function explain(
               }),
             )}`,
         ].filter((x) => x !== false)
-        also = notes.map((note, k) => `${k > 0 ? 'It also' : moved.length > 0 ? 'This turn also' : 'It'} ${note}.`).join(' ')
+        also = notes.map((note, k) => `${k > 0 ? 'It also' : 'This turn also'} ${note}.`).join(' ')
       }
       const parted = links.filter(
         ({ pair: [a, b] }) =>
@@ -258,7 +304,7 @@ export function explain(
         why += ` It also separates ${names(pair.map((id) => [id]))}. They were already joined, and they will join again in step ${times.findIndex((t) => t >= time) + 1}.`
       }
       const shown = moved.length ? moved : others
-      return { move, why, also, splits: parted.length > 0, pieces: [...new Set([...focus, ...(moved.length ? [] : others.flat())])], arrows: arrowsFor(s, move, shown) }
+      return { move, why, also, splits: parted.length > 0, ahead, pieces: [...new Set([...focus, ...(moved.length ? [] : others.flat())])], arrows: arrowsFor(s, move, shown) }
     })
 
     return {
@@ -267,6 +313,7 @@ export function explain(
       pieces: focus,
       parts: parts.map((p) => ({ pieces: p, name: partName(block, p), where: partWhere(s0, features[at], p) })),
       built: finished.map((p) => ({ pieces: p, name: partName(block, p), where: partWhere(s0, features[at], p) })),
+      later,
       summary,
       joins: built.length,
       turns,
@@ -289,7 +336,7 @@ export function easiestToSee(
   const shortest = Math.min(...solutions.map((m) => m.length))
   for (const moves of solutions) {
     const steps = explain(puzzle, start, moves, block)
-    const idle = steps.flatMap((s) => s.turns.filter((t) => !t.pieces.every((id) => s.pieces.includes(id)))).length
+    const idle = steps.flatMap((s) => s.turns.filter((t) => t.ahead)).length
     const setups = steps.reduce((sum, s) => sum + (s.turns.length - 1) ** 2, 0)
     // Two joins on one turn are elegant, but hard to find.
     const twins = steps.filter((s) => s.joins > 1).length
