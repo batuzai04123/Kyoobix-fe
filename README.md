@@ -1,5 +1,7 @@
 # Kyoobix
 
+[![A cube with both Roux blocks and the top corners solved, and the words: Learn the Roux method. Free lessons and trainers, with a cube that you can turn.](public/share-2.png)](https://kyoobix.app)
+
 **Open the app: [kyoobix.app](https://kyoobix.app)**
 
 Kyoobix is a free Roux trainer: a self-study course for the Roux method of solving the Rubik's cube, with a cube you can
@@ -7,6 +9,10 @@ turn in the browser. The method is taught one step at a time, from the first tur
 
 The cube is always held the same way: **yellow on top, green in front, red on the left.** Pieces that do not matter
 for the step being taught are grey.
+
+![A lesson in the app. The cube makes four turns, R' D R B', and finishes the First Block. Next to it, each turn has a short reason.](docs/pictures/lesson-player.gif)
+
+*From the lesson [Use fewer moves](https://kyoobix.app/first-block/frameworks): every turn has a reason, and you can play it on the cube.*
 
 ## Run it
 
