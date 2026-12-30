@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BLOCKS, PIECE, applyCodeMove, blockCoord, blockStateFromCoord, type BlockId, type PieceId } from '../../cube/block'
-import { BLOCK_FAMILIES, type BlockSolution } from '../../cube/blockSolver'
+import { BLOCK_FAMILIES, SOLVER_MOVES, type BlockSolution } from '../../cube/blockSolver'
 import { readFeatures } from '../../cube/features'
 import { easiestToSee, explain, type Travel } from '../../cube/insight'
+import { lookAhead, preparedFirst, saving, type LookAhead } from '../../cube/lookahead'
 import { MASK_LABEL, blockMask, buildMask, FB_NAMES, type MaskMode } from '../../cube/mask'
 import { parseAlg } from '../../cube/moves'
 import { tidy } from '../../cube/readAlg'
@@ -34,6 +35,7 @@ import {
   TrainerPage,
 } from './Layout'
 import { GuidePanel } from './GuidePanel'
+import { LookBack } from './LookAheadBox'
 import { ScrambleHistory } from './ScrambleHistory'
 import { Solutions } from './Solutions'
 import {
@@ -85,7 +87,9 @@ function kindLabel(kind: string): string {
         ? 'last pair, front'
         : level === 'backPair'
           ? 'last pair, back'
-          : 'like a real scramble'
+          : level === 'prepare'
+            ? 'prepare the last pair'
+            : 'like a real scramble'
   return scramble === 'full' ? `${what}, whole cube` : what
 }
 
@@ -182,7 +186,8 @@ export function BlockTrainer({ block }: { block: BlockId }) {
         scramble = await randomFullScramble()
       } else {
         const drill = level === 'frontPair' || level === 'backPair' ? SQUARE[level] : undefined
-        const picked = await solver.randomCase(typeof level === 'number' ? level : null, drill)
+        const picked =
+          level === 'prepare' ? await solver.caseToPrepare() : await solver.randomCase(typeof level === 'number' ? level : null, drill)
         scramble =
           scrambleStyle === 'full' ? await fullScrambleFor(puzzle, blockStateFromCoord(picked.coord), block) : picked.scramble
       }
@@ -291,7 +296,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const guided = block === 'fb' && !plusGoal
   const touch = useTouch()
   const [pairLit, setPairLit] = useState<PieceId[] | null>(null)
-  const { guide, begin, stop } = useGuide({ puzzle, block, state, moves })
+  const { guide, begin, stop } = useGuide({ puzzle, block, state, moves, finishes: solver.finishes })
   useEffect(() => {
     closeGuide.current = stop
   }, [stop])
@@ -329,8 +334,14 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       const together = [...step.parts, ...step.built].some((p) => first.pieces.every((x) => p.pieces.includes(x)))
       return first.turns === 0 ? together : step.turns.length === first.turns && first.pieces.every((x) => step.pieces.includes(x))
     })
-    const best = easiestToSee(puzzle, state, fitting.length > 0 ? fitting : routes, block)
-    if (best && id === request.current) begin({ solution: best, start: state, from: moves, starts, follows: fitting.length > 0, choosing })
+    // This level is about one thing, so its guide shows a solution that does it.
+    const prepared =
+      level === 'prepare'
+        ? (await solver.analyze(coordNow, 0, 60)).solutions.map((s) => preparedFirst(puzzle, state, s.moves, block)).filter((m) => m !== null)
+        : []
+    const best = easiestToSee(puzzle, state, [prepared, fitting, routes].find((r) => r.length > 0) ?? [], block)
+    const follows = fitting.some((r) => r.join() === best?.join())
+    if (best && id === request.current) begin({ solution: best, start: state, from: moves, starts, follows, choosing })
   }
   const explainSolution = (solution: readonly string[]) => {
     if (!puzzle || !kase) return
@@ -339,6 +350,30 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     begin({ solution, start: puzzle.blockState(block, kase.scramble), from: [] })
     for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
   }
+  /* ---------------- looking back at a finished block ---------------- */
+
+  // Where one other turn before a join would have made the end shorter.
+  const [back, setBack] = useState<{ turns: string; look: LookAhead } | null>(null)
+  const ownTurns = guided && finished && kase && count > kase.distance ? tidy(moves).join(' ') : ''
+  const scrambleNow = kase?.scramble
+  useEffect(() => {
+    const turns = parseAlg(ownTurns)
+    // Rotations and turns the solver does not know cannot be compared.
+    if (!puzzle || !scrambleNow || turns.length === 0 || !turns.every((m) => SOLVER_MOVES.includes(m))) return
+    let alive = true
+    lookAhead(puzzle, solver.finishes, puzzle.blockState(block, scrambleNow), turns, block).then(
+      (looks) => {
+        const [best] = looks.filter((l) => saving(l) > 0).sort((a, b) => saving(b) - saving(a))
+        if (alive) setBack(best ? { turns: ownTurns, look: best } : null)
+      },
+      () => {}, // The solve is finished either way.
+    )
+    return () => {
+      alive = false
+    }
+  }, [puzzle, solver, block, scrambleNow, ownTurns])
+  const lookedBack = back && back.turns === ownTurns ? back.look : null
+
   // The parts of this step, plus everything built so far: it must stay in sight to be kept together.
   const lit =
     guide?.next && !done
@@ -501,6 +536,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 {kase.repeat && ' You solved this one before, so it does not change your record.'}
               </Notice>
             )}
+            {lookedBack && <LookBack look={lookedBack} moves={parseAlg(ownTurns)} onShow={explainSolution} />}
             {features && !features.centerHome && (
               <Notice tone="more">
                 The {def.color} centre is not on the {def.side === 'L' ? 'left' : 'right'} side now, so the app cannot check

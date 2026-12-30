@@ -23,13 +23,14 @@ import {
   PIECE,
   applyCodeMove,
   blockCoord,
+  blockStateFromCoord,
   type BlockDef,
   type BlockId,
   type CodeMove,
   type PieceId,
   type BlockState,
 } from './block'
-import { appendMove } from './moves'
+import { appendMove, moveFamily } from './moves'
 
 export const SOLVER_FAMILIES = ['U', 'D', 'L', 'R', 'F', 'B', 'M', 'r'] as const
 const SUFFIX = ['', '2', "'"]
@@ -280,6 +281,19 @@ export function solveBlock(t: BlockTables, coord: number, opts: SolveOptions = {
   return all.slice(0, limit)
 }
 
+/**
+ * A shortest way to finish that does not begin by turning the layer of
+ * `after` again. That would undo or change the join that was just made.
+ */
+export function finishAfter(t: BlockTables, coord: number, after: string): string[] {
+  const best = distanceOf(t, coord)
+  if (best === 0) return []
+  for (let length = best; ; length++) {
+    const fitting = solutionsOfLength(t, coord, length, 4000).filter((moves) => moveFamily(moves[0]) !== moveFamily(after))
+    if (fitting.length > 0) return fitting.reduce((a, b) => (ergonomicCost(b) < ergonomicCost(a) ? b : a))
+  }
+}
+
 /** A uniformly random position exactly `depth` moves from solved. */
 export function randomCoordAtDepth(t: BlockTables, depth: number, random: () => number = Math.random): number {
   const d = Math.max(0, Math.min(t.maxDepth, depth))
@@ -335,6 +349,44 @@ export function randomCoordWith(t: BlockTables, home: readonly PieceId[], random
     const coord = blockCoord(state)
     if (t.dist[coord] !== UNSEEN && t.dist[coord] > 0) return coord
   }
+}
+
+/**
+ * A position where one turn makes a square, but another turn before it makes
+ * the last two pieces easier. Taking that turn is a shortest solution.
+ */
+export function randomCoordToPrepare(t: BlockTables, random: () => number = Math.random): number {
+  const [bottom, front, back, frontCorner, backCorner] = t.block.pieces.map((p) => p.id)
+  const squares: { pieces: PieceId[]; joins: string[] }[] = [
+    { pieces: [bottom, frontCorner, front], joins: ['F', 'D'] },
+    { pieces: [bottom, backCorner, back], joins: ['B', 'D'] },
+  ]
+  const move = (family: string, turn: number) => SOLVER_FAMILIES.indexOf(family as (typeof SOLVER_FAMILIES)[number]) * 3 + turn
+  const pick = (n: number) => Math.floor(random() * n)
+  for (;;) {
+    const square = squares[pick(2)]
+    const joins = square.joins[pick(2)]
+    const turn = pick(3)
+    // Taking a random turn back out of a finished square leaves it one turn from done.
+    const coord = step(t, randomCoordWith(t, square.pieces, random), move(joins, 2 - turn))
+    const join = move(joins, turn)
+    const best = t.dist[coord]
+    if (1 + t.dist[step(t, coord, join)] <= best) continue
+    // Only turns of layers that hold no piece of the square.
+    for (const family of ['U', 'R'])
+      for (let k = 0; k < 3; k++) {
+        const ready = step(t, step(t, coord, move(family, k)), join)
+        if (2 + t.dist[ready] === best && t.dist[ready] > 0 && t.dist[ready] <= 2 && squareStands(ready, square.pieces, t.block)) return coord
+      }
+  }
+}
+
+function squareStands(coord: number, pieces: readonly PieceId[], block: BlockDef): boolean {
+  const state = blockStateFromCoord(coord)
+  return pieces.every((id) => {
+    const p = PIECE[id]
+    return p.kind === 'edge' ? state.edges[p.slot] === block.solved.edges[p.slot] : state.corners[p.slot] === block.solved.corners[p.slot]
+  })
 }
 
 /**

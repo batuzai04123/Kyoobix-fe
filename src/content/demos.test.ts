@@ -135,6 +135,21 @@ describe('lesson demos', () => {
     expect(where(demos.FRAME_THREE_DROPS.scramble, [], 'BL')).toBe('UB/U')
   })
 
+  it('the turn before the square does what its notes say', () => {
+    const d = demos.PREPARE_BACK_PAIR
+    const at = (n: number, id: string) => where(d.scramble, upTo(d, n), id).split('/')[0]
+    expect(features(d.scramble, ['D']).chunks.frontSquare).toBe('home')
+    expect([at(0, 'DLB'), at(0, 'BL')]).toEqual(['DBR', 'FR'])
+    expect(where(d.scramble, ['D'], 'DLB').split('/')[0]).toBe('DLB')
+    expect([at(1, 'DLB'), at(1, 'BL')]).toEqual(['URB', 'DR'])
+    expect(features(d.scramble, upTo(d, 2)).chunks.frontSquare).toBe('home')
+    expect(at(2, 'BL')).toBe('DB')
+    expect(at(3, 'DLB')).toBe('DBR')
+    expect(features(d.scramble, upTo(d, 3)).chunks.backPair).toBe('joined')
+    // The way the lesson compares it with.
+    expect(features(d.scramble, parseAlg("D R B2 U' B")).done).toBe(true)
+  })
+
   it('annotations exist for the full solves', () => {
     const d = demos.ROUTE_BACK_FIRST
     const notes = annotate(puzzle, parseAlg(d.scramble), d.steps.flatMap((s) => parseAlg(s.alg)))

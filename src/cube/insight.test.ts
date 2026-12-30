@@ -75,6 +75,24 @@ describe('explaining a solution', () => {
     expect(route.flatMap((s) => s.turns).filter((x) => x.why.includes('separates the')).length).toBe(1)
   })
 
+  it('says what a turn is for when its own step works without it', () => {
+    const start = puzzle.fbState("B' F2 L2 U M r' U2 L F2".split(' '))
+    const steps = explain(puzzle, start, "B2 M2 R F2 R' D R B'".split(' '))
+    const square = steps[2]
+    expect(square.goal).toBe('Make the front square')
+    expect(square.summary).toBe("R' prepares the back pair. Then D joins the front-bottom pair to the green-red edge.")
+    expect(square.turns.map((x) => x.ahead)).toEqual([true, false])
+    expect(square.later).toEqual(['BL', 'DLB'])
+    expect(square.turns[0].why).toBe(
+      'This turn is not for the front square. It prepares the back pair. ' +
+        'The white-red-blue corner goes from the bottom-back-right to the top-back-right. Now D will not move it. ' +
+        'The blue-red edge goes from the front-right to the bottom-right. Then D brings it to the bottom-back.',
+    )
+    expect(steps[3].turns[0].why).toContain("Now the white-red-blue corner is back where it was before R' in step 3.")
+    // Turns that the step does need are still described as before.
+    expect(steps[1].summary).toBe('R gets the pieces ready. Then F2 puts the green-red edge in place.')
+  })
+
   it('names every part that can occur', () => {
     expect(partName('fb', ['FL', 'DLF', 'DL', 'DLB'])).toBe('block without the blue-red edge')
     expect(partName('fb', ['FL', 'DLF'])).toBe('front pair')

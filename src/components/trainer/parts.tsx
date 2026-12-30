@@ -118,7 +118,7 @@ export function PieceFinder({
 /* ------------------------------------------------------------------ */
 
 /** Moves from solved, real-scramble difficulty, or a named drill. */
-export type Level = number | 'real' | 'frontPair' | 'backPair'
+export type Level = number | 'real' | 'frontPair' | 'backPair' | 'prepare'
 
 export function levelKey(level: Level): string {
   return String(level)
@@ -135,6 +135,8 @@ const FB_NOTE: Record<string, string> = {
   '8': 'A hard block. Compare your solution with the shortest ones.',
   '9': 'The hardest level. Only 823 positions need nine moves.',
   real: 'As hard as a real scramble. Most need six, seven or eight moves.',
+  prepare:
+    'One turn makes a square here. But do not make it right away. First, look at the last two pieces, and find one turn that makes them easy to solve.',
 }
 
 const SB_NOTE: Record<string, string> = {
@@ -178,7 +180,7 @@ export function LevelPicker({
           { value: 'frontPair', label: 'Last pair, front' },
           { value: 'backPair', label: 'Last pair, back' },
         ] as const)
-      : []),
+      : ([{ value: 'prepare', label: 'Prepare the last pair' }] as const)),
   ]
   return (
     <div>

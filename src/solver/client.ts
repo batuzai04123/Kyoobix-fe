@@ -79,6 +79,18 @@ class SolverClient {
     return this.call<number[]>({ type: 'distances', coords })
   }
 
+  /** A shortest way to finish each position, without turning the layer of `after` again first. */
+  finishes = async (coords: number[], after: string): Promise<string[][]> => {
+    await this.ready
+    return this.call<string[][]>({ type: 'finishes', coords, after })
+  }
+
+  /** Positions where a turn before the join makes the last pieces easy. */
+  async caseToPrepare(): Promise<RandomCase> {
+    await this.ready
+    return this.call<RandomCase>({ type: 'randomCase', depth: null, pad: 2, prepare: true })
+  }
+
   /** depth null picks a depth the way real scrambles are distributed. */
   async randomCase(depth: number | null, home?: PieceId[]): Promise<RandomCase> {
     await this.ready

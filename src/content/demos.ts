@@ -204,6 +204,22 @@ export const FRAME_THREE_DROPS: DemoDef = {
   ],
 }
 
+/* ---------------- one turn before the square, for the last two pieces ---------------- */
+
+export const PREPARE_BACK_PAIR: DemoDef = {
+  title: "Prepare the back pair before you make the square",
+  scramble: "B R' D' R",
+  steps: [
+    {
+      alg: "R'",
+      note: "D can make the front square now. But look at the last two pieces first. The white-red-blue corner is at the bottom-back-right, so D would move it away. The blue-red edge is at the front-right. R' moves the corner up and the edge down to the bottom-right.",
+    },
+    { alg: 'D', note: 'D makes the front square. It also moves the blue-red edge to the bottom-back.' },
+    { alg: 'R', note: 'R brings the corner back down. Now it is next to the edge, and they are a pair.' },
+    { alg: "B'", note: "B' puts the pair in. The First Block is finished." },
+  ],
+}
+
 export const ALL_DEMOS: DemoDef[] = [
   ROUTE_BACK_FIRST,
   ROUTE_FRONT_FIRST,
@@ -219,4 +235,5 @@ export const ALL_DEMOS: DemoDef[] = [
   FRAME_TWO_PAIRS,
   FRAME_ONE_SLICE,
   FRAME_THREE_DROPS,
+  PREPARE_BACK_PAIR,
 ]

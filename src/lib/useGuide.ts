@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { BlockId, BlockState } from '../cube/block'
 import { explain, type GuideStep, type GuideTurn } from '../cube/insight'
 import { positionAfter } from '../cube/arrows'
+import { lookAhead, type FindFinishes, type LookAhead } from '../cube/lookahead'
 import type { MoveStr } from '../cube/moves'
 import type { Puzzle } from '../cube/puzzle'
 import type { RatedStart } from '../cube/starts'
@@ -16,6 +17,8 @@ export interface Guide {
   choosing: boolean
   choose: (open: boolean) => void
   steps: GuideStep[]
+  /** Steps where a free turn before the join is worth a look. */
+  looks: readonly LookAhead[]
   /** Turns of the solution made so far; null when the reader went another way. */
   made: number | null
   /** Step the reader is in; equal to steps.length when the block is done. */
@@ -42,12 +45,14 @@ export function useGuide({
   block,
   state,
   moves,
+  finishes,
 }: {
   puzzle: Puzzle | null
   block: BlockId
   /** The position now, with `moves` made. */
   state: BlockState | null
   moves: readonly MoveStr[]
+  finishes: FindFinishes
 }): { guide: Guide | null; begin: (route: Route) => void; stop: () => void } {
   const [route, setRoute] = useState<Route | null>(null)
   const [choosing, setChoosing] = useState(false)
@@ -59,6 +64,19 @@ export function useGuide({
   const stop = useCallback(() => setRoute(null), [])
 
   const steps = useMemo(() => (puzzle && route ? explain(puzzle, route.start, route.solution, block) : []), [puzzle, route, block])
+  // The solver answers a moment later; until then the steps are shown without the comparison.
+  const [found, setFound] = useState<{ steps: GuideStep[]; looks: LookAhead[] } | null>(null)
+  useEffect(() => {
+    if (!puzzle || !route || steps.length === 0) return
+    let alive = true
+    lookAhead(puzzle, finishes, route.start, route.solution, block, steps).then(
+      (looks) => alive && setFound({ steps, looks }),
+      () => {}, // The steps are complete without it.
+    )
+    return () => {
+      alive = false
+    }
+  }, [puzzle, finishes, route, steps, block])
   const marks = useMemo(() => (route ? pathMarks(route) : []), [route])
 
   if (!route || !state || steps.length === 0) return { guide: null, begin, stop }
@@ -73,6 +91,7 @@ export function useGuide({
       choosing: choosing && made === 0,
       choose: setChoosing,
       steps,
+      looks: found?.steps === steps ? found.looks : [],
       made,
       step,
       next:
