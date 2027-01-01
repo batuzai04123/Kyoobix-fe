@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LessonPage } from '../../app/Shell'
+import { ToolPage } from '../../app/ToolPage'
 import { AlgDemo, type DemoStep } from '../../components/AlgDemo'
 import { Segmented } from '../../components/Bits'
 import { ScrambleInput } from '../../components/ScrambleInput'
@@ -58,7 +58,7 @@ export default function Example() {
   const total = plans?.reduce((n, p) => n + p.moves.length, 0) ?? 0
 
   return (
-    <LessonPage
+    <ToolPage
       path="/solve/example"
       lead="See how to solve any scramble, step by step, with an explanation for each part. Before you press Next, think about what you would do."
     >
@@ -99,6 +99,6 @@ export default function Example() {
         find all of these, but you can get good ideas from them. It is not always the shortest full solve. Sometimes a longer
         first step makes the next step shorter.
       </p>
-    </LessonPage>
+    </ToolPage>
   )
 }

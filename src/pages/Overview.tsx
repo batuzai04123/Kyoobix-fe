@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
-import { TrainerLinks, useDonePages } from '../app/Shell'
-import { ABOUT, METHODS_PAGE, SECTIONS, TUTORIAL } from '../app/curriculum'
+import { StepBadge } from '../app/StepBadge'
+import { TrainerLinks } from '../app/TrainerLinks'
+import { ABOUT, METHODS_PAGE, SECTIONS, TUTORIAL, oldLessonPath } from '../app/curriculum'
 import { StepsCube } from '../components/widgets'
+import { useDonePages } from '../lib/donePages'
 
 export default function Overview() {
   const [done] = useDonePages()
@@ -20,7 +22,7 @@ export default function Overview() {
           each step on a cube that you can turn on the screen.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/basics/what-is-roux" className="btn btn-primary">
+          <Link to="/basics" className="btn btn-primary">
             Start: what is Roux?
           </Link>
           <Link to={TUTORIAL.path} className="btn">
@@ -50,39 +52,48 @@ export default function Overview() {
 
       <section className="mt-12">
         <h2 className="text-[1.3rem] font-semibold">The course</h2>
+        <p className="mt-1 max-w-[42rem] text-[0.95rem] text-ink-2">
+          Every step has one page with its lessons, and a trainer. Read a little, practise, and then go to the next step.
+        </p>
         <ol className="mt-4 flex flex-col gap-3">
           {SECTIONS.map((s) => {
-            const finished = s.pages.filter((p) => done.includes(p.path)).length
+            const finished = s.lessons.filter((l) => done.includes(oldLessonPath(s, l.id))).length
             return (
-              <li key={s.key} className="rounded-xl border border-line bg-white p-5">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span
-                    className="grid size-7 place-items-center self-center rounded-[6px] text-[0.9rem] font-bold text-white"
-                    style={{ background: s.color, color: s.key === 'cmll' ? 'var(--color-ink)' : undefined }}
-                  >
-                    {s.step ?? ''}
-                  </span>
-                  <h3 className="text-[1.15rem] font-semibold">{s.title}</h3>
-                  <span className="text-[0.84rem] text-ink-3">
-                    {finished} of {s.pages.length} done
-                  </span>
-                </div>
-                <p className="mt-2 max-w-[44rem] text-[0.95rem] text-ink-2">{s.summary}</p>
-                <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2">
-                  {s.pages.map((p) => (
-                    <li key={p.path} className="flex items-baseline gap-2 text-[0.92rem]">
-                      <span
-                        className={`size-2 shrink-0 translate-y-[-1px] rounded-[2px] ${done.includes(p.path) ? 'bg-st-green' : 'bg-masked'}`}
-                      />
-                      <span>
-                        <Link to={p.path} className="font-medium underline decoration-line underline-offset-3 hover:decoration-ink">
-                          {p.title}
+              <li key={s.key} className="rounded-xl border border-line bg-white p-4 wide:px-5">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <div className="grid min-w-0 flex-1 basis-72 grid-cols-[auto_minmax(0,1fr)] gap-x-4">
+                    <StepBadge section={s} className="row-span-2 size-8 rounded-[7px] text-[1rem]" />
+                    <h3 className="text-[1.15rem] font-semibold">
+                      {s.path ? (
+                        <Link to={s.path} className="hover:underline">
+                          {s.title}
                         </Link>
-                        <span className="text-ink-3"> {p.blurb}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                      ) : (
+                        s.title
+                      )}
+                      {finished > 0 && (
+                        <span className="ml-3 text-[0.84rem] font-normal text-ink-3">
+                          {finished} of {s.lessons.length} done
+                        </span>
+                      )}
+                    </h3>
+                    <p className="mt-0.5 text-[0.95rem] text-ink-2">{s.summary}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {s.path && (
+                      <Link to={s.path} className="btn btn-quiet">
+                        Learn
+                      </Link>
+                    )}
+                    {s.tools
+                      .filter((t) => !s.path || t.path.endsWith('/trainer'))
+                      .map((t) => (
+                        <Link key={t.path} to={t.path} className="btn btn-quiet">
+                          {s.path ? 'Practise' : t.title}
+                        </Link>
+                      ))}
+                  </div>
+                </div>
               </li>
             )
           })}

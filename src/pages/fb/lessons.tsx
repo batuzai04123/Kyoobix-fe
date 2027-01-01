@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { LessonPage } from '../../app/Shell'
+import { NeedsAdvanced } from '../../app/ModeSwitch'
+import { Lesson, Sub } from '../../app/StepPage'
 import { AlgDemo } from '../../components/AlgDemo'
 import { Alg, Callout, Piece } from '../../components/Bits'
 import { DepthChart, PieceExplorer, ShapeGallery, TurnExplorer } from '../../components/widgets'
@@ -9,13 +10,13 @@ import * as demo from '../../content/demos'
 
 export function TheBlock() {
   return (
-    <LessonPage
-      path="/first-block/the-block"
+    <Lesson
+      id="the-block"
       lead="The First Block has five pieces around the red centre. Before you build it, learn to find these five pieces quickly on a scrambled cube."
     >
       <PieceExplorer />
 
-      <h2>What is in the block</h2>
+      <Sub>What is in the block</Sub>
       <p>
         Hold the cube with yellow on top, green in front and red on the left. The block is the bottom two rows of the
         left side. It has these parts:
@@ -36,7 +37,7 @@ export function TheBlock() {
         If a red piece has yellow, it belongs to the top layer. You do not need it in this step.
       </p>
 
-      <h2>Look at pieces, not at single stickers</h2>
+      <Sub>Look at pieces, not at single stickers</Sub>
       <p>
         A sticker never moves alone. The white-red edge is one piece with two colours. It is in place only when both
         colours are correct: red faces left and white faces down. If the piece is in the correct spot but white faces
@@ -47,14 +48,14 @@ export function TheBlock() {
         but there are nine red stickers.
       </p>
 
-      <h2>Use only the red centre for now</h2>
+      <Sub>Use only the red centre for now</Sub>
       <p>
         The left and right centres always stay in the same place. The other four centres (white, yellow, green and blue)
         are in the middle slice, so they move when you turn <Alg>M</Alg> or <Alg>r</Alg>. This is normal. You will fix
         them in the last step of the solve. Until then, do not use the white centre to decide which side is the bottom.
       </p>
 
-      <h2>Why most of the cube is grey</h2>
+      <Sub>Why most of the cube is grey</Sub>
       <p>
         The cube has 20 pieces that move, and you need only five of them in this step. The other 15 are grey so that you
         can see the five important ones easily. When you can find them fast, change the trainer to show all colours and
@@ -71,7 +72,7 @@ export function TheBlock() {
           seconds. Every other lesson in this step is easier when you can do this.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -79,13 +80,13 @@ export function TheBlock() {
 
 export function FreeMoves() {
   return (
-    <LessonPage
-      path="/first-block/free-moves"
+    <Lesson
+      id="free-moves"
       lead="When you build the block, always ask one question: if I turn this layer, which pieces move? This lesson gives you the answer for every layer."
     >
       <TurnExplorer />
 
-      <h2>Four turns are always safe</h2>
+      <Sub>Four turns are always safe</Sub>
       <p>
         <Alg>U</Alg>, <Alg>R</Alg>, <Alg>M</Alg> and <Alg>r</Alg> do not move any piece of the block. You can use them as
         many times as you want, and the pieces on the left stay in place. So join your pieces in the top layer, the
@@ -93,17 +94,17 @@ export function FreeMoves() {
         joined, move them into the block.
       </p>
 
-      <h2>Four turns move pieces of the block</h2>
+      <Sub>Four turns move pieces of the block</Sub>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">
         <table className="w-full border-collapse text-left text-[0.94rem]">
           <thead>
             <tr className="border-b border-line text-ink-3">
-              <th className="px-4 py-2.5 font-medium">Turn</th>
-              <th className="px-4 py-2.5 font-medium">Pieces it moves</th>
-              <th className="px-4 py-2.5 font-medium">Pieces that stay</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Turn</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Pieces it moves</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Pieces that stay</th>
             </tr>
           </thead>
-          <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
+          <tbody className="[&_td]:px-2.5 [&_td]:py-2.5 sm:[&_td]:px-4 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
             <tr>
               <td><Alg>F</Alg></td>
               <td>the front pair</td>
@@ -141,7 +142,7 @@ export function FreeMoves() {
         </p>
       </Callout>
 
-      <h2>You have fewer safe turns as you build</h2>
+      <Sub>You have fewer safe turns as you build</Sub>
       <p>At the start nothing is solved, so every turn is safe. Each part that you finish changes this:</p>
       <ul>
         <li>
@@ -161,7 +162,7 @@ export function FreeMoves() {
         You can still use a turn that is not safe. But then you must bring back the pieces that it moved. A later lesson
         shows when this is useful.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -169,13 +170,13 @@ export function FreeMoves() {
 
 export function Shapes() {
   return (
-    <LessonPage
-      path="/first-block/shapes"
+    <Lesson
+      id="shapes"
       lead="You do not need to solve the block one piece at a time. It is easier to join pieces into small shapes and then move the shapes. There are three shapes to know."
     >
       <ShapeGallery />
 
-      <h2>Pair, square and line</h2>
+      <Sub>Pair, square and line</Sub>
       <ul>
         <li>
           A <strong>pair</strong> is one corner and the side edge above it. The block has a front pair and a back pair.
@@ -190,7 +191,7 @@ export function Shapes() {
         </li>
       </ul>
 
-      <h2>"Joined" and "in place" are different</h2>
+      <Sub>"Joined" and "in place" are different</Sub>
       <p>
         You can make a pair anywhere on the cube: on the top, on the right or on the bottom. The two pieces are{' '}
         <strong>joined</strong> when they touch each other in the same way as in the finished block. They are{' '}
@@ -203,14 +204,14 @@ export function Shapes() {
         and it is not a pair.
       </p>
 
-      <h2>Why shapes save moves</h2>
+      <Sub>Why shapes save moves</Sub>
       <p>
         If you solve five pieces one by one, you must protect the solved pieces every time. When two pieces are joined,
         they move together, and one turn puts both in place. So most people solve the block in three parts: the bottom
         edge, a square and the last pair. The shortest solutions sometimes make two shapes with one turn.
       </p>
 
-      <h2>Three ways to build the block</h2>
+      <Sub>Three ways to build the block</Sub>
       <ol>
         <li>
           <strong>A square, then a pair.</strong> This is the most common way. The next lesson teaches it.
@@ -227,7 +228,7 @@ export function Shapes() {
         You do not need to use the same way every time. Look at the scramble. If one shape is almost done, finish that
         one first.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -235,11 +236,11 @@ export function Shapes() {
 
 export function BeginnerRoute() {
   return (
-    <LessonPage
-      path="/first-block/beginner-route"
+    <Lesson
+      id="beginner-route"
       lead="First the bottom edge, then a square, then the last pair. This order works on every scramble, and you do not need to memorise any moves."
     >
-      <h2>Step 1: the bottom edge</h2>
+      <Sub>Step 1: the bottom edge</Sub>
       <p>
         Find the white-red edge. Move it to the bottom-left, with red facing left and white facing down. Nothing is built
         yet, so you can use any turn. It never needs more than three moves, and most of the time it needs one or two.
@@ -261,14 +262,14 @@ export function BeginnerRoute() {
         first. Often this is <Alg>r</Alg>, <Alg>M</Alg>, <Alg>F</Alg> or <Alg>B</Alg>.
       </p>
 
-      <h2>Step 2: a square</h2>
+      <Sub>Step 2: a square</Sub>
       <p>
         Look at the front pair and the back pair. Choose the one that is easier to make. Join its corner and edge in the
         free area (the top layer, the right layer or the middle slice). Then move the pair to the front or back face, and
         turn that face to put the pair next to the bottom edge.
       </p>
 
-      <h2>Step 3: the last pair</h2>
+      <Sub>Step 3: the last pair</Sub>
       <p>
         Do the same for the other side. If the front pair is missing, <Alg>F</Alg> is still safe to use. If the back pair
         is missing, <Alg>B</Alg> is still safe. Use that turn to put the pair in.
@@ -293,7 +294,7 @@ export function BeginnerRoute() {
 
       <AlgDemo {...demo.ROUTE_SHORT} />
 
-      <h2>How many moves does this need?</h2>
+      <Sub>How many moves does this need?</Sub>
       <p>
         If you do every step in the fewest moves, you need about 8 moves on average. The shortest possible solution for
         the whole block needs 6.8 on average. So this order costs you only about one extra move. At first you will
@@ -303,11 +304,11 @@ export function BeginnerRoute() {
       <Callout tone="tip" title="See these steps on any scramble">
         <p>
           Open the <Link to="/first-block/trainer">trainer</Link> and choose "Like real scrambles". Try the block
-          yourself. Then press "Show solutions" and look under "The step-by-step way". It shows these same steps for your
-          scramble.
+          yourself. Then press "Show me the solution". It explains every step for your scramble. The Advanced trainer also has
+          "Show solutions". Look there under "The step-by-step way" to see these same steps.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -315,11 +316,11 @@ export function BeginnerRoute() {
 
 export function JoiningPieces() {
   return (
-    <LessonPage
-      path="/first-block/joining-pieces"
+    <Lesson
+      id="joining-pieces"
       lead="To build the block, you make a pair and then put it in. There are only a few ways to do this. This lesson shows each one."
     >
-      <h2>Three spots where one turn puts the pair in</h2>
+      <Sub>Three spots where one turn puts the pair in</Sub>
       <p>
         The front pair belongs in the left column of the front face. If the pair is in another part of the front face,
         one turn of that face can put it in place. There are three such spots: the top row, the right column and the
@@ -329,13 +330,13 @@ export function JoiningPieces() {
         <table className="w-full border-collapse text-left text-[0.94rem]">
           <thead>
             <tr className="border-b border-line text-ink-3">
-              <th className="px-4 py-2.5 font-medium">The pair is on the</th>
-              <th className="px-4 py-2.5 font-medium">Red faces</th>
-              <th className="px-4 py-2.5 font-medium">Front pair</th>
-              <th className="px-4 py-2.5 font-medium">Back pair</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">The pair is on the</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Red faces</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Front pair</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Back pair</th>
             </tr>
           </thead>
-          <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
+          <tbody className="[&_td]:px-2.5 [&_td]:py-2.5 sm:[&_td]:px-4 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
             <tr>
               <td>top row</td>
               <td>up</td>
@@ -362,17 +363,17 @@ export function JoiningPieces() {
         the back face. If you see red on that face instead, one turn will not solve the pair. You need to move it first.
       </p>
 
-      <h2>When the pair is already joined</h2>
+      <Sub>When the pair is already joined</Sub>
       <p>Use safe turns to move it to one of the three spots. Then turn it in.</p>
       <AlgDemo {...demo.PAIR_ON_TOP} />
       <AlgDemo {...demo.PAIR_ON_THE_RIGHT} />
 
-      <h2>How to join a pair</h2>
+      <Sub>How to join a pair</Sub>
       <p>
         Put one piece in one of the three spots. Then bring the other piece to it with a turn that does not move the
         first piece. Most of the time you will see one of these three situations.
       </p>
-      <h3>The edge is in the middle slice</h3>
+      <h4>The edge is in the middle slice</h4>
       <p>
         Put the corner above its slot (the empty place where the pair goes), with red facing up. The middle slice is
         right next to it. So <Alg>M</Alg>, <Alg>M'</Alg>, <Alg>M2</Alg> or an <Alg>r</Alg> turn can bring the edge to the
@@ -380,21 +381,21 @@ export function JoiningPieces() {
       </p>
       <AlgDemo {...demo.EDGE_ROUND_THE_MIDDLE} />
 
-      <h3>The corner is on the front face</h3>
+      <h4>The corner is on the front face</h4>
       <p>
         While the front slot is empty, you can turn the front face safely. Use this turn to bring the corner up to an
         edge that is on the top.
       </p>
       <AlgDemo {...demo.CORNER_COMES_UP} />
 
-      <h3>One piece is on the right and the other is on the bottom</h3>
+      <h4>One piece is on the right and the other is on the bottom</h4>
       <p>Turn the right layer to bring the corner down, next to an edge on the bottom row.</p>
       <AlgDemo {...demo.PAIR_ON_THE_BOTTOM} />
 
-      <h2>The back pair works the same way</h2>
+      <Sub>The back pair works the same way</Sub>
       <AlgDemo {...demo.BACK_PAIR_MIRROR} />
 
-      <h2>When you need a turn that is not safe</h2>
+      <Sub>When you need a turn that is not safe</Sub>
       <p>
         Sometimes the turn you need also moves a part that you already built. You can still use it. Move the built part
         away, do what you need, and then move the part back. Its pieces stay joined, so you do not lose your work.
@@ -411,7 +412,7 @@ export function JoiningPieces() {
           ones on this page. Before you turn, say which one you see.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -419,8 +420,8 @@ export function JoiningPieces() {
 
 export function Frameworks() {
   return (
-    <LessonPage
-      path="/first-block/frameworks"
+    <Lesson
+      id="frameworks"
       lead="It is hard to plan all seven moves of a block. It is easier to plan three or four moves to a position that you already know how to finish. We call that position a framework."
     >
       <p>
@@ -429,21 +430,21 @@ export function Frameworks() {
         you only need to plan the moves that take you there.
       </p>
 
-      <h2>You already know one</h2>
+      <Sub>You already know one</Sub>
       <p>
         "A square and a joined pair" is a framework. After the last lesson, you know how to finish it. In this lesson you
         will learn a few more.
       </p>
       <AlgDemo {...demo.FRAME_SQUARE_PAIR} />
 
-      <h2>Why three or four moves?</h2>
+      <Sub>Why three or four moves?</Sub>
       <DepthChart />
       <p>
         Almost every scramble needs six, seven or eight moves. If you can do the last three or four without thinking, you
         only need to plan the first three or four. That is short enough to remember.
       </p>
 
-      <h2>Learn groups, not single positions</h2>
+      <Sub>Learn groups, not single positions</Sub>
       <p>
         There are 1,942 positions that need exactly three moves, and 22,406 that need four. You do not have to memorise
         them. Many of them look alike, so you can learn them in a few groups. In more than half of the three-move
@@ -453,7 +454,7 @@ export function Frameworks() {
       <AlgDemo {...demo.FRAME_ONE_SLICE} />
       <AlgDemo {...demo.FRAME_THREE_DROPS} />
 
-      <h2>Before you make the square, look at the last two pieces</h2>
+      <Sub>Before you make the square, look at the last two pieces</Sub>
       <p>
         Many people make the square first, and only then look for the last two pieces. But the turn that makes the square
         can also move those two pieces. One extra turn before it can make the end much easier.
@@ -486,7 +487,8 @@ export function Frameworks() {
         </p>
       </Callout>
 
-      <h2>How to practise</h2>
+      <Sub>How to practise</Sub>
+      <NeedsAdvanced />
       <ol>
         <li>
           Open the <Link to="/first-block/trainer">trainer</Link> and choose <strong>3</strong> moves. Look first, decide,
@@ -511,7 +513,7 @@ export function Frameworks() {
         </li>
       </ol>
 
-      <h2>What to look for in a real scramble</h2>
+      <Sub>What to look for in a real scramble</Sub>
       <ul>
         <li>
           <strong>Pairs that are already joined</strong>, anywhere on the cube.
@@ -537,7 +539,7 @@ export function Frameworks() {
           they start. After thousands of solves, they can do the last moves without thinking.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -545,11 +547,11 @@ export function Frameworks() {
 
 export function Inspection() {
   return (
-    <LessonPage
-      path="/first-block/inspection"
+    <Lesson
+      id="inspection"
       lead="In a timed solve, you have 15 seconds to look at the cube before you start. This is called inspection. The First Block is short, so you can learn to plan all of it in this time."
     >
-      <h2>How to choose where to start</h2>
+      <Sub>How to choose where to start</Sub>
       <ol>
         <li>
           <strong>Find the five pieces.</strong> Always look for them in the same order: the white-red edge, the two corners,
@@ -573,7 +575,7 @@ export function Inspection() {
         </li>
       </ol>
 
-      <h2>How to count the turns for a pair</h2>
+      <Sub>How to count the turns for a pair</Sub>
       <p>
         Choose one piece of the pair and think of it as the piece that stays still. Find the spot next to it where the other
         piece must go. The red stickers of both pieces must face the same way.
@@ -600,7 +602,7 @@ export function Inspection() {
         </p>
       </Callout>
 
-      <h2>How to follow a piece without turning</h2>
+      <Sub>How to follow a piece without turning</Sub>
       <p>
         This is the hardest part. But you already know which pieces each turn moves, and that is what you need. Follow
         one piece at a time. For example: "The blue-red edge is at the bottom-back. My first two moves are{' '}
@@ -612,7 +614,7 @@ export function Inspection() {
         bottom edge and the first pair.
       </p>
 
-      <h2>Learn it step by step</h2>
+      <Sub>Learn it step by step</Sub>
       <ol>
         <li>
           <strong>Do not use a timer.</strong> Plan the bottom edge and the first pair before you turn. Then solve the
@@ -630,7 +632,7 @@ export function Inspection() {
         </li>
       </ol>
 
-      <h2>How to find the next move</h2>
+      <Sub>How to find the next move</Sub>
       <p>
         When you turn a layer, all pieces in that layer move together. So to join two pieces, you need a turn that{' '}
         <strong>moves one of them while the other stays still</strong>. Ask yourself three questions:
@@ -655,7 +657,7 @@ export function Inspection() {
         that gets one of the pieces ready.
       </p>
 
-      <h2>Use the trainer to practise planning</h2>
+      <Sub>Use the trainer to practise planning</Sub>
       <ul>
         <li>
           Press <strong>Help me plan</strong>. The trainer then asks you one question at a time: find the pieces, choose a
@@ -663,8 +665,17 @@ export function Inspection() {
           the scramble, and you make the turns from memory.
         </li>
         <li>
-          If you cannot find a solution, press <strong>Where do I start?</strong> for a small hint, or{' '}
-          <strong>Show me the solution</strong> to see every step with an explanation. To understand one of the listed solutions, press <strong>Explain this solution</strong>.
+          If you cannot find a solution, press <strong>Show me the solution</strong> to see every step with an explanation.
+        </li>
+        <li>
+          Do the same scramble on a real cube, with yellow on top and green in front. Then solve the block by hand.
+        </li>
+      </ul>
+      <NeedsAdvanced />
+      <ul>
+        <li>
+          For a small hint, press <strong>Where do I start?</strong> To understand one of the listed solutions, press{' '}
+          <strong>Explain this solution</strong>.
         </li>
         <li>
           Turn off <strong>Show my progress</strong>. Plan your whole solution, and then turn without stopping. At the end
@@ -684,9 +695,6 @@ export function Inspection() {
           Turn off <strong>Show hidden faces</strong>. With a real cube, you must turn it in your hands to see the back
           and the bottom, and remember what you saw.
         </li>
-        <li>
-          Do the same scramble on a real cube, with yellow on top and green in front. Then solve the block by hand.
-        </li>
       </ul>
 
       <Callout title="Later: choose from more than one block">
@@ -696,7 +704,7 @@ export function Inspection() {
           the red block is easy for you.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -704,32 +712,33 @@ export function Inspection() {
 
 export function Practice() {
   return (
-    <LessonPage
-      path="/first-block/practice"
+    <Lesson
+      id="practice"
       lead="Follow these five stages. Each one has a clear goal, so you know when to go to the next stage."
     >
-      <h2>Stage 1: know the pieces and the turns</h2>
+      <Sub>Stage 1: know the pieces and the turns</Sub>
       <p>
-        Read <Link to="/first-block/the-block">Meet the block</Link>,{' '}
-        <Link to="/first-block/free-moves">Which pieces each turn moves</Link> and{' '}
-        <Link to="/first-block/shapes">Pairs, squares and lines</Link>.
+        Read <Link to="/first-block#the-block">Meet the block</Link>,{' '}
+        <Link to="/first-block#free-moves">Which pieces each turn moves</Link> and{' '}
+        <Link to="/first-block#shapes">Pairs, squares and lines</Link>.
       </p>
       <p>
         <strong>Go to stage 2 when</strong> you can point to all five pieces on a scrambled real cube in less than five
         seconds. You should also remember which pieces <Alg>F</Alg>, <Alg>B</Alg>, <Alg>D</Alg> and <Alg>L</Alg> move.
       </p>
 
-      <h2>Stage 2: finish the block every time</h2>
+      <Sub>Stage 2: finish the block every time</Sub>
       <p>
-        In the trainer, choose <strong>Like real scrambles</strong> and keep <strong>Show my progress</strong> on. Take as
-        much time as you need. Solve the bottom edge, then a square, then the last pair. After each block, open the
-        solutions and compare yours with the step-by-step way.
+        In the <Link to="/first-block/trainer">trainer</Link>, choose <strong>Like real scrambles</strong>. Take as much time as
+        you need. Solve the bottom edge, then a square, then the last pair. After each block, press <strong>Start over</strong>{' '}
+        and then <strong>Show me the solution</strong>, and compare it with yours.
       </p>
       <p>
         <strong>Go to stage 3 when</strong> you can finish ten blocks in a row without help, each in 15 moves or fewer.
       </p>
 
-      <h2>Stage 3: the last three moves</h2>
+      <Sub>Stage 3: the last three moves</Sub>
+      <NeedsAdvanced />
       <p>
         In the trainer, choose <strong>1</strong> move, then <strong>2</strong>, then <strong>3</strong>. Decide what to do
         before you turn.
@@ -739,7 +748,7 @@ export function Practice() {
         fewest moves.
       </p>
 
-      <h2>Stage 4: plan first, then turn</h2>
+      <Sub>Stage 4: plan first, then turn</Sub>
       <p>
         Choose <strong>Like real scrambles</strong> again, but turn <strong>Show my progress</strong> off. Plan as many
         moves as you can, then turn. After each block, study one of the shortest solutions. Which pieces does it join
@@ -749,7 +758,7 @@ export function Practice() {
         <strong>Go to stage 5 when</strong> your average is no more than two moves longer than the shortest solution.
       </p>
 
-      <h2>Stage 5: practise like a real solve</h2>
+      <Sub>Stage 5: practise like a real solve</Sub>
       <p>
         Use whole-cube scrambles with all colours, and turn off the hidden faces. Give yourself 15 seconds to look. Do
         half of your practice on a real cube.
@@ -759,7 +768,7 @@ export function Practice() {
         for a piece.
       </p>
 
-      <h2>A 20-minute practice session</h2>
+      <Sub>A 20-minute practice session</Sub>
       <ol>
         <li>Five minutes at level 3. Try to see the answer quickly.</li>
         <li>Ten minutes with real scrambles. Plan, solve and compare.</li>
@@ -773,6 +782,6 @@ export function Practice() {
           an easier level only for the positions that are hard for you.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }

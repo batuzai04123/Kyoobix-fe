@@ -33,6 +33,7 @@ import { STEP_MASKS } from '../../cube/mask'
 import { parseAlg } from '../../cube/moves'
 import { lseMask } from '../../lib/lseMask'
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
+import { useSimple } from '../../lib/mode'
 import { useStored } from '../../lib/storage'
 import { useLse } from '../../lib/useLse'
 import { usePuzzle } from '../../lib/usePuzzle'
@@ -52,6 +53,9 @@ const PAD: PadRow[] = [{ label: 'You need only these two turns', families: ['M',
 const FAMILIES = ['M', 'U']
 const TARGETS: Record<string, number> = { '4a': 0.9, '4b': 0.9, '4c': 0.9 }
 
+/** The parts of the simple trainer: one after the other, and then all of them. */
+const SIMPLE_PARTS: Part[] = ['4a', '4b', '4c', 'all']
+
 interface Settings {
   part: Part
   light: boolean
@@ -67,7 +71,10 @@ interface Case {
 export default function Trainer() {
   const puzzle = usePuzzle()
   const tables = useLse()
-  const [settings, setSettings] = useStored<Settings>('lse-trainer', { part: '4a', light: true, coach: true })
+  const simple = useSimple()
+  const [chosen, setSettings] = useStored<Settings>('lse-trainer', { part: '4a', light: true, coach: true })
+  const parts = simple ? SIMPLE_PARTS : (Object.keys(PARTS) as Part[])
+  const settings = simple ? { part: parts.includes(chosen.part) ? chosen.part : 'all', light: true, coach: true } : chosen
   const [stats, setStats] = useStored<Stats>('lse-stats', {})
   const [current, setCurrent] = useState<Case | null>(null)
   const [aided, setAided] = useState(false)
@@ -173,7 +180,7 @@ export default function Trainer() {
       intro={
         <>
           The blocks and corners are done. Now use only M and U turns. The positions are random, like in a real solve. If you
-          are new, start with <InlineLink to="/last-six-edges/whats-left">What is left</InlineLink>.
+          are new, start with <InlineLink to="/last-six-edges#whats-left">What is left</InlineLink>.
         </>
       }
       chosen={PARTS[part].label}
@@ -183,11 +190,11 @@ export default function Trainer() {
             <Segmented
               label="Part of the step"
               value={part}
-              onChange={(p) => setSettings({ ...settings, part: p })}
-              options={(Object.keys(PARTS) as Part[]).map((p) => ({ value: p, label: PARTS[p].label }))}
+              onChange={(p) => setSettings({ ...chosen, part: p })}
+              options={parts.map((p) => ({ value: p, label: PARTS[p].label }))}
             />
           </Setting>
-          {(part === '4a' || part === 'both' || part === 'all') && (
+          {!simple && (part === '4a' || part === 'both' || part === 'all') && (
             <Toggle checked={settings.light} onChange={(light) => setSettings({ ...settings, light })}>
               Show bad edges
             </Toggle>
@@ -197,12 +204,14 @@ export default function Trainer() {
       left={
         <>
           <ScrambleBar scramble={current?.scramble ?? null} waiting="Getting ready: checking 184,320 positions...">
-            <ScrambleHistory
-              scrambles={scrambles}
-              label={(e) => PARTS[e.kind as Part]?.label ?? ''}
-              onOpen={openSaved}
-              disabled={!tables || !puzzle}
-            />
+            {!simple && (
+              <ScrambleHistory
+                scrambles={scrambles}
+                label={(e) => PARTS[e.kind as Part]?.label ?? ''}
+                onOpen={openSaved}
+                disabled={!tables || !puzzle}
+              />
+            )}
           </ScrambleBar>
           <CubeStage
             scramble={current?.scramble.join(' ') ?? ''}
@@ -224,7 +233,7 @@ export default function Trainer() {
                   : count <= best
                     ? `Done in ${count} moves. That is the fewest possible.`
                     : `Done in ${count} moves. The shortest solution has ${best}.`}
-                {current?.repeat && ' You solved this one before, so it does not change your record.'}
+                {!simple && current?.repeat && ' You solved this one before, so it does not change your record.'}
               </Notice>
             )}
           </MovesBar>
@@ -238,9 +247,11 @@ export default function Trainer() {
           <Panel
             title={ask}
             aside={
-              <Toggle checked={settings.coach} onChange={(coach) => setSettings({ ...settings, coach })}>
-                Show my progress
-              </Toggle>
+              !simple && (
+                <Toggle checked={settings.coach} onChange={(coach) => setSettings({ ...settings, coach })}>
+                  Show my progress
+                </Toggle>
+              )
             }
           >
             {settings.coach ? (
@@ -264,7 +275,7 @@ export default function Trainer() {
             )}
           </Panel>
 
-          <Panel title="Stuck?">
+          <Panel title={simple ? 'Need help?' : 'Stuck?'}>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -289,7 +300,7 @@ export default function Trainer() {
                   help()
                 }}
               >
-                {revealed ? 'Hide solutions' : 'Show solutions'}
+                {simple ? (revealed ? 'Hide the solution' : 'Show me the solution') : revealed ? 'Hide solutions' : 'Show solutions'}
               </button>
             </div>
             {hint && hint.at === moves.length && !done && (
@@ -297,7 +308,7 @@ export default function Trainer() {
                 From here, you can start with <Alg>{hint.move}</Alg>
               </p>
             )}
-            {aided && !recorded && (
+            {!simple && aided && !recorded && (
               <p className="mt-2 text-[0.8rem] text-ink-3">You used help, so this one does not count for your record.</p>
             )}
             {solutions && (
@@ -324,20 +335,22 @@ export default function Trainer() {
                     </button>
                   </div>
                 )}
-                <SolutionList title={`Shortest: ${best} moves`} solutions={solutions.best} onPlay={play} />
-                <SolutionList title="One move longer" solutions={longer} onPlay={play} />
+                <SolutionList title={`Shortest: ${best} moves`} solutions={simple ? solutions.best.slice(0, 1) : solutions.best} onPlay={play} />
+                {!simple && <SolutionList title="One move longer" solutions={longer} onPlay={play} />}
               </div>
             )}
           </Panel>
 
-          <Panel title="Your record for this part">
-            <StatsPanel
-              level={part}
-              stats={stats}
-              targets={TARGETS}
-              onReset={() => setStats((prev) => ({ ...prev, [part]: EMPTY_STATS }))}
-            />
-          </Panel>
+          {!simple && (
+            <Panel title="Your record for this part">
+              <StatsPanel
+                level={part}
+                stats={stats}
+                targets={TARGETS}
+                onReset={() => setStats((prev) => ({ ...prev, [part]: EMPTY_STATS }))}
+              />
+            </Panel>
+          )}
         </>
       }
     />

@@ -46,6 +46,8 @@
   --color-bad: #ff4f8b;
 
   --breakpoint-wide: 72rem;
+  /* Room for the "On this page" list beside a lesson. */
+  --breakpoint-rail: 77rem;
 }
 
 /*
@@ -58,6 +60,23 @@
   --cube: clamp(14rem, 38svh, 22rem);
   /* In the trainers, where fingers turn the cube, it is larger. */
   --dock: clamp(15rem, 43svh, 28rem);
+}
+
+/* The page of a step has one more bar at the top, with the "On this page" list, until that list fits beside the text. */
+.step-page {
+  --here: 2.9rem;
+  --head: calc(3.6rem + env(safe-area-inset-top));
+  --bar: calc(var(--head) + var(--here));
+}
+@media (width >= 72rem) {
+  .step-page {
+    --head: 0rem;
+  }
+}
+@media (width >= 77rem) {
+  .step-page {
+    --here: 0rem;
+  }
 }
 
 @layer base {
@@ -136,10 +155,22 @@
   .edge-map {
     --cube: 4.3rem;
   }
+  @media (width < 24rem) {
+    .edge-map {
+      --cube: 3.9rem;
+    }
+  }
   @media (width >= 48rem) {
     .edge-map {
       --cube: 5.1rem;
       --row: 6.5rem;
+    }
+  }
+  /* Less room, because the "On this page" list is beside it. */
+  @media (77rem <= width < 86rem) {
+    .step-page .edge-map {
+      --cube: 3.8rem;
+      --row: 5.1rem;
     }
   }
   @media print {
@@ -228,6 +259,64 @@
   }
   .prose strong {
     font-weight: 650;
+  }
+
+  /* One page has all the lessons of a step. Each one starts with a line across the page. */
+  .lesson {
+    margin-top: 3.5rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 2.6rem;
+  }
+  .lesson,
+  .lesson h3[id] {
+    scroll-margin-top: calc(var(--bar) + 0.5rem);
+  }
+  .lesson > header > h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-top: 0;
+  }
+  .lesson h3[id] {
+    font-size: 1.4rem;
+    margin-top: 2.2em;
+  }
+  .lesson > .prose > h3[id]:first-child {
+    margin-top: 0;
+  }
+  .prose h4 {
+    font-size: 1.1rem;
+    font-weight: 650;
+    line-height: 1.25;
+    margin-top: 1.9em;
+  }
+  .here-bar {
+    position: sticky;
+    top: var(--head);
+    z-index: 20;
+    height: var(--here);
+    margin-bottom: 1.5rem;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .here-list {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100svh - var(--bar) - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 0.9rem;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 12px 24px rgb(20 26 38 / 0.14);
+  }
+
+  .mode-switch .seg {
+    display: flex;
+  }
+  .mode-switch .seg > button {
+    flex: 1;
   }
 
   .btn {
@@ -345,6 +434,14 @@
   .page-grid > div + div > * {
     margin-top: 1rem;
   }
+  /* This bar goes right under the header, from edge to edge. */
+  main:has(.step-page) {
+    padding-top: 0;
+  }
+  .here-bar {
+    margin-inline: calc(-1 * max(1rem, env(safe-area-inset-left))) calc(-1 * max(1rem, env(safe-area-inset-right)));
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  }
   /* A trainer starts with the cube, from edge to edge, and it never moves. The rest scrolls under it. */
   main:has(.dock) {
     padding-top: 0;
@@ -422,6 +519,18 @@
     }
     .demo-cube > .stage {
       height: calc(100svh - var(--bar) - 5.5rem);
+    }
+    /* A phone on its side is too low for two bars. */
+    .step-page {
+      --bar: var(--head);
+    }
+    .here-bar {
+      position: relative;
+      top: 0;
+    }
+    /* The bar moves with the page here, so the whole list can too. */
+    .here-list {
+      max-height: none;
     }
   }
 }

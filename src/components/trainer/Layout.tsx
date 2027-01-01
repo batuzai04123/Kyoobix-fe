@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ModeLine } from '../../app/ModeSwitch'
 import { useStored } from '../../lib/storage'
 import type { Session } from '../../lib/useSession'
 import { Key } from '../Bits'
@@ -50,8 +51,11 @@ export function TrainerPage({
             {kicker}
           </p>
           <h1 className="mt-1.5 text-[1.75rem] font-bold sm:text-[2.2rem]">{title}</h1>
+          <div className="mt-1.5">
+            <ModeLine />
+          </div>
         </div>
-        <p className="trainer-intro max-w-[34rem] text-[0.92rem] text-ink-2">{intro}</p>
+        <p className="trainer-intro max-w-[32rem] text-[0.92rem] text-ink-2">{intro}</p>
       </header>
       {settings && (
         <div className="trainer-settings mt-4 rounded-xl border border-line bg-white wide:mt-6">

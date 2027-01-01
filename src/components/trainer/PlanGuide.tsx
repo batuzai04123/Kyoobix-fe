@@ -123,7 +123,7 @@ export function PlanGuide({
           </button>
         </div>
         <p className="text-[0.84rem] text-ink-3">
-          The lesson <InlineLink to="/first-block/inspection">Plan before you start</InlineLink> explains this way of planning.
+          The lesson <InlineLink to="/first-block#inspection">Plan before you start</InlineLink> explains this way of planning.
         </p>
       </>,
     )

@@ -15,6 +15,7 @@ import { tidy } from '../../cube/readAlg'
 import { randomFullScramble } from '../../cube/scramble'
 import { follow, pathMarks, type Path } from '../../lib/follow'
 import { STEP_VIEW } from '../../lib/stepView'
+import { useSimple } from '../../lib/mode'
 import { useScrambles } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useCoach } from '../../lib/useCoach'
@@ -44,6 +45,7 @@ const SHOW = { step: 'This step only', all: 'All colours' } as const
 export default function Guided() {
   const puzzle = usePuzzle()
   const { tools, progress, error } = useCoach()
+  const simple = useSimple()
   const [show, setShow] = useStored<keyof typeof SHOW>('guided-colours', 'step')
   const [scramble, setScramble] = useState<string[] | null>(null)
   const [help, setHelp] = useState<Help | null>(null)
@@ -153,20 +155,22 @@ export default function Guided() {
       left={
         <>
           <ScrambleBar scramble={scramble} waiting="Making a scramble...">
-            <ScrambleHistory
-              scrambles={scrambles}
-              label={(e) => (e.kind === 'own' ? 'your own' : '')}
-              onOpen={(e) => {
-                request.current++
-                select(e.id)
-                place(parseAlg(e.scramble))
-              }}
-            />
+            {!simple && (
+              <ScrambleHistory
+                scrambles={scrambles}
+                label={(e) => (e.kind === 'own' ? 'your own' : '')}
+                onOpen={(e) => {
+                  request.current++
+                  select(e.id)
+                  place(parseAlg(e.scramble))
+                }}
+              />
+            )}
           </ScrambleBar>
           <CubeStage
             scramble={scramble?.join(' ') ?? ''}
             moves={moves}
-            mask={show === 'all' || !step ? STEP_MASKS.full : STEP_VIEW[step].mask}
+            mask={(show === 'all' && !simple) || !step ? STEP_MASKS.full : STEP_VIEW[step].mask}
             side={step === 'fb' ? 'left' : 'right'}
             speed={3.2}
             pace={session.pace}
@@ -190,12 +194,14 @@ export default function Guided() {
           <Panel
             title="Your progress"
             aside={
-              <Segmented
-                label="Colours"
-                value={show}
-                onChange={setShow}
-                options={(Object.keys(SHOW) as (keyof typeof SHOW)[]).map((k) => ({ value: k, label: SHOW[k] }))}
-              />
+              !simple && (
+                <Segmented
+                  label="Colours"
+                  value={show}
+                  onChange={setShow}
+                  options={(Object.keys(SHOW) as (keyof typeof SHOW)[]).map((k) => ({ value: k, label: SHOW[k] }))}
+                />
+              )
             }
           >
             <ol className="flex flex-col gap-1">
@@ -271,15 +277,17 @@ export default function Guided() {
             )}
           </Panel>
 
-          <Panel title="Your own scramble">
-            <ScrambleInput
-              onUse={(s) => {
-                request.current++
-                add(s, 'own')
-                place(s)
-              }}
-            />
-          </Panel>
+          {!simple && (
+            <Panel title="Your own scramble">
+              <ScrambleInput
+                onUse={(s) => {
+                  request.current++
+                  add(s, 'own')
+                  place(s)
+                }}
+              />
+            </Panel>
+          )}
         </>
       }
     />

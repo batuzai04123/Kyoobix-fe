@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SHEET } from '../../app/curriculum'
-import { LessonPage } from '../../app/Shell'
+import { Lesson, Sub } from '../../app/StepPage'
 import { Alg, Callout } from '../../components/Bits'
 import { CaseGallery } from '../../components/CaseGallery'
 import { CaseDiagram, CornerDiagram } from '../../components/CornerDiagram'
@@ -26,22 +26,22 @@ const NO_MOVES: readonly string[] = []
 
 export function TheStep() {
   return (
-    <LessonPage
-      path="/cmll/the-step"
+    <Lesson
+      id="the-step"
       lead="Both blocks are finished. Now you solve the four top corners with an algorithm: a list of moves that you memorise. This is the only step of Roux where you must memorise moves."
     >
       <figure className="overflow-hidden rounded-xl border border-line bg-white p-3">
         <CubeStage scramble="" moves={NO_MOVES} mask={STEP_MASKS.cmll} home="right" label="Top corners" className="h-[21rem]" />
       </figure>
 
-      <h2>What CMLL means</h2>
+      <Sub>What CMLL means</Sub>
       <p>
         CMLL means "corners of the last layer, and the <strong>M</strong> slice can change". The six edges that are not
         solved yet can move to any place. You will solve them in the next step. Because of this, the algorithms are short.
         They have about ten moves on average, and the shortest has six.
       </p>
 
-      <h2>Two things to fix</h2>
+      <Sub>Two things to fix</Sub>
       <p>Each corner needs two things:</p>
       <ul>
         <li>
@@ -56,17 +56,17 @@ export function TheStep() {
         U turn, the corners are solved. You can do that U turn in the last step.
       </p>
 
-      <h2>Two ways to do it</h2>
+      <Sub>Two ways to do it</Sub>
       <figure className="overflow-hidden rounded-xl border border-line bg-white">
         <table className="w-full border-collapse text-left text-[0.94rem]">
           <thead>
             <tr className="border-b border-line text-ink-3">
-              <th className="px-4 py-2.5 font-medium" />
-              <th className="px-4 py-2.5 font-medium">Two looks</th>
-              <th className="px-4 py-2.5 font-medium">One look</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4" />
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Two looks</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">One look</th>
             </tr>
           </thead>
-          <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
+          <tbody className="[&_td]:px-2.5 [&_td]:py-2.5 sm:[&_td]:px-4 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
             <tr>
               <td className="font-medium">How it works</td>
               <td>Twist the corners, look again, then put them in place</td>
@@ -101,7 +101,7 @@ export function TheStep() {
           you know, if they solve the corners and do not break the blocks.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -110,11 +110,11 @@ export function TheStep() {
 export function ReadingTheTop() {
   const puzzle = usePuzzle()
   return (
-    <LessonPage
-      path="/cmll/reading-the-top"
+    <Lesson
+      id="reading-the-top"
       lead="Look only at the yellow stickers of the corners. Count how many have yellow on top. Then see where the other yellow stickers are. There are only eight patterns."
     >
-      <h2>Count the corners with yellow on top</h2>
+      <Sub>Count the corners with yellow on top</Sub>
       <ul>
         <li>
           <strong>Four:</strong> the pattern is O. You do not need to twist any corner.
@@ -134,7 +134,7 @@ export function ReadingTheTop() {
         the wrong way.
       </p>
 
-      <h2>The eight patterns</h2>
+      <Sub>The eight patterns</Sub>
       <div className="wide-block grid gap-3 sm:grid-cols-2">
         {CMLL_GROUPS.map((g) => (
           <div key={g.id} className="!mt-0 flex items-center gap-4 rounded-xl border border-line bg-white p-4">
@@ -161,7 +161,7 @@ export function ReadingTheTop() {
         square are the stickers on the sides.
       </p>
 
-      <h2>Patterns that look similar</h2>
+      <Sub>Patterns that look similar</Sub>
       <p>
         <strong>U or T:</strong> look at the two corners without yellow on top. If their yellow stickers are on the same
         side, it is U. If they are on opposite sides, it is T.
@@ -181,7 +181,7 @@ export function ReadingTheTop() {
           than the first nine algorithms, try to answer correctly in less than one second.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -189,8 +189,8 @@ export function ReadingTheTop() {
 
 export function TwoLookTwist() {
   return (
-    <LessonPage
-      path="/cmll/two-look-twist"
+    <Lesson
+      id="two-look-twist"
       lead="In the first look, you learn seven algorithms for seven patterns. After it, every corner has yellow on top. The corners do not have to be in the correct places yet."
     >
       <CaseGallery
@@ -203,14 +203,14 @@ export function TwoLookTwist() {
         }))}
       />
 
-      <h2>Hold the cube correctly before you start</h2>
+      <Sub>Hold the cube correctly before you start</Sub>
       <p>
         Each algorithm works only when you hold the pattern the correct way. The text next to it tells you how. Turn the top
         layer until it matches. If you start the wrong way, you will get another pattern, but the blocks are still fine. Look
         at the new pattern and try again.
       </p>
 
-      <h2>Which ones to learn first</h2>
+      <Sub>Which ones to learn first</Sub>
       <ol>
         <li>
           <strong>Sune and Anti-Sune.</strong> If you repeat these two, you can solve every pattern. So you can start to solve
@@ -233,7 +233,7 @@ export function TwoLookTwist() {
           is normal. After the last turn, check only that both blocks are complete.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -247,11 +247,11 @@ const SWAPS = [
 export function TwoLookPlace() {
   const puzzle = usePuzzle()
   return (
-    <LessonPage
-      path="/cmll/two-look-place"
+    <Lesson
+      id="two-look-place"
       lead="In the second look, yellow is on top of every corner, but some corners may need to change places. There are only two cases. In one of six solves, you do not need to do anything."
     >
-      <h2>Look for two stickers of the same colour</h2>
+      <Sub>Look for two stickers of the same colour</Sub>
       <p>
         Look at the corner stickers on each side of the cube. Each side has two of them. If one side has{' '}
         <strong>two stickers of the same colour</strong>, those two corners are correct. The two corners on the opposite side
@@ -284,26 +284,26 @@ export function TwoLookPlace() {
         cases={PLACE_ALGS.map((a) => ({ look: `${a.name}. ${a.look}`, alg: a.alg }))}
       />
 
-      <h2>How often you see each case</h2>
+      <Sub>How often you see each case</Sub>
       <p>
         You swap corners next to each other in four of six solves. You swap diagonal corners in one of six. In one of six, the
         corners are already solved. So learn the first algorithm very well. It has 13 moves, and you do not need to change how
         you hold the cube.
       </p>
 
-      <h2>Look early to save time</h2>
+      <Sub>Look early to save time</Sub>
       <p>
         You can look for the matching side while you do the last two or three turns of the twist algorithm. You already know
         these turns, so you do not have to watch them.
       </p>
 
-      <h2>All nine on one page</h2>
+      <Sub>All nine on one page</Sub>
       <p>
         Now you have seen all nine algorithms for two looks. They are together on the first page of the{' '}
         <Link to={SHEET.path}>algorithm sheet</Link>. Print it, or save it as a picture on your phone, and keep it next to you when
         you practise.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -319,11 +319,11 @@ const PATTERNS = [
 export function Recognition() {
   const puzzle = usePuzzle()
   return (
-    <LessonPage
-      path="/cmll/recognition"
+    <Lesson
+      id="recognition"
       lead="To solve the corners in one look, you must know which of the 42 cases you have. You only need to compare three stickers, and you never need to look at the back or the left side."
     >
-      <h2>First find the group, then compare three stickers</h2>
+      <Sub>First find the group, then compare three stickers</Sub>
       <ol>
         <li>
           <strong>Find the group.</strong> Look at the yellow stickers, as you did before.
@@ -378,7 +378,7 @@ export function Recognition() {
         If they are opposite colours, swap the diagonal corners. If not, swap two corners that are next to each other.
       </p>
 
-      <h2>Where the names come from</h2>
+      <Sub>Where the names come from</Sub>
       <p>
         Most names describe a pattern of four stickers, one on each corner. In the groups Pi and H, look at the top of all four
         corners. In Sune, Anti-Sune, U and T, look at the top of the two back corners and at the front of the two front corners.
@@ -402,7 +402,7 @@ export function Recognition() {
         Many solvers recognise a case by its pattern. Start with the three stickers. After you see a case many times, you will
         recognise its pattern too. You can see the lines for every case in <Link to="/cmll/cases">All 42 cases</Link>.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -410,11 +410,11 @@ export function Recognition() {
 
 export function Memory() {
   return (
-    <LessonPage
-      path="/cmll/memory"
+    <Lesson
+      id="memory"
       lead="It is not very hard to learn 42 algorithms. It is harder to remember them all and not mix them up. A good plan helps."
     >
-      <h2>Learn one group at a time, in this order</h2>
+      <Sub>Learn one group at a time, in this order</Sub>
       <ol>
         <li>
           <strong>O</strong> (2 cases). You know both from the two-look method.
@@ -437,7 +437,7 @@ export function Memory() {
         you can always finish the cube.
       </p>
 
-      <h2>How to learn a new algorithm</h2>
+      <Sub>How to learn a new algorithm</Sub>
       <ol>
         <li>Watch it in the <Link to="/cmll/cases">case list</Link>. See how the blocks open and close.</li>
         <li>
@@ -445,11 +445,11 @@ export function Memory() {
         </li>
         <li>Turn it slowly ten times without reading it.</li>
         <li>Set up the case again. Look at the pattern first, and then solve it.</li>
-        <li>Mark it as "Learning". Then you can practise it in the trainer.</li>
+        <li>Mark it as "Learning". Then you can practise it in the Advanced trainer.</li>
       </ol>
       <p>Two or three new cases a day are enough. Most people need one or two months to learn all of them.</p>
 
-      <h2>How to remember them</h2>
+      <Sub>How to remember them</Sub>
       <p>
         The trainer shows you the cases that you missed more often. Practise for ten minutes a day. Mark a case as "Known" when
         you solved it from memory on three different days.
@@ -466,6 +466,6 @@ export function Memory() {
           one until you no longer use the old one.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }

@@ -88,7 +88,7 @@ export function PieceFinder({
         return (
           <li
             key={p.id}
-            className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 py-1.5 touch:py-2.5"
+            className="flex flex-wrap items-baseline justify-between gap-x-3 py-1.5 touch:py-2.5"
             onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(p.id)}
             onPointerLeave={(e) => e.pointerType === 'mouse' && onHover(null)}
             // A finger cannot hover: press once to pick, press again to let go.
@@ -103,7 +103,7 @@ export function PieceFinder({
               {status === 'home' ? 'in place' : status === 'joined' ? 'joined' : 'not joined'}
             </span>
             {!loc.solved && (
-              <span className="col-span-2 text-[0.82rem] text-ink-3">
+              <span className="w-full text-[0.82rem] text-ink-3">
                 {positionWords(loc.position)}, {BLOCKS[block].color} facing {FACING[loc.sideFace]}
               </span>
             )}
@@ -161,6 +161,7 @@ export function LevelPicker({
   histogram,
   onChange,
   note,
+  only,
 }: {
   block?: BlockId
   level: Level
@@ -169,6 +170,8 @@ export function LevelPicker({
   onChange: (l: Level) => void
   /** Said in place of the level's own note. */
   note?: string
+  /** Show just these levels, by name. */
+  only?: readonly { value: Level; label: string }[]
 }) {
   const total = histogram?.reduce((a, b) => a + b, 0) ?? 0
   const share = (d: number) => {
@@ -177,7 +180,7 @@ export function LevelPicker({
     return pct >= 1 ? `${Math.round(pct)}% of scrambles` : pct >= 0.01 ? `${pct.toFixed(2)}% of scrambles` : 'almost never in a real scramble'
   }
   const lit = block === 'fb' ? 'border-st-red bg-st-red text-white' : 'border-ink bg-st-orange text-ink'
-  const named: { value: Level; label: string }[] = [
+  const named: readonly { value: Level; label: string }[] = only ?? [
     { value: 'real', label: 'Like real scrambles' },
     ...(block === 'sb'
       ? ([
@@ -189,7 +192,7 @@ export function LevelPicker({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Moves from solved">
-        {Array.from({ length: maxDepth }, (_, i) => i + 1).map((d) => (
+        {Array.from({ length: only ? 0 : maxDepth }, (_, i) => i + 1).map((d) => (
           <button
             key={d}
             type="button"
@@ -209,7 +212,7 @@ export function LevelPicker({
             type="button"
             aria-pressed={level === n.value}
             onClick={() => onChange(n.value)}
-            className={`h-9 rounded-md border-[1.5px] px-3 text-[0.86rem] font-semibold transition-colors ${
+            className={`h-9 rounded-md border-[1.5px] px-3 text-[0.86rem] font-semibold transition-colors touch:min-h-11 ${
               level === n.value ? lit : 'border-line bg-white text-ink-2 hover:border-ink'
             }`}
           >
@@ -219,7 +222,7 @@ export function LevelPicker({
       </div>
       <p className="mt-2 text-[0.86rem] text-ink-2">
         {note ?? LEVEL_NOTE[block][levelKey(level)] ?? 'Harder than most. Plan the first pair. Then look for the next pair while you turn.'}
-        {note === undefined && typeof level === 'number' && histogram && <span className="text-ink-3"> ({share(level)}.)</span>}
+        {note === undefined && !only && typeof level === 'number' && histogram && <span className="text-ink-3"> ({share(level)}.)</span>}
       </p>
     </div>
   )

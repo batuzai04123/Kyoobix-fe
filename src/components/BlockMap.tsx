@@ -98,7 +98,7 @@ export function BlockMap({ block = 'fb', features, only, highlight, onPick, widt
       width={width}
       role="img"
       aria-label={label ?? describe(features, block)}
-      className="block"
+      className="block shrink-0"
     >
       {CELLS_OF[block].map((c, i) => {
         const state = stateOf(c.piece)

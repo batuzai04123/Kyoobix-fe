@@ -14,13 +14,17 @@ All phases are built. Each one covers a step of the method with lessons and a tr
 The First Block came first on purpose. It has no fixed recipe, it is the step learners find hardest, and how well it
 goes decides how the rest of the solve goes.
 
+All lessons of a phase are on one long page. An "On this page" list shows where the reader is. What a beginner does not
+need yet comes at the end of the page, under its own heading. The trainers have two modes. **Simple** is the start: a few
+levels and the help that a beginner needs. **Advanced** shows everything that is described below.
+
 ---
 
 ## Phase 0: Know the method (built)
 
-Six reading pages.
+Six lessons.
 
-| Page | Covers |
+| Lesson | Covers |
 | --- | --- |
 | What Roux is | The four steps, with a cube that lights up the pieces of each step |
 | Why Roux | Fewer moves, less memorising, no rotations, understanding over recipes |
@@ -173,5 +177,4 @@ Ideas that were listed from the start and are still open.
 | `src/app/` | Navigation, the page frame, and the titles and descriptions for search engines |
 | `build/` | The part of the build that writes every page as HTML |
 
-Adding a lesson means: write the page, add its entry to `src/app/curriculum.ts`, add it to the list in `src/App.tsx`, and
-write its title and description in `src/app/seo.ts`.
+[CONTRIBUTING.md](../CONTRIBUTING.md) explains how to add a lesson or a page.
