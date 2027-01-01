@@ -60,6 +60,7 @@ scrambles fall. They show what is built and exactly how many moves remain after 
 every shortest solution next to the step-by-step route from the lessons. The Second Block has drills for the last pair,
 and the First Block can be planned together with the next edge. The First Block can also be planned first and then
 turned from memory: its pieces turn grey with the first turn, and the cube can show the Second Block pieces instead.
+"Help me plan" teaches the planning itself. It asks one question at a time, and every answer can be checked.
 
 **The corner trainer** has five drills, from naming the yellow pattern to solving any of the 42 cases in one look. It
 times you and brings back what you miss.

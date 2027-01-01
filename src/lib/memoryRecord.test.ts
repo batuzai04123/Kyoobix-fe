@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MEMORY_GOAL, MEMORY_WINDOW, recordTry, summarize, type MemoryRecord, type TryEnd } from './memoryRecord'
+import { MEMORY_GOAL, MEMORY_WINDOW, NEW_TRY, followTry, recordTry, summarize, type MemoryRecord, type TryEnd } from './memoryRecord'
 
 const after = (level: string, ends: TryEnd[], start: MemoryRecord = {}) => ends.reduce((r, end) => recordTry(r, level, end), start)
 const solved = (extra = 0): TryEnd => ({ how: 'solved', extra })
@@ -69,5 +69,49 @@ describe('the summary of a level', () => {
     const good = after('3', Array.from({ length: MEMORY_WINDOW }, () => solved()))
     expect(summarize(good['3']).reached).toBe(true)
     expect(summarize(after('3', [missed, missed, missed], good)['3']).reached).toBe(false)
+  })
+})
+
+describe('one try from memory', () => {
+  const still = { turned: false, playing: false, guided: false }
+  const turning = { turned: true, playing: false, guided: false }
+
+  it('begins with the first turn', () => {
+    expect(followTry(NEW_TRY, still)).toBe(NEW_TRY)
+    expect(followTry(NEW_TRY, turning)).toEqual({ ...NEW_TRY, begun: true })
+  })
+
+  it('gives the same try back when nothing changed', () => {
+    const begun = followTry(NEW_TRY, turning)
+    expect(followTry(begun, turning)).toBe(begun)
+  })
+
+  it('counts a played sequence and an open guide as seeing the pieces', () => {
+    expect(followTry(NEW_TRY, { ...turning, playing: true }).seen).toBe(true)
+    expect(followTry(NEW_TRY, { ...turning, guided: true }).seen).toBe(true)
+    const seen = followTry(NEW_TRY, { ...turning, guided: true })
+    expect(followTry(seen, turning).seen).toBe(true)
+  })
+
+  it('does not count a guide that is open before the first turn', () => {
+    expect(followTry(NEW_TRY, { ...still, guided: true })).toBe(NEW_TRY)
+  })
+
+  it('starts a new try back at the scramble', () => {
+    const used = { begun: true, seen: true, judged: true, helped: true }
+    expect(followTry(used, still)).toBe(NEW_TRY)
+  })
+
+  it('keeps the try while its turns are played again from the scramble', () => {
+    const used = { begun: true, seen: true, judged: true, helped: false }
+    expect(followTry(used, { ...still, playing: true })).toBe(used)
+  })
+
+  it('keeps help from before the first turn until the try is over', () => {
+    const helped = { ...NEW_TRY, helped: true }
+    expect(followTry(helped, still)).toBe(helped)
+    const begun = followTry(helped, turning)
+    expect(begun.helped).toBe(true)
+    expect(followTry(begun, still).helped).toBe(false)
   })
 })

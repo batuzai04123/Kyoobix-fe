@@ -62,3 +62,31 @@ export function summarize(level: MemoryLevel = EMPTY_MEMORY): MemorySummary {
     reached: solved.length >= MEMORY_GOAL,
   }
 }
+
+/* ---------------- one try ---------------- */
+
+/** One try at a case: from the first turn until the cube is back at the scramble. */
+export interface MemoryTry {
+  /** A turn was made. */
+  begun: boolean
+  /** The pieces were in sight before the block was done. */
+  seen: boolean
+  /** It went into the record. */
+  judged: boolean
+  /** Help was used, before the first turn or after it. */
+  helped: boolean
+}
+
+export const NEW_TRY: MemoryTry = { begun: false, seen: false, judged: false, helped: false }
+
+/**
+ * The try, after a look at the trainer as it is now. A played sequence or an
+ * open guide shows the pieces. Back at the scramble a new try begins, and help
+ * from the last one is forgotten. Gives the same object back when nothing changed.
+ */
+export function followTry(t: MemoryTry, now: { turned: boolean; playing: boolean; guided: boolean }): MemoryTry {
+  // While a sequence is played from the scramble, there are no turns for a moment.
+  if (!now.turned) return t.begun && !now.playing ? NEW_TRY : t
+  const seen = t.seen || now.playing || now.guided
+  return t.begun && seen === t.seen ? t : { ...t, begun: true, seen }
+}

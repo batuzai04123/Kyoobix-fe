@@ -658,6 +658,11 @@ export function Inspection() {
       <h2>Use the trainer to practise planning</h2>
       <ul>
         <li>
+          Press <strong>Help me plan</strong>. The trainer then asks you one question at a time: find the pieces, choose a
+          pair, find the turns, and follow the other pieces. You can check every answer. At the end, the cube goes back to
+          the scramble, and you make the turns from memory.
+        </li>
+        <li>
           If you cannot find a solution, press <strong>Where do I start?</strong> for a small hint, or{' '}
           <strong>Show me the solution</strong> to see every step with an explanation. To understand one of the listed solutions, press <strong>Explain this solution</strong>.
         </li>

@@ -348,6 +348,13 @@ is done or when the learner asks for them. While they are grey, the cube shows n
 pieces. Only the first try of a case goes into the record, because a case that went wrong could otherwise be repeated
 until it fits. The goal of 8 solved out of the last 10 cases was chosen for this app; it does not come from a source.
 
+**Learning to plan.** A finished solution does not teach planning, because the learner never has to find a turn or
+follow a piece. "Help me plan" therefore asks first and answers second, in the order of the lesson: find the five
+pieces, choose the pair that needs the fewest turns, find the turns of one step, and say where the waiting pieces are
+after those turns. Every answer stays closed until it is asked for, and the cube shows no arrow before that. Then the
+cube makes the turns of the step, so the learner can check the answer. At the end the cube goes back to the scramble and
+the block is turned without the guide.
+
 ### 5.9 Why most of the cube is grey
 
 Fifteen of the twenty movable pieces are irrelevant to this step. Three display settings exist:

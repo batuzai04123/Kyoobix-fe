@@ -10,7 +10,7 @@ import { tidy } from '../../cube/readAlg'
 import { byEase, findStarts, type RatedStart } from '../../cube/starts'
 import { fullScrambleFor, randomFullScramble } from '../../cube/scramble'
 import { isTypingTarget } from '../../lib/keys'
-import { EMPTY_MEMORY, MEMORY_GOAL, MEMORY_WINDOW, recordTry, type MemoryRecord } from '../../lib/memoryRecord'
+import { EMPTY_MEMORY, MEMORY_GOAL, MEMORY_WINDOW, NEW_TRY, followTry, recordTry, type MemoryRecord } from '../../lib/memoryRecord'
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useGuide } from '../../lib/useGuide'
@@ -36,9 +36,10 @@ import {
   Toggle,
   TrainerPage,
 } from './Layout'
-import { GuidePanel } from './GuidePanel'
+import { GuidePanel, type GuideMode } from './GuidePanel'
 import { DEFAULTS, kindLabel, kindOf, settingsOf, type Settings } from './kinds'
 import { LookBack } from './LookAheadBox'
+import { PlanGuide, type PlanView } from './PlanGuide'
 import { ScrambleHistory } from './ScrambleHistory'
 import { Solutions } from './Solutions'
 import {
@@ -71,8 +72,6 @@ const SQUARE: Record<'frontPair' | 'backPair', PieceId[]> = {
   backPair: ['DR', 'DRF', 'FR'],
 }
 const NO_ARROWS: Travel[] = []
-/** A try from memory that has just begun. */
-const NEW_TRY = { seen: false, judged: false }
 const COLOR = { fb: 'var(--color-st-red)', sb: 'var(--color-st-orange)' }
 const PLUS_MASK = buildMask({ bright: [...FB_NAMES, 'DR'], dim: ['U', 'D', 'F', 'B', 'R'], rest: 'ignored' })
 
@@ -94,8 +93,10 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const [live, setLive] = useState<{ coord: number; distance: number } | null>(null)
   const [hovered, setHovered] = useState<PieceId | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
-  /** This try from memory: the pieces came back before the block was done, and it went into the record. */
+  /** This try at the case: whether the pieces were in sight, whether help was used, whether it is in the record. */
   const [attempt, setAttempt] = useState(NEW_TRY)
+  /** Where the reader is in the planning guide; null when the guide shows a whole solution. */
+  const [plan, setPlan] = useState<PlanView | null>(null)
   /** How the first try of this case ended. Later tries do not change the record. */
   const [firstTry, setFirstTry] = useState<{ how: 'solved' | 'missed' | 'helped'; count: number } | null>(null)
   const request = useRef(0)
@@ -140,6 +141,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
         setRecorded(false)
         setAttempt(NEW_TRY)
         setFirstTry(null)
+        setPlan(null)
         if (distance === 0) return
         const a = await solver.analyze(coord, 1, 16)
         if (id === request.current) setAnalysis(a)
@@ -246,10 +248,9 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   /* ---------------- turning from memory ---------------- */
 
   const turned = moves.length > 0
-  // A played sequence or an open guide shows the pieces, so this try is not from memory any more.
-  if (fromMemory && turned && !attempt.seen && (playing || guide !== null)) setAttempt({ ...attempt, seen: true })
-  // Back at the scramble, a new try begins.
-  if (!turned && !playing && (attempt.seen || attempt.judged)) setAttempt(NEW_TRY)
+  // A played sequence or an open guide shows the pieces. Back at the scramble, a new try begins.
+  const tried = followTry(attempt, { turned, playing, guided: guide !== null })
+  if (tried !== attempt) setAttempt(tried)
   /** The pieces are out of sight: from the first turn until the block is done, or until the reader asks for them. */
   const hiding = fromMemory && turned && !finished && !playing && guide === null && !attempt.seen
   /** The first try of this case has not ended yet, so it still goes into the record. */
@@ -313,11 +314,13 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     if (recorded || !kase) return
     showPieces()
     setAided(true)
+    setAttempt((a) => ({ ...a, helped: true }))
     change(kase.id, { helped: true })
   }
   const playSolution = (solution: readonly string[]) => {
     if (kase && !recorded) change(kase.id, { helped: true })
     setAided(true)
+    setAttempt((a) => ({ ...a, helped: true }))
     session.play(solution, 'start')
   }
   const showHint = async () => {
@@ -339,7 +342,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const guideBeside = useRef<HTMLDivElement>(null)
   const guideBelow = useRef<HTMLDivElement>(null)
 
-  const guideFromHere = async (choosing: boolean) => {
+  const guideFromHere = async (mode: GuideMode) => {
     if (!puzzle || !state || coordNow === null) return
     help()
     setPairLit(null)
@@ -376,12 +379,19 @@ export function BlockTrainer({ block }: { block: BlockId }) {
         : []
     const best = easiestToSee(puzzle, state, [prepared, fitting, routes].find((r) => r.length > 0) ?? [], block)
     const follows = fitting.some((r) => r.join() === best?.join())
-    if (best && id === request.current) begin({ solution: best, start: state, from: moves, starts, follows, choosing })
+    if (!best || id !== request.current) return
+    setPlan(mode === 'plan' ? { stage: 'find', turns: 0, travel: 0 } : null)
+    begin({ solution: best, start: state, from: moves, starts, follows, choosing: mode === 'start' })
+  }
+  const planFromHere = async () => {
+    await guideFromHere('plan')
+    for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
   }
   const explainSolution = (solution: readonly string[]) => {
     if (!puzzle || !kase) return
     help()
     restart()
+    setPlan(null)
     begin({ solution, start: puzzle.blockState(block, kase.scramble), from: [] })
     for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
   }
@@ -409,16 +419,22 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   }, [puzzle, solver, block, scrambleNow, ownTurns])
   const lookedBack = back && back.turns === ownTurns ? back.look : null
 
+  /** The guide is a plan that the reader makes: answers stay closed until they are asked for. */
+  const planning = plan !== null && guide !== null
+  // Before the first step, the reader looks at single pieces and at pairs.
+  const looking = guide?.choosing || (planning && plan.stage !== 'steps' && guide.made === 0)
+  /** The turns of the step at hand are not shown yet, so nothing on the cube may give them away. */
+  const closed = planning && guide.step >= plan.turns
   // The parts of this step, plus everything built so far: it must stay in sight to be kept together.
   const lit =
     guide?.next && !done
       ? [
-          ...guide.next.pieces,
+          ...(closed ? guide.steps[guide.step].parts.flatMap((p) => p.pieces) : guide.next.pieces),
           ...guide.steps[guide.step].built.flatMap((p) => p.pieces),
         ]
       : null
-  const litKey = (guide?.choosing ? pairLit : lit)?.join() ?? ''
-  const arrows = guide?.next && !guide.choosing && !playing && !hovered ? guide.next.arrows : NO_ARROWS
+  const litKey = (looking ? pairLit : lit)?.join() ?? ''
+  const arrows = guide?.next && !looking && !closed && !playing && !hovered ? guide.next.arrows : NO_ARROWS
 
   const mask = useMemo(
     () =>
@@ -442,7 +458,29 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     )
   }
 
-  const guidePanel = guided ? (
+  const guidePanel = !guided ? null : plan && guide && puzzle && state ? (
+    <PlanGuide
+      puzzle={puzzle}
+      block={block}
+      state={state}
+      guide={guide}
+      plan={plan}
+      onPlan={setPlan}
+      onLight={setPairLit}
+      shortest={distanceNow}
+      ready={coordNow !== null && !done}
+      busy={playing}
+      memory={fromMemory}
+      onPlay={(m) => session.play(m)}
+      onBack={session.goTo}
+      onAgain={() => void guideFromHere('plan')}
+      onClose={() => {
+        setPairLit(null)
+        setPlan(null)
+        stop()
+      }}
+    />
+  ) : (
     <GuidePanel
       block={block}
       state={state}
@@ -451,16 +489,26 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       shortest={distanceNow}
       ready={coordNow !== null && !done}
       busy={playing}
-      onBegin={(choosing) => void guideFromHere(choosing)}
+      onBegin={(mode) => void guideFromHere(mode)}
       onPlay={(m) => session.play(m)}
       onBack={session.goTo}
     />
-  ) : null
+  )
 
   const target = plusGoal ? 'Block and edge' : 'Block'
   const maxDepth = info?.maxDepth ?? (block === 'fb' ? 9 : 14)
   const inMoves = `in ${count} ${count === 1 ? 'move' : 'moves'}`
   const toGo = distanceNow === null ? '' : ` It needs ${distanceNow} more ${distanceNow === 1 ? 'move' : 'moves'}.`
+  // Help counts for the try it was used in. After it, the same case can be solved without help, but not for the record.
+  const withHelp = attempt.helped
+  const helpedBefore = ' You used help for this case before, so it does not count for your record.'
+  const recordNote = fromMemory
+    ? kase?.repeat || !attempt.judged
+      ? ' You tried this one before, so it does not change your record.'
+      : !withHelp && firstTry?.how === 'helped' && helpedBefore
+    : kase?.repeat
+      ? ' You solved this one before, so it does not change your record.'
+      : !withHelp && aided && helpedBefore
   return (
     <TrainerPage
       color={COLOR[block]}
@@ -604,9 +652,14 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             {fromMemory && kase && !finished && !playing && guide === null && (
               <>
                 {!turned ? (
-                  <p className="mt-3 text-[0.9rem] text-ink-2">
-                    Plan all your moves now. The First Block pieces turn grey when you make the first turn.
-                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-[0.9rem] text-ink-2">
+                      Plan all your moves now. The First Block pieces turn grey when you make the first turn.
+                    </p>
+                    <button type="button" className="btn btn-quiet" disabled={coordNow === null} onClick={() => void planFromHere()}>
+                      Help me plan
+                    </button>
+                  </div>
                 ) : hiding ? (
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <p className="text-[0.9rem] text-ink-2">
@@ -632,17 +685,15 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               </>
             )}
             {finished && kase && (
-              <Notice tone={aided ? 'plain' : (fromMemory ? !attempt.seen : count <= kase.distance) ? 'good' : 'more'}>
-                {aided
-                  ? `${target} solved with help ${inMoves}. Press Start over and try it again without help.`
+              <Notice tone={withHelp ? 'plain' : (fromMemory ? !attempt.seen : count <= kase.distance) ? 'good' : 'more'}>
+                {withHelp
+                  ? `${target} solved with help ${inMoves}. Press Start over and ${fromMemory ? 'do it again from memory' : 'try it again without help'}.`
                   : fromMemory && attempt.seen
                     ? `Solved ${inMoves}, but you looked at the pieces. Press Start over and try it again from memory.`
                     : `${fromMemory ? 'Solved from memory' : 'Solved'} ${inMoves}. ${
                         count <= kase.distance ? 'That is the fewest possible.' : `The shortest solution has ${kase.distance}.`
                       }`}
-                {fromMemory
-                  ? (kase.repeat || !attempt.judged) && ' You tried this one before, so it does not change your record.'
-                  : kase.repeat && ' You solved this one before, so it does not change your record.'}
+                {recordNote}
               </Notice>
             )}
             {lookedBack && <LookBack look={lookedBack} moves={parseAlg(ownTurns)} onShow={explainSolution} />}
