@@ -1,104 +1,152 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useStored } from '../lib/storage'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { useDonePages } from '../lib/donePages'
+import { keepPlace, keptPlace, scrollToPart, scrollToPlace } from '../lib/scrollTo'
 import { InstallApp, UpdateNotice } from './AppInstall'
-import { ABOUT, METHODS_PAGE, SECTIONS, SHEET, TRAINERS, TUTORIAL, findPage, neighbours, type Section } from './curriculum'
+import { MORE, PRACTISE, STEPS, TUTORIAL, oldLessonPath } from './curriculum'
 import { feedbackLink } from './links'
+import { ModeSwitch } from './ModeSwitch'
 import { pageTitle } from './seo'
+import { StepBadge } from './StepBadge'
 import { VisitNotice } from './VisitNotice'
 
-export function useDonePages() {
-  return useStored<string[]>('done-pages', [])
-}
-
-/** The app's mark: the block as seen from the red side, one sticker lit. */
 /** The same cube as in the browser tab: both blocks and the top corners are solved. */
 function Mark() {
   return <img src="/cube.svg" alt="" width="36" height="36" className="shrink-0" />
 }
 
-function SectionNav({ section, done, onNavigate }: { section: Section; done: string[]; onNavigate: () => void }) {
+function MenuLink({ to, onPick, children }: { to: string; onPick: () => void; children: ReactNode }) {
   return (
-    <div>
-      <p className="flex items-center gap-2 px-3 text-[0.8rem] font-semibold text-ink-3">
-        <span
-          className="grid size-[1.15rem] place-items-center rounded-[4px] text-[0.68rem] font-bold text-white"
-          style={{ background: section.color, color: section.key === 'cmll' ? 'var(--color-ink)' : undefined }}
-        >
-          {section.step ?? ''}
-        </span>
-        {section.title}
-      </p>
-      <ul className="mt-1.5">
-        {section.pages.map((p) => (
-          <li key={p.path}>
-            <NavLink
-              to={p.path}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `flex items-center gap-2 rounded-md px-3 py-[0.32rem] text-[0.9rem] leading-snug transition-colors touch:min-h-11 ${
-                  isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'
-                }`
-              }
-            >
-              <span className="flex-1">{p.title}</span>
-              {p.kind === 'tool' && (
-                <span className="rounded-[4px] border border-current px-1 text-[0.66rem] font-semibold">Tool</span>
-              )}
-              {done.includes(p.path) && <span aria-label="done" className="size-2 rounded-[2px] bg-st-green" />}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <NavLink
+      to={to}
+      end
+      onClick={onPick}
+      className={({ isActive }) =>
+        `flex items-center gap-2.5 rounded-md px-3 py-[0.36rem] text-[0.92rem] leading-snug transition-colors touch:min-h-11 ${
+          isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'
+        }`
+      }
+    >
+      {children}
+    </NavLink>
   )
 }
 
-/** Big links to the trainers, for phones. */
-export function TrainerLinks({ onNavigate }: { onNavigate?: () => void }) {
+const MENU_BADGE = 'size-[1.15rem] rounded-[4px] text-[0.68rem]'
+
+/** The menu: one line for each page of the course. What is inside a page is in its own "On this page" list. */
+function Menu({ onPick }: { onPick: () => void }) {
+  const [done] = useDonePages()
+  const { pathname } = useLocation()
+  const inMore = MORE.some((p) => p.path === pathname)
+  const [more, setMore] = useState(inMore)
+  const [at, setAt] = useState(pathname)
+  if (at !== pathname) {
+    setAt(pathname)
+    if (inMore) setMore(true)
+  }
+  const title = 'mb-1 px-3 text-[0.8rem] font-semibold text-ink-3'
   return (
-    <ul className="grid grid-cols-2 gap-2">
-      {TRAINERS.map(({ path, name, section }) => (
-        <li key={path} className="last:col-span-2">
-          <NavLink
-            to={path}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              `flex min-h-14 items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2 leading-tight font-semibold ${
-                isActive ? 'border-ink bg-ink text-white' : 'border-line bg-white'
-              }`
-            }
-          >
-            <span
-              className="grid size-7 shrink-0 place-items-center rounded-[6px] text-[0.9rem] font-bold text-white"
-              style={{ background: section.color, color: section.key === 'cmll' ? 'var(--color-ink)' : undefined }}
-            >
-              {section.step ?? ''}
-            </span>
-            {name}
-          </NavLink>
-        </li>
-      ))}
-    </ul>
+    <>
+      <div>
+        <MenuLink to="/" onPick={onPick}>
+          Overview
+        </MenuLink>
+        <MenuLink to={TUTORIAL.path} onPick={onPick}>
+          {TUTORIAL.short}
+        </MenuLink>
+      </div>
+      <div>
+        <p className={title}>Learn</p>
+        {STEPS.map((s) => {
+          const ready = s.lessons.filter((l) => done.includes(oldLessonPath(s, l.id))).length
+          return (
+            <MenuLink key={s.path} to={s.path} onPick={onPick}>
+              <StepBadge section={s} className={MENU_BADGE} />
+              <span className="flex-1">{s.title}</span>
+              {ready > 0 && (
+                <span className="text-[0.76rem] tabular-nums opacity-75" title={`${ready} of ${s.lessons.length} parts done`}>
+                  {ready}/{s.lessons.length}
+                </span>
+              )}
+            </MenuLink>
+          )
+        })}
+      </div>
+      <div>
+        <p className={title}>Practise</p>
+        {PRACTISE.map((p) => (
+          <MenuLink key={p.path} to={p.path} onPick={onPick}>
+            <StepBadge section={p.section} className={MENU_BADGE} />
+            {p.name}
+          </MenuLink>
+        ))}
+      </div>
+      <div>
+        <button
+          type="button"
+          aria-expanded={more}
+          onClick={() => setMore(!more)}
+          className="flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-[0.8rem] font-semibold text-ink-3 hover:bg-white touch:min-h-11"
+        >
+          More
+          <span className="font-normal underline underline-offset-2">{more ? 'Hide' : 'Show'}</span>
+        </button>
+        <div hidden={!more}>
+          {MORE.map((p) => (
+            <MenuLink key={p.path} to={p.path} onPick={onPick}>
+              {p.name}
+            </MenuLink>
+          ))}
+        </div>
+      </div>
+      <InstallApp />
+    </>
   )
+}
+
+/** Opens a page at its top, or at the part that the link names, or where the reader was when they come back to it. */
+function useScrollPlace() {
+  const { key, pathname, hash } = useLocation()
+  const how = useNavigationType()
+  // Plain links inside a page and the first page all have the same key, so the address is part of the name.
+  const name = key + pathname + hash
+  const places = useRef(new Map<string, number>())
+  const now = useRef<{ name: string; pathname: string } | null>(null)
+  useEffect(() => {
+    const note = () => now.current && places.current.set(now.current.name, window.scrollY)
+    const leave = () => keepPlace(window.location.pathname + window.location.hash)
+    window.addEventListener('scroll', note, { passive: true })
+    window.addEventListener('pagehide', leave)
+    return () => {
+      window.removeEventListener('scroll', note)
+      window.removeEventListener('pagehide', leave)
+    }
+  }, [])
+  useEffect(() => {
+    const was = now.current
+    now.current = { name, pathname }
+    if (was?.pathname !== pathname) document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    const before = places.current.get(name)
+    if (how === 'POP' && was && before !== undefined) return scrollToPlace(before)
+    const kept = was ? null : keptPlace(pathname + hash)
+    if (kept !== null) return scrollToPlace(kept)
+    if (hash) return scrollToPart(hash.slice(1)) ?? undefined
+    if (was && was.name !== name) window.scrollTo(0, 0)
+  }, [name, pathname, hash, how])
 }
 
 export function Shell() {
-  const [done] = useDonePages()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-    document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
-  }, [pathname])
+  useScrollPlace()
 
   // The name that a bookmark gets.
   useEffect(() => {
     document.title = pageTitle(pathname)
   }, [pathname])
 
-  // While the contents cover the page, only they scroll.
+  // While the menu covers the page, only the menu scrolls.
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open)
     if (!open) return
@@ -111,66 +159,38 @@ export function Shell() {
   }, [open])
 
   return (
-    <div className="min-h-svh wide:grid wide:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="min-h-svh wide:grid wide:grid-cols-[15.5rem_minmax(0,1fr)]">
       <header className="sticky top-0 z-30 flex print:hidden h-(--bar) items-center justify-between border-b border-line bg-paper pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] wide:hidden">
         <Link to="/" className="flex items-center gap-2.5 font-semibold">
           <Mark /> Kyoobix
         </Link>
         <button type="button" className="btn btn-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Close' : 'Contents'}
+          {open ? 'Close' : 'Menu'}
         </button>
       </header>
 
       <nav
-        aria-label="Contents"
+        aria-label="Menu"
         className={`${
           open ? 'block' : 'hidden'
-        } print:hidden overflow-y-auto overscroll-contain bg-paper px-3 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] max-wide:fixed max-wide:inset-x-0 max-wide:top-(--bar) max-wide:bottom-0 max-wide:z-30 max-wide:pl-[max(0.75rem,env(safe-area-inset-left))] wide:sticky wide:top-0 wide:block wide:h-screen wide:border-r wide:border-line wide:py-7`}
+        } print:hidden overflow-y-auto overscroll-contain bg-paper px-3 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] max-wide:fixed max-wide:inset-x-0 max-wide:top-(--bar) max-wide:bottom-0 max-wide:z-30 max-wide:pl-[max(0.75rem,env(safe-area-inset-left))] wide:sticky wide:top-0 wide:block wide:h-screen wide:border-r wide:border-line wide:py-6`}
       >
-        <Link to="/" className="mb-7 hidden items-center gap-3 px-3 wide:flex" onClick={() => setOpen(false)}>
+        <Link to="/" className="mb-5 hidden items-center gap-3 px-3 wide:flex" onClick={() => setOpen(false)}>
           <Mark />
           <span className="text-[1.05rem] leading-tight font-semibold">
             Kyoobix
             <span className="block text-[0.78rem] font-normal text-ink-3">Free Roux trainer</span>
           </span>
         </Link>
-        <div className="flex flex-col gap-6">
-          <div>
-            {[{ path: '/', short: 'Overview' }, TUTORIAL, SHEET, METHODS_PAGE].map((p) => (
-              <NavLink
-                key={p.path}
-                to={p.path}
-                end
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
-                }
-              >
-                {p.short}
-              </NavLink>
-            ))}
-          </div>
-          <div className="wide:hidden">
-            <p className="mb-2 px-3 text-[0.8rem] font-semibold text-ink-3">Trainers</p>
-            <TrainerLinks onNavigate={() => setOpen(false)} />
-          </div>
-          {SECTIONS.map((s) => (
-            <SectionNav key={s.key} section={s} done={done} onNavigate={() => setOpen(false)} />
-          ))}
-          <NavLink
-            to={ABOUT.path}
-            onClick={() => setOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center rounded-md px-3 py-[0.32rem] text-[0.9rem] touch:min-h-11 ${isActive ? 'bg-ink font-medium text-white' : 'text-ink-2 hover:bg-white'}`
-            }
-          >
-            {ABOUT.title}
-          </NavLink>
-          <InstallApp />
+        <div className="mb-5 px-3">
+          <ModeSwitch />
+        </div>
+        <div className="flex flex-col gap-5">
+          <Menu onPick={() => setOpen(false)} />
         </div>
       </nav>
 
-      <main className="min-w-0 print:!p-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-12 wide:py-12">
+      <main className="min-w-0 print:!p-0 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] wide:px-8 wide:py-10 min-[100rem]:px-12">
         <Outlet />
         <p className="mx-auto mt-10 max-w-[62rem] text-[0.88rem] text-ink-3 print:hidden">
           Is something confusing, wrong or missing?{' '}
@@ -187,54 +207,5 @@ export function Shell() {
       </main>
       <UpdateNotice />
     </div>
-  )
-}
-
-/** Standard frame for a reading page: heading, body, and the way onward. */
-export function LessonPage({ path, lead, children }: { path: string; lead: ReactNode; children: ReactNode }) {
-  const page = findPage(path)
-  const { prev, next } = neighbours(path)
-  const [done, setDone] = useDonePages()
-  if (!page) return null
-  const isDone = done.includes(path)
-  const index = page.section.pages.findIndex((p) => p.path === path)
-  return (
-    <article className="mx-auto max-w-[62rem]">
-      <header className="prose">
-        <p className="flex items-center gap-2 text-[0.88rem] font-medium text-ink-3">
-          <span className="size-3 rounded-[3px]" style={{ background: page.section.color }} />
-          {page.section.step ? `Step ${page.section.step}: ` : ''}
-          {page.section.title}
-          {page.section.pages.length > 1 && `, part ${index + 1} of ${page.section.pages.length}`}
-        </p>
-        <h1 className="!mt-3 text-[2rem] font-bold sm:text-[2.5rem] wide:text-[3rem]">{page.title}</h1>
-        <p className="text-[1.18rem] leading-[1.5] text-ink-2">{lead}</p>
-      </header>
-
-      <div className="prose mt-8 [&>figure]:max-w-none">{children}</div>
-
-      <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-line pt-6">
-                  <button
-            type="button"
-            className="btn btn-quiet"
-            aria-pressed={isDone}
-            onClick={() => setDone(isDone ? done.filter((p) => p !== path) : [...done, path])}
-          >
-            <span className={`size-3 rounded-[3px] ${isDone ? 'bg-st-green' : 'bg-masked'}`} />
-            {isDone ? 'Marked as done' : 'Mark as done'}
-          </button>
-        <span className="flex-1" />
-        {prev && (
-          <Link to={prev.path} className="btn btn-quiet">
-            Back: {prev.title}
-          </Link>
-        )}
-        {next && (
-          <Link to={next.path} className="btn btn-primary">
-            Next: {next.title}
-          </Link>
-        )}
-      </footer>
-    </article>
   )
 }

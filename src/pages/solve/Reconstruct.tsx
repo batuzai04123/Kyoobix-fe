@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LessonPage } from '../../app/Shell'
+import { ToolPage } from '../../app/ToolPage'
 import { AlgDemo, type DemoStep } from '../../components/AlgDemo'
 import { Alg, Callout } from '../../components/Bits'
 import { SOLVE_STEPS, STEP_NAME, planSolve, type SolveStep } from '../../cube/coach'
@@ -89,7 +89,7 @@ export default function Reconstruct() {
   }
 
   return (
-    <LessonPage
+    <ToolPage
       path="/solve/reconstruct"
       lead="Enter the moves of a solve. You will see where each step ends and how many moves it needed."
     >
@@ -143,13 +143,13 @@ export default function Reconstruct() {
             <table className="w-full border-collapse text-left text-[0.94rem]">
               <thead>
                 <tr className="border-b border-line text-ink-3">
-                  <th className="px-4 py-2.5 font-medium">Step</th>
-                  <th className="px-4 py-2.5 font-medium">Moves</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-4">Step</th>
+                  <th className="px-2.5 py-2.5 font-medium sm:px-4">Moves</th>
                   <th className="px-4 py-2.5 text-right font-medium">Count</th>
                   {shortest && <th className="px-4 py-2.5 text-right font-medium">Fewest possible</th>}
                 </tr>
               </thead>
-              <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line">
+              <tbody className="[&_td]:px-2.5 [&_td]:py-2.5 sm:[&_td]:px-4 [&_tr]:border-b [&_tr]:border-line">
                 {result.parts.map((p) => (
                   <tr key={p.step}>
                     <td className="whitespace-nowrap">
@@ -212,6 +212,6 @@ export default function Reconstruct() {
           in four or five moves or fewer.
         </li>
       </ul>
-    </LessonPage>
+    </ToolPage>
   )
 }

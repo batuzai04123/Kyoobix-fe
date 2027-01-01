@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { METHODS_PAGE, SHEET, TUTORIAL } from '../app/curriculum'
-import { LessonPage } from '../app/Shell'
+import { Lesson, Sub } from '../app/StepPage'
 import { Alg, Callout, Key } from '../components/Bits'
 import { NotationPlayground, StepsCube } from '../components/widgets'
 import { KEY_TO_MOVE } from '../lib/keys'
@@ -10,8 +10,8 @@ import { KEY_TO_MOVE } from '../lib/keys'
 
 export function WhatIsRoux() {
   return (
-    <LessonPage
-      path="/basics/what-is-roux"
+    <Lesson
+      id="what-is-roux"
       lead="Roux is a fast way to solve the Rubik’s Cube. You build two blocks, one on each side, and then finish the rest. After the first block, you do not need to turn the whole cube."
     >
       <p>
@@ -20,7 +20,7 @@ export function WhatIsRoux() {
         same kind of block on the right. After that, you solve the pieces on the top and in the middle.
       </p>
 
-      <h2>The four steps</h2>
+      <Sub>The four steps</Sub>
       <figure>
         <StepsCube />
       </figure>
@@ -44,7 +44,7 @@ export function WhatIsRoux() {
         </li>
       </ol>
 
-      <h2>How many moves is a full solve?</h2>
+      <Sub>How many moves is a full solve?</Sub>
       <p>
         An experienced Roux solver uses about 48 moves: about 8 for the First Block, 15 for the Second Block, 11 for the corners
         and 14 for the last six edges. Beginners need more moves, mostly in the two blocks. So practise the blocks first.
@@ -65,7 +65,7 @@ export function WhatIsRoux() {
           step well, your solves can get much faster.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -73,49 +73,49 @@ export function WhatIsRoux() {
 
 export function WhyRoux() {
   return (
-    <LessonPage
-      path="/basics/why-roux"
+    <Lesson
+      id="why-roux"
       lead="Roux needs fewer moves than most methods, and you memorise less. But you have to think more. Here is what people like about it."
     >
-      <h2>Fewer moves</h2>
+      <Sub>Fewer moves</Sub>
       <p>
         Roux needs about 48 moves for a solve. CFOP needs about 55 to 60. In Roux, most turns in the blocks help to solve a piece,
         so you waste few moves.
       </p>
 
-      <h2>You do not turn the whole cube</h2>
+      <Sub>You do not turn the whole cube</Sub>
       <p>
         After the First Block, you hold the cube the same way until it is solved. Turning the whole cube takes time, and it makes
         it harder to follow the pieces. In Roux you do not need it. The Second Block uses only <Alg>R r U M</Alg>, and the last
         step uses only <Alg>M U</Alg>.
       </p>
 
-      <h2>Less to memorise</h2>
+      <Sub>Less to memorise</Sub>
       <p>
         You solve both blocks and most of the last six edges by understanding them. You memorise algorithms only for the corners:
         nine at the start, and 42 for the full method. Full CFOP needs 78. All the algorithms for Roux fit on{' '}
         <Link to={SHEET.path}>five pages that you can print</Link>.
       </p>
 
-      <h2>It is easier to find the next piece</h2>
+      <Sub>It is easier to find the next piece</Sub>
       <p>
         When the First Block is done, the left side is finished. The other pieces can only be on the top, on the right or in the
         middle slice. So you have fewer places to look.
       </p>
 
-      <h2>You can plan the whole first step</h2>
+      <Sub>You can plan the whole first step</Sub>
       <p>
         In a competition, you have 15 seconds to look at the cube before you start. The First Block needs only about seven moves,
         so with practice you can plan all of it in that time.
       </p>
 
-      <h2>Good for solving with one hand</h2>
+      <Sub>Good for solving with one hand</Sub>
       <p>
         Many of the best one-handed solvers use Roux. It uses only a few kinds of turn, and you do not have to turn the whole cube.
         For middle slice turns, you can push the cube against the table.
       </p>
 
-      <h2>You can always learn more</h2>
+      <Sub>You can always learn more</Sub>
       <p>
         There is no fixed list of moves for the blocks. Two people can solve the same scramble in different ways, and you can find
         better solutions for years. If you like to solve puzzles, you will probably enjoy this.
@@ -125,10 +125,10 @@ export function WhyRoux() {
         <p>
           The first few weeks are harder than with other methods. For the First Block, there is no list of cases to memorise. You
           have to learn to see the solution yourself. The lessons in step 1 help you do this. You can read more in{' '}
-          <Link to="/basics/pros-and-cons">Good and bad points</Link>.
+          <Link to="/basics#pros-and-cons">Good and bad points</Link>.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -203,8 +203,8 @@ const COMPARE: { topic: string; roux: ReactNode; cfop: ReactNode }[] = [
 
 export function RouxVsCfop() {
   return (
-    <LessonPage
-      path="/basics/roux-vs-cfop"
+    <Lesson
+      id="roux-vs-cfop"
       lead="CFOP, also called the Fridrich method, is the most popular way to solve the Rubik’s Cube fast. So many people compare Roux with it. You can be very fast with both. They are only different."
     >
       <figure className="overflow-x-auto rounded-xl border border-line bg-white">
@@ -240,7 +240,7 @@ export function RouxVsCfop() {
         </table>
       </figure>
 
-      <h2>What does this mean?</h2>
+      <Sub>What does this mean?</Sub>
       <p>
         With Roux, you use fewer moves and memorise less. But the start is harder, and you need time to learn fast middle slice
         turns. With CFOP, you use more moves, but the turns are easy to do quickly, and you can learn the cases from a list.
@@ -254,7 +254,7 @@ export function RouxVsCfop() {
         Roux and CFOP are not the only methods. You can also{' '}
         <Link to={METHODS_PAGE.path}>compare them with ZZ, Petrus and the beginner method</Link>.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -262,11 +262,11 @@ export function RouxVsCfop() {
 
 export function ProsCons() {
   return (
-    <LessonPage
-      path="/basics/pros-and-cons"
+    <Lesson
+      id="pros-and-cons"
       lead="Every method has good points and bad points. These are the most important ones for Roux."
     >
-      <h2>Good points</h2>
+      <Sub>Good points</Sub>
       <ul>
         <li>
           <strong>Few moves.</strong> A solve needs about 48 moves. This is one of the lowest numbers of all popular methods.
@@ -294,7 +294,7 @@ export function ProsCons() {
         </li>
       </ul>
 
-      <h2>Bad points</h2>
+      <Sub>Bad points</Sub>
       <ul>
         <li>
           <strong>The start is hard.</strong> There is no fixed list of moves for the First Block. You must learn to see the
@@ -326,7 +326,7 @@ export function ProsCons() {
           every turn you see how many moves are left. In step 4, there is a lesson about how to turn the middle slice well.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -407,13 +407,13 @@ const TERMS: { group: string; items: [string, ReactNode][] }[] = [
 
 export function Terms() {
   return (
-    <LessonPage
-      path="/basics/terms"
+    <Lesson
+      id="terms"
       lead="Roux videos and articles use many short names. This page explains the common ones."
     >
       {TERMS.map((g) => (
         <section key={g.group}>
-          <h2>{g.group}</h2>
+          <Sub>{g.group}</Sub>
           <dl className="mt-4 overflow-hidden rounded-xl border border-line bg-white">
             {g.items.map(([term, meaning]) => (
               <div key={term} className="grid gap-x-4 border-b border-line px-4 py-2.5 last:border-0 sm:grid-cols-[11rem_1fr]">
@@ -424,7 +424,7 @@ export function Terms() {
           </dl>
         </section>
       ))}
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -439,11 +439,11 @@ const KEY_ROWS: [string, string][] = Object.entries(
 
 export function Notation() {
   return (
-    <LessonPage
-      path="/basics/notation"
+    <Lesson
+      id="notation"
       lead="Cubers write moves with letters. Each letter is one turn. Read the rules below and try them on this cube."
     >
-      <h2>Face turns</h2>
+      <Sub>Face turns</Sub>
       <p>
         A capital letter means: turn that layer a quarter turn clockwise. The letters are <Alg>R</Alg> for right, <Alg>L</Alg> for
         left, <Alg>U</Alg> for up (the top), <Alg>D</Alg> for down (the bottom), <Alg>F</Alg> for front and <Alg>B</Alg> for back.
@@ -466,7 +466,7 @@ export function Notation() {
 
       <NotationPlayground />
 
-      <h2>The middle slice</h2>
+      <Sub>The middle slice</Sub>
       <p>
         <Alg>M</Alg> turns the layer between left and right. It turns in the same direction as <Alg>L</Alg>, so the front stickers
         move down. <Alg>M'</Alg> moves them up. <Alg>M'</Alg> is easier for your hands, because you can pull it with your ring
@@ -477,28 +477,28 @@ export function Notation() {
         and it turns like <Alg>D</Alg>. <Alg>S</Alg> is the layer between the front and the back, and it turns like <Alg>F</Alg>.
       </p>
 
-      <h2>Wide turns</h2>
+      <Sub>Wide turns</Sub>
       <p>
         A small letter means: turn two layers together. <Alg>r</Alg> turns the right layer and the middle slice, in the same
         direction as <Alg>R</Alg>. It gives the same result as <Alg>R M'</Alg>, but it is only one move. You will use{' '}
         <Alg>r</Alg> very often in Roux, because it moves a piece on the right and an edge in the middle slice at the same time.
       </p>
 
-      <h2>Rotations</h2>
+      <Sub>Rotations</Sub>
       <p>
         <Alg>x</Alg>, <Alg>y</Alg> and <Alg>z</Alg> turn the whole cube. <Alg>x</Alg> turns like <Alg>R</Alg>, <Alg>y</Alg> turns
         like <Alg>U</Alg>, and <Alg>z</Alg> turns like <Alg>F</Alg>. They do not count as moves. You usually see them at the start
         of a solution. They tell you how to hold the cube.
       </p>
 
-      <h2>How to hold the cube in this course</h2>
+      <Sub>How to hold the cube in this course</Sub>
       <p>
         Always hold the cube with <strong>yellow on top, white on the bottom, green in front and red on the left</strong>. Do the
         scramble in this position. The First Block is always the red one on the left. This way, you always look for the same five
         pieces. Later, you can learn to start with other colours.
       </p>
 
-      <h2>Keyboard</h2>
+      <Sub>Keyboard</Sub>
       <p>
         If you use a computer, you can turn every cube in this app with your keyboard. The keys are the same as in csTimer and in Onionhoney's Roux
         trainers. Put your index fingers on <Key>F</Key> and <Key>J</Key>. These two keys turn the top layer.
@@ -521,6 +521,6 @@ export function Notation() {
         In the trainers, press <Key>Space</Key> for a new case, <Key>⌫</Key> to undo a move, and <Key>Esc</Key> to start the same
         case again.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }

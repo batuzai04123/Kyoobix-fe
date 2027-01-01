@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { PAGES } from '../App'
-import { ABOUT, ALL_PAGES, METHODS_PAGE, SHEET, TUTORIAL } from './curriculum'
-import { ALL_PATHS, PAGE_WORDS, SHARE_PICTURES, fromOldAddress, headFor, pageTitle, sitemap } from './seo'
+import { ABOUT, COURSE_PAGES, METHODS_PAGE, MOVED, SHEET, TUTORIAL } from './curriculum'
+import { ALL_PATHS, PAGE_WORDS, SHARE_PICTURES, fromOldAddress, headFor, pageTitle, redirects, sitemap } from './seo'
 
 describe('words for search engines', () => {
   it('covers every page of the app, and nothing else', () => {
-    const course = ALL_PAGES.map((p) => p.path)
+    const course = COURSE_PAGES.map((p) => p.path)
     expect(Object.keys(PAGE_WORDS).sort()).toEqual([...course, ABOUT.path, TUTORIAL.path, SHEET.path, METHODS_PAGE.path].sort())
     expect(Object.keys(PAGES).map((p) => `/${p}`).sort()).toEqual([...course].sort())
   })
@@ -31,8 +31,19 @@ describe('words for search engines', () => {
   it('sends old links to their page, and never to another website', () => {
     for (const p of ALL_PATHS) expect(fromOldAddress(`#${p}`)).toBe(p)
     expect(fromOldAddress('#/cmll/trainer/')).toBe('/cmll/trainer')
-    for (const bad of ['', '#', '#top', '#//example.com', '#/\\example.com', '#///example.com/cmll/trainer', '#/nothing-here', '#javascript:alert(1)']) {
+    expect(fromOldAddress('#/first-block/inspection')).toBe('/first-block#inspection')
+    for (const bad of ['', '#', '#/constructor', '#/__proto__', '#top', '#//example.com', '#/\\example.com', '#///example.com/cmll/trainer', '#/nothing-here', '#javascript:alert(1)']) {
       expect(fromOldAddress(bad), bad).toBeNull()
+    }
+  })
+
+  it('sends the old address of every lesson to its place, and never away from a page that exists', () => {
+    expect(Object.keys(MOVED)).toHaveLength(37)
+    expect(redirects()).toContain('/first-block/inspection /first-block#inspection 301\n')
+    expect(redirects().trim().split('\n')).toHaveLength(37)
+    for (const [from, to] of Object.entries(MOVED)) {
+      expect(ALL_PATHS, from).not.toContain(from)
+      expect(ALL_PATHS, to).toContain(to.split('#')[0])
     }
   })
 

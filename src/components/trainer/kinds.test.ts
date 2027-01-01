@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULTS, kindLabel, kindOf, settingsOf, type Settings } from './kinds'
+import { DEFAULTS, kindLabel, kindOf, settingsOf, SIMPLE_LEVELS, simpleSettings, type Settings } from './kinds'
 
 const set = (change: Partial<Settings>): Settings => ({ ...DEFAULTS, ...change })
 
@@ -55,5 +55,30 @@ describe('the kind that is saved with a scramble', () => {
     expect(kindLabel('plus')).toBe('block and next edge')
     expect(kindLabel('6/short/memory')).toBe('6 moves, from memory')
     expect(kindLabel('real/full/memory')).toBe('like a real scramble, whole cube, from memory')
+  })
+})
+
+describe('the settings of the simple trainer', () => {
+  it('keeps a level that it has', () => {
+    for (const block of ['fb', 'sb'] as const) {
+      for (const { value } of SIMPLE_LEVELS[block]) expect(simpleSettings(block, set({ level: value })).level).toBe(value)
+    }
+  })
+
+  it('takes the nearest easier level for one that it does not have', () => {
+    expect(simpleSettings('fb', set({ level: 4 })).level).toBe(3)
+    expect(simpleSettings('fb', set({ level: 9 })).level).toBe(7)
+    expect(simpleSettings('sb', set({ level: 14 })).level).toBe(3)
+  })
+
+  it('starts with the easiest level when there is no easier one', () => {
+    expect(simpleSettings('fb', set({ level: 1 })).level).toBe(3)
+    expect(simpleSettings('fb', set({ level: 'prepare' })).level).toBe(3)
+  })
+
+  it('does not use choices that it does not show', () => {
+    const chosen = set({ level: 5, scramble: 'full', mask: 'full', coach: false, goal: 'plus', shown: 'nothing' })
+    expect(simpleSettings('fb', chosen)).toEqual({ ...DEFAULTS, level: 5 })
+    expect(chosen.goal).toBe('plus')
   })
 })

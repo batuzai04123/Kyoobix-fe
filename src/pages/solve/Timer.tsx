@@ -10,6 +10,7 @@ import { randomFullScramble } from '../../cube/scramble'
 import { averageOf, clock, solveTime, splitMeans, type Solve } from '../../lib/solveStats'
 import { isTypingTarget } from '../../lib/keys'
 import { STEP_VIEW } from '../../lib/stepView'
+import { useSimple } from '../../lib/mode'
 import { useScrambles } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 
@@ -22,8 +23,13 @@ type Phase =
   | { name: 'run'; start: number; splits: number[]; late: boolean }
   | { name: 'done'; solve: Solve }
 
+/** The simple timer has one start and one stop, like a stopwatch. */
+const PLAIN = { splits: false, inspection: false }
+
 export default function Timer() {
-  const [settings, setSettings] = useStored('timer', { splits: true, inspection: true })
+  const simple = useSimple()
+  const [chosen, setSettings] = useStored('timer', { splits: true, inspection: true })
+  const settings = simple ? PLAIN : chosen
   const [solves, setSolves] = useStored<Solve[]>('timer-solves', [])
   const [scramble, setScramble] = useState<string[] | null>(null)
   const [phase, setPhase] = useState<Phase>({ name: 'idle' })
@@ -159,23 +165,29 @@ export default function Timer() {
       title="Timer"
       intro={
         <>
-          Use this with your real cube. {touch ? 'Tap' : 'Press Space'} at the end of each step to see how long it takes. To check your moves, use{' '}
+          Use this with your real cube.{' '}
+          {simple
+            ? `${touch ? 'Tap' : 'Press Space'} to start, and again when the cube is solved.`
+            : `${touch ? 'Tap' : 'Press Space'} at the end of each step to see how long it takes.`}{' '}
+          To check your moves, use{' '}
           <InlineLink to="/solve/reconstruct">Check a solve</InlineLink>.
         </>
       }
       left={
         <>
           <ScrambleBar scramble={scramble} waiting="Making a scramble...">
-            <ScrambleHistory
-              scrambles={scrambles}
-              disabled={ticking}
-              onOpen={(e) => {
-                request.current++
-                select(e.id)
-                setScramble(parseAlg(e.scramble))
-                setPhase({ name: 'idle' })
-              }}
-            />
+            {!simple && (
+              <ScrambleHistory
+                scrambles={scrambles}
+                disabled={ticking}
+                onOpen={(e) => {
+                  request.current++
+                  select(e.id)
+                  setScramble(parseAlg(e.scramble))
+                  setPhase({ name: 'idle' })
+                }}
+              />
+            )}
           </ScrambleBar>
           <button
             type="button"
@@ -204,12 +216,16 @@ export default function Timer() {
             )}
           </button>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-line bg-white px-4 py-3">
-            <Toggle checked={settings.splits} onChange={(splits) => setSettings({ ...settings, splits })}>
-              Time each step
-            </Toggle>
-            <Toggle checked={settings.inspection} onChange={(inspection) => setSettings({ ...settings, inspection })}>
-              15 seconds of inspection
-            </Toggle>
+            {!simple && (
+              <>
+                <Toggle checked={settings.splits} onChange={(splits) => setSettings({ ...settings, splits })}>
+                  Time each step
+                </Toggle>
+                <Toggle checked={settings.inspection} onChange={(inspection) => setSettings({ ...settings, inspection })}>
+                  15 seconds of inspection
+                </Toggle>
+              </>
+            )}
             <span className="flex-1" />
             <button type="button" className="btn btn-quiet" disabled={!ticking} onClick={() => setPhase({ name: 'idle' })}>
               Stop without saving <Key>Esc</Key>
@@ -242,20 +258,22 @@ export default function Timer() {
             </p>
           </Panel>
 
-          <Panel title="Time for each step">
-            {last && last.splits.length === 4 && <SplitBar title="Last solve" splits={last.splits} />}
-            {stats.splits ? (
-              <SplitBar title={`Average of the last ${stats.splits.count}`} splits={stats.splits.splits} />
-            ) : (
-              <p className="text-[0.88rem] text-ink-3">
-                Turn on "Time each step" and do a solve. Then you will see your time for the four steps here.
+          {!simple && (
+            <Panel title="Time for each step">
+              {last && last.splits.length === 4 && <SplitBar title="Last solve" splits={last.splits} />}
+              {stats.splits ? (
+                <SplitBar title={`Average of the last ${stats.splits.count}`} splits={stats.splits.splits} />
+              ) : (
+                <p className="text-[0.88rem] text-ink-3">
+                  Turn on "Time each step" and do a solve. Then you will see your time for the four steps here.
+                </p>
+              )}
+              <p className="mt-3 text-[0.84rem] text-ink-3">
+                About 19% of the moves are for the First Block, 28% for the Second Block, 23% for the corners and 30% for the last six
+                edges. If one step takes a much bigger part of your time, you probably stop to think there. Practise that step.
               </p>
-            )}
-            <p className="mt-3 text-[0.84rem] text-ink-3">
-              About 19% of the moves are for the First Block, 28% for the Second Block, 23% for the corners and 30% for the last six
-              edges. If one step takes a much bigger part of your time, you probably stop to think there. Practise that step.
-            </p>
-          </Panel>
+            </Panel>
+          )}
 
           <Panel title="Solves">
             {solves.length === 0 ? (

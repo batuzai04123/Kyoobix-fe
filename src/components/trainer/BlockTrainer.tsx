@@ -11,6 +11,7 @@ import { byEase, findStarts, type RatedStart } from '../../cube/starts'
 import { fullScrambleFor, randomFullScramble } from '../../cube/scramble'
 import { isTypingTarget } from '../../lib/keys'
 import { EMPTY_MEMORY, MEMORY_GOAL, MEMORY_WINDOW, NEW_TRY, followTry, recordTry, type MemoryRecord } from '../../lib/memoryRecord'
+import { useSimple } from '../../lib/mode'
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useGuide } from '../../lib/useGuide'
@@ -37,7 +38,7 @@ import {
   TrainerPage,
 } from './Layout'
 import { GuidePanel, type GuideMode } from './GuidePanel'
-import { DEFAULTS, kindLabel, kindOf, settingsOf, type Settings } from './kinds'
+import { DEFAULTS, SIMPLE_LEVELS, kindLabel, kindOf, settingsOf, simpleSettings, type Settings } from './kinds'
 import { LookBack } from './LookAheadBox'
 import { PlanGuide, type PlanView } from './PlanGuide'
 import { ScrambleHistory } from './ScrambleHistory'
@@ -80,7 +81,9 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const def = BLOCKS[block]
   const puzzle = usePuzzle()
   const { solver, ready, progress, info, error } = useSolver(block)
-  const [settings, setSettings] = useStored<Settings>(`${block}-trainer`, DEFAULTS)
+  const simple = useSimple()
+  const [chosen, setSettings] = useStored<Settings>(`${block}-trainer`, DEFAULTS)
+  const settings = useMemo(() => (simple ? simpleSettings(block, chosen) : chosen), [simple, block, chosen])
   const [stats, setStats] = useStored<Stats>(`${block}-stats`, {})
 
   const [kase, setKase] = useState<Case | null>(null)
@@ -492,6 +495,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       onBegin={(mode) => void guideFromHere(mode)}
       onPlay={(m) => session.play(m)}
       onBack={session.goTo}
+      simple={simple}
     />
   )
 
@@ -502,13 +506,16 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   // Help counts for the try it was used in. After it, the same case can be solved without help, but not for the record.
   const withHelp = attempt.helped
   const helpedBefore = ' You used help for this case before, so it does not count for your record.'
-  const recordNote = fromMemory
-    ? kase?.repeat || !attempt.judged
-      ? ' You tried this one before, so it does not change your record.'
-      : !withHelp && firstTry?.how === 'helped' && helpedBefore
-    : kase?.repeat
-      ? ' You solved this one before, so it does not change your record.'
-      : !withHelp && aided && helpedBefore
+  const recordNote =
+    // The simple trainer does not show a record.
+    !simple &&
+    (fromMemory
+      ? kase?.repeat || !attempt.judged
+        ? ' You tried this one before, so it does not change your record.'
+        : !withHelp && firstTry?.how === 'helped' && helpedBefore
+      : kase?.repeat
+        ? ' You solved this one before, so it does not change your record.'
+        : !withHelp && aided && helpedBefore)
   return (
     <TrainerPage
       color={COLOR[block]}
@@ -517,18 +524,20 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       intro={
         block === 'fb' ? (
           <>
-            Choose how many moves the block needs. Try to find the solution before you turn the cube. Then compare it with
-            the shortest solutions. If you are new, start with <InlineLink to="/first-block/the-block">Meet the block</InlineLink>.
+            {simple
+              ? 'Build the red block on the left. Try to see how before you turn the cube. Press New case as often as you like.'
+              : 'Choose how many moves the block needs. Try to find the solution before you turn the cube. Then compare it with the shortest solutions.'}{' '}
+            If you are new, start with <InlineLink to="/first-block#the-block">Meet the block</InlineLink>.
           </>
         ) : (
           <>
             The First Block is already done. Only R, r, U and M turns work here, so you cannot break it. If you are new,
             start with{' '}
-            <InlineLink to="/second-block/four-turns">Five pieces, four turns</InlineLink>.
+            <InlineLink to="/second-block#four-turns">Five pieces, four turns</InlineLink>.
           </>
         )
       }
-      chosen={kindLabel(kind)}
+      chosen={(simple && SIMPLE_LEVELS[block].find((l) => l.value === level)?.label) || kindLabel(kind)}
       settings={
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           {plusGoal ? (
@@ -537,13 +546,14 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               fast solvers plan both before they start.
             </p>
           ) : (
-            <Setting label="Number of moves to solve">
+            <Setting label={simple ? 'How hard?' : 'Number of moves to solve'}>
               <LevelPicker
                 block={block}
                 level={level}
                 maxDepth={maxDepth}
                 histogram={info?.histogram ?? null}
-                onChange={(l) => setSettings({ ...settings, level: l })}
+                only={simple ? SIMPLE_LEVELS[block] : undefined}
+                onChange={(l) => setSettings({ ...chosen, level: l })}
                 // The drill explains itself; every other level gets the goal of this way of practising.
                 note={
                   fromMemory && level !== 'prepare'
@@ -555,68 +565,70 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               />
             </Setting>
           )}
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
-            {block === 'fb' && (
-              <Setting label="Goal">
+          {!simple && (
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              {block === 'fb' && (
+                <Setting label="Goal">
+                  <Segmented
+                    label="Goal"
+                    value={settings.goal}
+                    onChange={(v) => setSettings({ ...settings, goal: v })}
+                    options={[
+                      { value: 'block', label: 'The block' },
+                      { value: 'plus', label: 'Block and next edge' },
+                    ]}
+                  />
+                </Setting>
+              )}
+              {!plusGoal && (
+                <Setting label="Scramble">
+                  <Segmented
+                    label="Scramble type"
+                    value={settings.scramble}
+                    onChange={(v) => setSettings({ ...settings, scramble: v })}
+                    options={[
+                      { value: 'short', label: 'Block pieces only' },
+                      { value: 'full', label: 'Whole cube' },
+                    ]}
+                  />
+                </Setting>
+              )}
+              <Setting label="Colours">
                 <Segmented
-                  label="Goal"
-                  value={settings.goal}
-                  onChange={(v) => setSettings({ ...settings, goal: v })}
-                  options={[
-                    { value: 'block', label: 'The block' },
-                    { value: 'plus', label: 'Block and next edge' },
-                  ]}
+                  label="Which stickers are coloured"
+                  value={settings.mask}
+                  onChange={(v) => setSettings({ ...settings, mask: v })}
+                  options={(Object.keys(MASK_LABEL) as MaskMode[]).map((m) => ({ value: m, label: MASK_LABEL[m] }))}
                 />
               </Setting>
-            )}
-            {!plusGoal && (
-              <Setting label="Scramble">
-                <Segmented
-                  label="Scramble type"
-                  value={settings.scramble}
-                  onChange={(v) => setSettings({ ...settings, scramble: v })}
-                  options={[
-                    { value: 'short', label: 'Block pieces only' },
-                    { value: 'full', label: 'Whole cube' },
-                  ]}
-                />
-              </Setting>
-            )}
-            <Setting label="Colours">
-              <Segmented
-                label="Which stickers are coloured"
-                value={settings.mask}
-                onChange={(v) => setSettings({ ...settings, mask: v })}
-                options={(Object.keys(MASK_LABEL) as MaskMode[]).map((m) => ({ value: m, label: MASK_LABEL[m] }))}
-              />
-            </Setting>
-            {block === 'fb' && !plusGoal && (
-              <Setting label="While you turn, show">
-                <Segmented
-                  label="What you see while you turn"
-                  value={settings.shown}
-                  onChange={(v) => setSettings({ ...settings, shown: v })}
-                  options={[
-                    { value: 'block', label: 'The block' },
-                    { value: 'nothing', label: 'Nothing' },
-                    { value: 'next', label: 'Second Block' },
-                  ]}
-                />
-                <p className="mt-2 max-w-[24rem] text-[0.86rem] text-ink-2">
-                  {settings.shown === 'next' ? (
-                    'Plan all your moves first. With your first turn, only the Second Block pieces keep their colours. Your hands solve the First Block from memory, and your eyes look for the next pieces. This works best with Whole cube scrambles.'
-                  ) : settings.shown === 'nothing' ? (
-                    'Plan all your moves first. With your first turn, the pieces turn grey. Then solve the block from memory. When your hands know the First Block, your eyes are free to look for the Second Block.'
-                  ) : (
-                    <>
-                      To practise from memory, choose <strong>Nothing</strong>. You plan all your moves first, and the pieces turn
-                      grey with your first turn.
-                    </>
-                  )}
-                </p>
-              </Setting>
-            )}
-          </div>
+              {block === 'fb' && !plusGoal && (
+                <Setting label="While you turn, show">
+                  <Segmented
+                    label="What you see while you turn"
+                    value={settings.shown}
+                    onChange={(v) => setSettings({ ...settings, shown: v })}
+                    options={[
+                      { value: 'block', label: 'The block' },
+                      { value: 'nothing', label: 'Nothing' },
+                      { value: 'next', label: 'Second Block' },
+                    ]}
+                  />
+                  <p className="mt-2 max-w-[24rem] text-[0.86rem] text-ink-2">
+                    {settings.shown === 'next' ? (
+                      'Plan all your moves first. With your first turn, only the Second Block pieces keep their colours. Your hands solve the First Block from memory, and your eyes look for the next pieces. This works best with Whole cube scrambles.'
+                    ) : settings.shown === 'nothing' ? (
+                      'Plan all your moves first. With your first turn, the pieces turn grey. Then solve the block from memory. When your hands know the First Block, your eyes are free to look for the Second Block.'
+                    ) : (
+                      <>
+                        To practise from memory, choose <strong>Nothing</strong>. You plan all your moves first, and the pieces turn
+                        grey with your first turn.
+                      </>
+                    )}
+                  </p>
+                </Setting>
+              )}
+            </div>
+          )}
         </div>
       }
       left={
@@ -631,7 +643,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                   : `Getting ready: checking ${block === 'fb' ? '5,322,240' : '1,088,640'} block positions, ${Math.round(progress * 100)}%`
             }
           >
-            <ScrambleHistory scrambles={scrambles} label={(e) => kindLabel(e.kind)} onOpen={openSaved} disabled={!ready} />
+            {!simple && <ScrambleHistory scrambles={scrambles} label={(e) => kindLabel(e.kind)} onOpen={openSaved} disabled={!ready} />}
           </ScrambleBar>
           <CubeStage
             scramble={kase?.scramble.join(' ') ?? ''}
@@ -696,7 +708,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 {recordNote}
               </Notice>
             )}
-            {lookedBack && <LookBack look={lookedBack} moves={parseAlg(ownTurns)} onShow={explainSolution} />}
+            {!simple && lookedBack && <LookBack look={lookedBack} moves={parseAlg(ownTurns)} onShow={explainSolution} />}
             {features && !features.centerHome && (
               <Notice tone="more">
                 The {def.color} centre is not on the {def.side === 'L' ? 'left' : 'right'} side now, so the app cannot check
@@ -714,7 +726,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                   Rotate the cube with <Key>T</Key> (x) and <Key>B</Key> (x').
                 </>
               )}{' '}
-              See all keys on the <InlineLink to="/basics/notation">notation page</InlineLink>.
+              See all keys on the <InlineLink to="/basics#notation">notation page</InlineLink>.
             </p>
           </PadBox>
           {guidePanel && <div className="scroll-mt-[calc(var(--bar)+var(--dock)+1rem)] wide:hidden" ref={guideBelow}>{guidePanel}</div>}
@@ -726,9 +738,11 @@ export function BlockTrainer({ block }: { block: BlockId }) {
           <Panel
             title="The block right now"
             aside={
-              <Toggle checked={settings.coach} onChange={(on) => setSettings({ ...settings, coach: on })}>
-                Show my progress
-              </Toggle>
+              !simple && (
+                <Toggle checked={settings.coach} onChange={(on) => setSettings({ ...settings, coach: on })}>
+                  Show my progress
+                </Toggle>
+              )
             }
           >
             {hiding ? (
@@ -753,7 +767,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 <div className="mt-2">
                   <BlockMapLegend block={block} />
                 </div>
-                {state && features && (
+                {!simple && state && features && (
                   <div className="mt-3">
                     <PieceFinder block={block} state={state} features={features} picked={hovered} onHover={setHovered} />
                     <p className="mt-1.5 text-[0.78rem] text-ink-3">
@@ -769,63 +783,66 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             )}
           </Panel>
 
-          <Panel title="Stuck?">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => void showHint()}
-                disabled={locked || playing || coordNow === null || done}
-              >
-                Show the next move
-              </button>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                disabled={!analysis}
-                aria-expanded={revealed}
-                onClick={() => {
-                  setRevealed(!revealed)
-                  help()
-                }}
-              >
-                {revealed ? 'Hide solutions' : 'Show solutions'}
-              </button>
-            </div>
-            {hint && hint.at === moves.length && !done && (
-              <p className="mt-3 text-[0.92rem]">
-                From here, you can start with <Alg>{hint.move}</Alg>
-              </p>
-            )}
-            {/* A first try from memory that ended with a look at the pieces is in the record already, as not solved. */}
-            {aided && !recorded && !(fromMemory && firstTry !== null) && (
-              <p className="mt-2 text-[0.8rem] text-ink-3">You used help, so this one does not count for your record.</p>
-            )}
-            {revealed && analysis && puzzle && kase && (
-              <div className="mt-4 flex flex-col gap-5 border-t border-line pt-4">
-                {plusGoal && plus ? (
-                  <SolutionList
-                    title={`Block and edge together: ${kase.distance} moves`}
-                    note={`The block alone needs ${analysis.distance}.`}
-                    solutions={plus.map((s) => s.moves)}
-                    onPlay={playSolution}
-                  />
-                ) : (
-                  <Solutions
-                    key={kase.coord}
-                    block={block}
-                    analysis={analysis}
-                    puzzle={puzzle}
-                    scramble={kase.scramble}
-                    onPlay={playSolution}
-                    onExplain={guided ? explainSolution : undefined}
-                  />
-                )}
+          {!(simple && guided) && (
+            <Panel title={simple ? 'Need help?' : 'Stuck?'}>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => void showHint()}
+                  disabled={locked || playing || coordNow === null || done}
+                >
+                  Show the next move
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  disabled={!analysis}
+                  aria-expanded={revealed}
+                  onClick={() => {
+                    setRevealed(!revealed)
+                    help()
+                  }}
+                >
+                  {simple ? (revealed ? 'Hide the solution' : 'Show me the solution') : revealed ? 'Hide solutions' : 'Show solutions'}
+                </button>
               </div>
-            )}
-          </Panel>
+              {hint && hint.at === moves.length && !done && (
+                <p className="mt-3 text-[0.92rem]">
+                  From here, you can start with <Alg>{hint.move}</Alg>
+                </p>
+              )}
+              {/* A first try from memory that ended with a look at the pieces is in the record already, as not solved. */}
+              {!simple && aided && !recorded && !(fromMemory && firstTry !== null) && (
+                <p className="mt-2 text-[0.8rem] text-ink-3">You used help, so this one does not count for your record.</p>
+              )}
+              {revealed && analysis && puzzle && kase && (
+                <div className="mt-4 flex flex-col gap-5 border-t border-line pt-4">
+                  {plusGoal && plus ? (
+                    <SolutionList
+                      title={`Block and edge together: ${kase.distance} moves`}
+                      note={`The block alone needs ${analysis.distance}.`}
+                      solutions={plus.map((s) => s.moves)}
+                      onPlay={playSolution}
+                    />
+                  ) : (
+                    <Solutions
+                      key={kase.coord}
+                      block={block}
+                      analysis={analysis}
+                      puzzle={puzzle}
+                      scramble={kase.scramble}
+                      onPlay={playSolution}
+                      onExplain={guided ? explainSolution : undefined}
+                    few={simple}
+                    />
+                  )}
+                </div>
+              )}
+            </Panel>
+          )}
 
-          {fromMemory ? (
+          {simple ? null : fromMemory ? (
             <Panel title="Your record from memory at this level">
               <MemoryPanel
                 level={statsKey}

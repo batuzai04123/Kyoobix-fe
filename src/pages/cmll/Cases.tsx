@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SHEET } from '../../app/curriculum'
-import { LessonPage } from '../../app/Shell'
+import { ToolPage } from '../../app/ToolPage'
 import { Moves, Segmented } from '../../components/Bits'
 import { CaseDiagram, CornerDiagram } from '../../components/CornerDiagram'
 import { CubeStage } from '../../components/CubeStage'
@@ -43,9 +43,9 @@ export function Cases() {
   const known = CMLL_CASES.filter((c) => status[c.id] === 'known').length
 
   return (
-    <LessonPage
+    <ToolPage
       path="/cmll/cases"
-      lead="All 42 corner cases, with up to three algorithms for each one. Mark the cases that you are learning. Then you can practise only those in the trainer."
+      lead="All 42 corner cases, with up to three algorithms for each one. Mark the cases that you are learning. Then you can practise only those in the Advanced trainer."
     >
       <div className="wide-block">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -104,7 +104,7 @@ export function Cases() {
       <h2>All algorithms in one list</h2>
       <p>
         Hold the cube as in the picture: green in front and yellow on top. The lines join stickers of the same colour, and they
-        show <Link to="/cmll/recognition">where the names come from</Link>. The first algorithm of each case is the most
+        show <Link to="/cmll#recognition">where the names come from</Link>. The first algorithm of each case is the most
         used one. A grey <span className="font-mono">U</span> turn at the start only brings the case to the correct side. You can also <Link to={SHEET.path}>print them or get the PDF</Link>.
       </p>
       {CMLL_GROUPS.map((g) => (
@@ -142,7 +142,7 @@ export function Cases() {
         </a>
         . This app has checked that every algorithm solves the corners and does not break the blocks.
       </p>
-    </LessonPage>
+    </ToolPage>
   )
 }
 

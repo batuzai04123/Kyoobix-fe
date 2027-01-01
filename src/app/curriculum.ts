@@ -1,16 +1,24 @@
 /**
- * The table of contents. One entry per page; the sidebar, the "next lesson"
- * links and the overview roadmap are all drawn from this list.
+ * The table of contents. Every step has one page with all its lessons, and
+ * tools with a page of their own. The menu, the "On this page" list, the home
+ * page and the links from older addresses are all drawn from this list.
  */
 
 export type StepKey = 'basics' | 'fb' | 'sb' | 'cmll' | 'lse' | 'solve'
 
-export interface PageEntry {
+export interface Lesson {
+  /** Its place on the page of its step: "/first-block#inspection". No two lessons share one. */
+  id: string
+  title: string
+  /** Comes after the point where a new solver can stop and go on with the next step. */
+  later?: true
+}
+
+export interface Tool {
   path: string
   title: string
-  /** One line for the roadmap. */
+  /** One line for the home page. */
   blurb: string
-  kind?: 'lesson' | 'tool'
 }
 
 export interface Section {
@@ -18,11 +26,17 @@ export interface Section {
   /** Order in an actual solve; basics come before step 1. */
   step: number | null
   title: string
+  /** The short name that cubers use. */
   short: string
   /** Sticker colour that marks this step everywhere in the app. */
   color: string
   summary: string
-  pages: PageEntry[]
+  /** The page with the lessons. Null when there are only tools. */
+  path: string | null
+  lessons: Lesson[]
+  /** What the reader sees between the first lessons and the later ones. */
+  pause?: { title: string; text: string; later: string }
+  tools: Tool[]
 }
 
 export const SECTIONS: Section[] = [
@@ -33,14 +47,21 @@ export const SECTIONS: Section[] = [
     short: 'Basics',
     color: 'var(--color-st-blue)',
     summary: 'What Roux is, why people like it, and the words and letters you need to know.',
-    pages: [
-      { path: '/basics/what-is-roux', title: 'What is Roux?', blurb: 'The four steps of the method.' },
-      { path: '/basics/why-roux', title: 'Why learn Roux?', blurb: 'Fewer moves and less to memorise.' },
-      { path: '/basics/roux-vs-cfop', title: 'Roux and CFOP', blurb: 'How the two methods are different.' },
-      { path: '/basics/pros-and-cons', title: 'Good and bad points', blurb: 'What is easy and what is hard in Roux.' },
-      { path: '/basics/terms', title: 'Words and short names', blurb: 'What FB, CMLL, LSE and other words mean.' },
-      { path: '/basics/notation', title: 'How to read moves', blurb: 'What each letter means, with a cube to try it on.' },
+    path: '/basics',
+    lessons: [
+      { id: 'what-is-roux', title: 'What is Roux?' },
+      { id: 'notation', title: 'How to read moves' },
+      { id: 'terms', title: 'Words and short names' },
+      { id: 'why-roux', title: 'Why learn Roux?', later: true },
+      { id: 'roux-vs-cfop', title: 'Roux and CFOP', later: true },
+      { id: 'pros-and-cons', title: 'Good and bad points', later: true },
     ],
+    pause: {
+      title: 'You are ready for the First Block',
+      text: 'You know the four steps and how to read moves. You can start to build now. The lessons below are about the method itself: why people like it, and what is hard.',
+      later: 'More about Roux',
+    },
+    tools: [],
   },
   {
     key: 'fb',
@@ -49,16 +70,24 @@ export const SECTIONS: Section[] = [
     short: 'FB',
     color: 'var(--color-st-red)',
     summary: 'Build the red 1x2x3 block on the left. You do not need to memorise any moves.',
-    pages: [
-      { path: '/first-block/the-block', title: 'Meet the block', blurb: 'The five pieces around the red centre.' },
-      { path: '/first-block/free-moves', title: 'Which pieces each turn moves', blurb: 'Learn which turns are safe.' },
-      { path: '/first-block/shapes', title: 'Pairs, squares and lines', blurb: 'The small shapes that make a block.' },
-      { path: '/first-block/beginner-route', title: 'An easy way to build it', blurb: 'First the bottom edge, then a square, then the last pair.' },
-      { path: '/first-block/joining-pieces', title: 'How to join pieces', blurb: 'Make a pair and put it in.' },
-      { path: '/first-block/frameworks', title: 'Use fewer moves', blurb: 'Learn positions that you can always finish.' },
-      { path: '/first-block/inspection', title: 'Plan before you start', blurb: 'How to choose where to start, in 15 seconds.' },
-      { path: '/first-block/practice', title: 'Practice plan', blurb: 'Five stages, each with a clear goal.' },
-      { path: '/first-block/trainer', title: 'First Block trainer', blurb: 'Practise at any level, with a guide and all the best solutions.', kind: 'tool' },
+    path: '/first-block',
+    lessons: [
+      { id: 'the-block', title: 'Meet the block' },
+      { id: 'free-moves', title: 'Which pieces each turn moves' },
+      { id: 'shapes', title: 'Pairs, squares and lines' },
+      { id: 'beginner-route', title: 'An easy way to build it' },
+      { id: 'joining-pieces', title: 'How to join pieces' },
+      { id: 'frameworks', title: 'Use fewer moves', later: true },
+      { id: 'inspection', title: 'Plan before you start', later: true },
+      { id: 'practice', title: 'Practice plan', later: true },
+    ],
+    pause: {
+      title: 'New to Roux? You can stop here for now',
+      text: 'You know enough to build the First Block. Practise it until you can finish it every time, and then go to the Second Block. Come back later for the lessons below. They help you use fewer moves and plan the block before you start.',
+      later: 'To get faster',
+    },
+    tools: [
+      { path: '/first-block/trainer', title: 'First Block trainer', blurb: 'Practise at any level, with a guide and all the best solutions.' },
     ],
   },
   {
@@ -68,17 +97,25 @@ export const SECTIONS: Section[] = [
     short: 'SB',
     color: 'var(--color-st-orange)',
     summary: 'Build the orange 1x2x3 block on the right. Use only R, r, U and M turns.',
-    pages: [
-      { path: '/second-block/four-turns', title: 'Five pieces, four turns', blurb: 'How to build it without breaking the First Block.' },
-      { path: '/second-block/r-or-wide', title: 'R or r?', blurb: 'When to turn one layer, and when to turn two.' },
-      { path: '/second-block/bottom-edge', title: 'The bottom-right edge', blurb: 'One idea for all 17 positions.' },
-      { path: '/second-block/pairs', title: 'Put the pairs in', blurb: 'Open the slot, move the pair, close the slot.' },
-      { path: '/second-block/route', title: 'An easy way to build it', blurb: 'The bottom edge, one pair, then the other pair.' },
-      { path: '/second-block/pair-first', title: 'Start with a pair', blurb: 'When to solve the bottom edge later.' },
-      { path: '/second-block/stuck-pieces', title: 'Stuck pieces', blurb: 'Take a piece out and join the pair at the same time.' },
-      { path: '/second-block/lookahead', title: 'Find the next pair early', blurb: 'Where to look while you turn.' },
-      { path: '/second-block/from-first-block', title: 'From the First Block to the Second', blurb: 'How to continue without stopping.' },
-      { path: '/second-block/trainer', title: 'Second Block trainer', blurb: 'Practise at any level, or only the last pair.', kind: 'tool' },
+    path: '/second-block',
+    lessons: [
+      { id: 'four-turns', title: 'Five pieces, four turns' },
+      { id: 'r-or-wide', title: 'R or r?' },
+      { id: 'bottom-edge', title: 'The bottom-right edge' },
+      { id: 'pairs', title: 'Put the pairs in' },
+      { id: 'route', title: 'An easy way to build it' },
+      { id: 'stuck-pieces', title: 'Stuck pieces' },
+      { id: 'pair-first', title: 'Start with a pair', later: true },
+      { id: 'lookahead', title: 'Find the next pair early', later: true },
+      { id: 'from-first-block', title: 'From the First Block to the Second', later: true },
+    ],
+    pause: {
+      title: 'New to Roux? You can stop here for now',
+      text: 'You know enough to build the Second Block. Practise it, and then go to the corners. Come back later for the lessons below. They help you solve it without stopping.',
+      later: 'To get faster',
+    },
+    tools: [
+      { path: '/second-block/trainer', title: 'Second Block trainer', blurb: 'Practise at any level, or only the last pair.' },
     ],
   },
   {
@@ -88,15 +125,23 @@ export const SECTIONS: Section[] = [
     short: 'CMLL',
     color: 'var(--color-st-yellow)',
     summary: 'Solve the four top corners. Start with nine algorithms, and learn more later.',
-    pages: [
-      { path: '/cmll/the-step', title: 'What this step does', blurb: 'Two things to fix, and two ways to do it.' },
-      { path: '/cmll/reading-the-top', title: 'The eight patterns', blurb: 'How to recognise the yellow patterns.' },
-      { path: '/cmll/two-look-twist', title: 'First look: twist the corners', blurb: 'Seven algorithms.' },
-      { path: '/cmll/two-look-place', title: 'Second look: place the corners', blurb: 'Two algorithms.' },
-      { path: '/cmll/recognition', title: 'Recognise all 42 cases', blurb: 'You only need to compare three stickers.' },
-      { path: '/cmll/memory', title: 'Learn and remember them', blurb: 'Which cases to learn first, and how to remember them.' },
-      { path: '/cmll/cases', title: 'All 42 cases', blurb: 'Up to three algorithms for each case.', kind: 'tool' },
-      { path: '/cmll/trainer', title: 'Corner trainer', blurb: 'Practise patterns, cases and algorithms, with a timer.', kind: 'tool' },
+    path: '/cmll',
+    lessons: [
+      { id: 'the-step', title: 'What this step does' },
+      { id: 'reading-the-top', title: 'The eight patterns' },
+      { id: 'two-look-twist', title: 'First look: twist the corners' },
+      { id: 'two-look-place', title: 'Second look: place the corners' },
+      { id: 'recognition', title: 'Recognise all 42 cases', later: true },
+      { id: 'memory', title: 'Learn and remember them', later: true },
+    ],
+    pause: {
+      title: 'New to Roux? You can stop here for now',
+      text: 'With these nine algorithms you can solve the corners every time. Practise them, and then go to the last step. Come back later if you want to solve the corners with only one algorithm.',
+      later: 'To get faster',
+    },
+    tools: [
+      { path: '/cmll/cases', title: 'All 42 cases', blurb: 'Up to three algorithms for each case.' },
+      { path: '/cmll/trainer', title: 'Corner trainer', blurb: 'Practise patterns, cases and algorithms, with a timer.' },
     ],
   },
   {
@@ -106,16 +151,24 @@ export const SECTIONS: Section[] = [
     short: 'LSE',
     color: 'var(--color-st-green)',
     summary: 'Finish the cube with only M and U turns.',
-    pages: [
-      { path: '/last-six-edges/whats-left', title: 'What is left', blurb: 'The three parts of this step.' },
-      { path: '/last-six-edges/turning-m', title: 'How to turn M', blurb: 'Where to put your fingers, and four exercises.' },
-      { path: '/last-six-edges/good-and-bad', title: 'Good and bad edges', blurb: 'How to see which edges are bad.' },
-      { path: '/last-six-edges/orienting', title: 'Fix the bad edges', blurb: 'Use the arrow, a shape with a three-move solution.' },
-      { path: '/last-six-edges/left-and-right', title: 'Left and right edges', blurb: 'Bring both down, then both up.' },
-      { path: '/last-six-edges/last-four', title: 'The last four edges', blurb: 'Finish the middle slice.' },
-      { path: '/last-six-edges/joining', title: 'Do not stop between parts', blurb: 'How to go from one part to the next.' },
-      { path: '/last-six-edges/eolr', title: 'Two parts at once (EOLR)', blurb: 'An advanced way to save moves.' },
-      { path: '/last-six-edges/trainer', title: 'Last Six Edges trainer', blurb: 'Practise one part, or all three.', kind: 'tool' },
+    path: '/last-six-edges',
+    lessons: [
+      { id: 'whats-left', title: 'What is left' },
+      { id: 'turning-m', title: 'How to turn M' },
+      { id: 'good-and-bad', title: 'Good and bad edges' },
+      { id: 'orienting', title: 'Fix the bad edges' },
+      { id: 'left-and-right', title: 'Left and right edges' },
+      { id: 'last-four', title: 'The last four edges' },
+      { id: 'joining', title: 'Do not stop between parts', later: true },
+      { id: 'eolr', title: 'Two parts at once (EOLR)', later: true },
+    ],
+    pause: {
+      title: 'You can solve the whole cube now',
+      text: 'These are all the parts of a Roux solve. Practise them, and try some full solves. Come back later for the lessons below. They help you solve this step without stopping.',
+      later: 'To get faster',
+    },
+    tools: [
+      { path: '/last-six-edges/trainer', title: 'Last Six Edges trainer', blurb: 'Practise one part, or all three.' },
     ],
   },
   {
@@ -125,11 +178,13 @@ export const SECTIONS: Section[] = [
     short: 'Solve',
     color: 'var(--color-st-blue)',
     summary: 'Do all four steps together, and find out which one to practise.',
-    pages: [
-      { path: '/solve/example', title: 'Example solve', blurb: 'See how to solve any scramble, with explanations.', kind: 'tool' },
-      { path: '/solve/guided', title: 'Guided solve', blurb: 'Solve on the screen and ask for help when you need it.', kind: 'tool' },
-      { path: '/solve/timer', title: 'Timer', blurb: 'Time your real cube, and see how long each step takes.', kind: 'tool' },
-      { path: '/solve/reconstruct', title: 'Check a solve', blurb: 'Enter your moves and see how many each step needed.', kind: 'tool' },
+    path: null,
+    lessons: [],
+    tools: [
+      { path: '/solve/example', title: 'Example solve', blurb: 'See how to solve any scramble, with explanations.' },
+      { path: '/solve/guided', title: 'Guided solve', blurb: 'Solve on the screen and ask for help when you need it.' },
+      { path: '/solve/timer', title: 'Timer', blurb: 'Time your real cube, and see how long each step takes.' },
+      { path: '/solve/reconstruct', title: 'Check a solve', blurb: 'Enter your moves and see how many each step needed.' },
     ],
   },
 ]
@@ -145,8 +200,27 @@ export const TRAINERS: { path: string; name: string; section: Section }[] = (
   ] as const
 ).map(([key, path, name]) => ({ path, name, section: SECTIONS.find((s) => s.key === key)! }))
 
-export const ALL_PAGES: (PageEntry & { section: Section })[] = SECTIONS.flatMap((section) =>
-  section.pages.map((p) => ({ ...p, section })),
+/** Every page of the course: one for each step, and one for each tool. */
+export const COURSE_PAGES: { path: string; title: string; section: Section }[] = SECTIONS.flatMap((section) => [
+  ...(section.path ? [{ path: section.path, title: section.title, section }] : []),
+  ...section.tools.map(({ path, title }) => ({ path, title, section })),
+])
+
+/** The steps in the order in which people learn them, each with a page of lessons. */
+export const STEPS = SECTIONS.filter((s): s is Section & { path: string } => s.path !== null)
+
+export const lessonLink = (section: Section, id: string) => `${section.path}#${id}`
+
+/**
+ * Every lesson had a page of its own until January 2027. Its old address still
+ * works, and it is also the name under which the browser remembers that the
+ * lesson is done.
+ */
+export const oldLessonPath = (section: Section, id: string) => `${section.path}/${id}`
+
+/** From an old address of a lesson to its place now. */
+export const MOVED: Record<string, string> = Object.fromEntries(
+  STEPS.flatMap((s) => s.lessons.map((l) => [oldLessonPath(s, l.id), lessonLink(s, l.id)])),
 )
 
 /** Not part of the course: no "next lesson" and nothing to mark as done. */
@@ -175,14 +249,35 @@ export const METHODS_PAGE = {
   short: 'Compare methods',
 }
 
-export function findPage(path: string) {
-  return ALL_PAGES.find((p) => p.path === path)
+export const findPage = (path: string) => COURSE_PAGES.find((p) => p.path === path)
+
+export function findLesson(id: string) {
+  for (const section of STEPS) {
+    const lesson = section.lessons.find((l) => l.id === id)
+    if (lesson) return { section, lesson }
+  }
+  return null
 }
 
-export function neighbours(path: string) {
-  const i = ALL_PAGES.findIndex((p) => p.path === path)
-  return {
-    prev: i > 0 ? ALL_PAGES[i - 1] : null,
-    next: i >= 0 && i < ALL_PAGES.length - 1 ? ALL_PAGES[i + 1] : null,
-  }
+const tool = (path: string) => {
+  const page = findPage(path)!
+  return { path, name: page.title, section: page.section }
 }
+
+/** What people come back for. */
+export const PRACTISE = [
+  '/first-block/trainer',
+  '/second-block/trainer',
+  '/cmll/trainer',
+  '/last-six-edges/trainer',
+  '/solve/guided',
+  '/solve/timer',
+].map(tool)
+
+/** Pages that most people need only now and then. The menu keeps them folded away. */
+export const MORE: { path: string; name: string }[] = [
+  ...['/cmll/cases', '/solve/example', '/solve/reconstruct'].map(tool),
+  { path: SHEET.path, name: SHEET.short },
+  { path: METHODS_PAGE.path, name: METHODS_PAGE.short },
+  { path: ABOUT.path, name: ABOUT.title },
+]

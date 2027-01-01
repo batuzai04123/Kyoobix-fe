@@ -3,6 +3,7 @@ import { useTouch } from '../lib/useTouch'
 import type { Travel } from '../cube/insight'
 import type { PieceMask } from '../cube/mask'
 import { widened } from '../cube/swipe'
+import { useSimple } from '../lib/mode'
 import { useStored } from '../lib/storage'
 import { Segmented } from './Bits'
 import { CubeView, type CameraSide } from './CubeView'
@@ -49,7 +50,9 @@ export interface CubeStageProps {
 
 /** The navy mat with a cube on it and the controls for looking at it. */
 export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, sudden, onTurn, wide = false, label, tools, className = '' }: CubeStageProps) {
-  const [view, setView] = useViewPrefs(home)
+  const simple = useSimple()
+  const [chosen, setView] = useViewPrefs(home)
+  const view = simple ? DEFAULT_VIEW[home] : chosen
   const shownSide = side ?? view.side
   const touch = useTouch()
   const [two, setTwo] = useState(false)
@@ -83,8 +86,8 @@ export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, p
           </button>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mat-line px-3 py-2 touch:flex-nowrap touch:justify-between touch:py-1.5">
-        {side === undefined && (
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mat-line px-3 py-2 touch:flex-nowrap touch:justify-between touch:py-1.5 ${simple && !tools ? 'touch:hidden' : ''}`}>
+        {!simple && side === undefined && (
           <Segmented
             label="Camera side"
             value={view.side}
@@ -95,15 +98,17 @@ export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, p
             ]}
           />
         )}
-        <label className="inline-flex cursor-pointer items-center gap-2 text-[0.84rem] text-mat-ink-2 touch:min-h-11">
-          <input
-            type="checkbox"
-            className="size-4 accent-st-yellow"
-            checked={view.hints}
-            onChange={(e) => setView({ ...view, hints: e.target.checked })}
-          />
-          {touch ? 'Hidden faces' : 'Show hidden faces'}
-        </label>
+        {!simple && (
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[0.84rem] text-mat-ink-2 touch:min-h-11">
+            <input
+              type="checkbox"
+              className="size-4 accent-st-yellow"
+              checked={view.hints}
+              onChange={(e) => setView({ ...view, hints: e.target.checked })}
+            />
+            {touch ? 'Hidden faces' : 'Show hidden faces'}
+          </label>
+        )}
         {tools}
         <span className="ml-auto text-[0.78rem] text-mat-ink-2 touch:hidden">Drag the cube to look around</span>
       </div>

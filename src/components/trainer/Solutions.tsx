@@ -24,6 +24,7 @@ export function Solutions({
   scramble,
   onPlay,
   onExplain,
+  few = false,
 }: {
   block?: BlockId
   analysis: Analysis
@@ -32,15 +33,18 @@ export function Solutions({
   onPlay: (moves: string[]) => void
   /** Walk through a solution with clues, when the page offers that. */
   onExplain?: (moves: string[]) => void
+  /** Only one of each kind, and the way of the lessons first. */
+  few?: boolean
 }) {
-  const shortest = analysis.solutions.filter((s) => s.moves.length === analysis.distance)
-  const longer = analysis.solutions.filter((s) => s.moves.length > analysis.distance).slice(0, 4)
+  const shortest = analysis.solutions.filter((s) => s.moves.length === analysis.distance).slice(0, few ? 1 : undefined)
+  const longer = few ? [] : analysis.solutions.filter((s) => s.moves.length > analysis.distance).slice(0, 4)
   const entries: Entry[] = [
     ...shortest.map((s, i) => ({ id: `s${i}`, title: '', moves: s.moves })),
     ...longer.map((s, i) => ({ id: `l${i}`, title: '', moves: s.moves })),
   ]
-  const routes: Entry[] = analysis.routes.map((r) => ({ id: r.id, title: r.name, moves: r.stages.flatMap((s) => s.moves), stages: r.stages }))
-  const [open, setOpen] = useState<string | null>(entries[0]?.id ?? null)
+  const all: Entry[] = analysis.routes.map((r) => ({ id: r.id, title: r.name, moves: r.stages.flatMap((s) => s.moves), stages: r.stages }))
+  const routes = few ? all.toSorted((a, b) => a.moves.length - b.moves.length).slice(0, 1) : all
+  const [open, setOpen] = useState<string | null>((few ? routes[0] : entries[0])?.id ?? null)
 
   const row = (e: Entry) => (
     <SolutionRow
@@ -57,12 +61,12 @@ export function Solutions({
   )
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`flex gap-5 ${few ? 'flex-col-reverse' : 'flex-col'}`}>
       <section>
         <h3 className="text-[0.95rem] font-semibold">
           Shortest: {analysis.distance} {analysis.distance === 1 ? 'move' : 'moves'}
         </h3>
-        <p className="text-[0.8rem] text-ink-3">The easiest ones to turn are first.</p>
+        {!few && <p className="text-[0.8rem] text-ink-3">The easiest ones to turn are first.</p>}
         <ul className="mt-2 flex flex-col gap-1">{entries.slice(0, shortest.length).map(row)}</ul>
       </section>
       {longer.length > 0 && (

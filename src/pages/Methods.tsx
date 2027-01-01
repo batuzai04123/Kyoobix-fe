@@ -147,7 +147,7 @@ export default function Methods() {
           <p>
             Roux needs fewer moves than CFOP, and after the First Block you never have to turn the whole cube. It is also very good
             for solving with one hand. The hard part is the start: you must learn to see the blocks, and to turn the middle slice
-            quickly. Read more in <Link to="/basics/roux-vs-cfop">Roux and CFOP</Link>.
+            quickly. Read more in <Link to="/basics#roux-vs-cfop">Roux and CFOP</Link>.
           </p>
         </MethodPart>
 
@@ -209,7 +209,7 @@ export default function Methods() {
         <Link to={TUTORIAL.path} className="btn btn-primary">
           Try the Roux tutorial
         </Link>
-        <Link to="/basics/pros-and-cons" className="btn">
+        <Link to="/basics#pros-and-cons" className="btn">
           Good and bad points of Roux
         </Link>
       </div>

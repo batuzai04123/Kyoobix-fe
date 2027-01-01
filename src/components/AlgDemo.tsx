@@ -89,7 +89,7 @@ export function AlgDemo({ title, scramble, steps, block = 'fb', mask, maskAt, ma
         </span>
       </figcaption>
       <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <div className="demo-cube p-3 wide:sticky wide:top-4 wide:self-start">
+        <div className="demo-cube p-3 wide:sticky wide:top-[calc(var(--here,0rem)+1rem)] wide:self-start">
           <CubeStage
             scramble={scramble}
             moves={moves}

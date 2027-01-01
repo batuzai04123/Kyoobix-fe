@@ -25,6 +25,7 @@ export function GuidePanel({
   onBegin,
   onPlay,
   onBack,
+  simple = false,
 }: {
   block: BlockId
   state: BlockState | null
@@ -42,13 +43,15 @@ export function GuidePanel({
   onPlay: (moves: MoveStr[]) => void
   /** Put the cube back to these turns. */
   onBack: (moves: MoveStr[]) => void
+  /** Offer only the two main ways to get help. The plan also answers where to start. */
+  simple?: boolean
 }) {
   if (!guide) {
     return (
       <Panel title="Need help?">
         <p className="text-[0.92rem] text-ink-2">
           See a full solution, with every step explained. Or plan the block yourself, with a guide that asks one question at a
-          time. Or see only which pair to start with.
+          time.{!simple && ' Or see only which pair to start with.'}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="btn btn-primary" onClick={() => onBegin('solution')} disabled={!ready || busy}>
@@ -57,9 +60,11 @@ export function GuidePanel({
           <button type="button" className="btn btn-quiet" onClick={() => onBegin('plan')} disabled={!ready || busy}>
             Help me plan
           </button>
-          <button type="button" className="btn btn-quiet" onClick={() => onBegin('start')} disabled={!ready || busy}>
-            Where do I start?
-          </button>
+          {!simple && (
+            <button type="button" className="btn btn-quiet" onClick={() => onBegin('start')} disabled={!ready || busy}>
+              Where do I start?
+            </button>
+          )}
         </div>
       </Panel>
     )

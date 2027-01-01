@@ -6,13 +6,14 @@
 
 Kyoobix is a free Roux trainer: a self-study course for the Roux method of solving the Rubik's cube, with a cube you can
 turn in the browser. The method is taught one step at a time, from the first turn to whole solves: 37 lessons and 9 tools.
+The lessons of each step are together on one page.
 
 The cube is always held the same way: **yellow on top, green in front, red on the left.** Pieces that do not matter
 for the step being taught are grey.
 
 ![A lesson in the app. The cube makes four turns, R' D R B', and finishes the First Block. Next to it, each turn has a short reason.](docs/pictures/lesson-player.gif)
 
-*From the lesson [Use fewer moves](https://kyoobix.app/first-block/frameworks): every turn has a reason, and you can play it on the cube.*
+*From the lesson [Use fewer moves](https://kyoobix.app/first-block#frameworks): every turn has a reason, and you can play it on the cube.*
 
 ## Run it
 
@@ -55,6 +56,10 @@ a glossary, and notation with a cube that responds to buttons and keys.
 | Last Six Edges | 8 | Trainer |
 | Full solves | | Example solve, guided solve, timer, check a solve |
 
+**Simple and Advanced.** The app starts in Simple mode: every trainer has a few levels and the help that a beginner needs.
+Advanced mode shows all levels, settings and records. The switch is at the top of the menu. The trainers are described
+here as they are in Advanced mode.
+
 **The block trainers** let you choose how many moves from solved the block should be, or take cases the way real
 scrambles fall. They show what is built and exactly how many moves remain after every turn, give single hints, and list
 every shortest solution next to the step-by-step route from the lessons. The Second Block has drills for the last pair,
@@ -86,7 +91,7 @@ sideways the cube is on the left and everything else on the right.
 Swipe a layer on the cube to turn it, and swipe next to the cube to look around. **Two layers** makes wide turns such
 as r. The turn buttons are hidden on touch screens; **Turn buttons: Show** brings them back.
 
-The site is also an app (PWA). Open **Contents** and choose **Install app** (Chrome, Edge), or on an iPhone press
+The site is also an app (PWA). Open **Menu** and choose **Install app** (Chrome, Edge), or on an iPhone press
 **Share**, then **Add to Home Screen**. After the first visit everything works without internet, including scrambles
 and solutions. When a new version is live, the app asks before it switches to it.
 

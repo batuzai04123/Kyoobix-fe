@@ -2,7 +2,7 @@
  * Tells Bing and other search engines (not Google) which pages are new or
  * changed, with https://www.indexnow.org. Run it when the change is live:
  *
- *   npm run indexnow /about /basics/terms    these pages
+ *   npm run indexnow /about /basics          these pages
  *   npm run indexnow all                     every page, only after a change to the whole site
  *
  * The file public/<key>.txt proves that the site is ours. The key is not a secret.
@@ -31,7 +31,7 @@ async function read(path) {
 }
 
 const wanted = process.argv.slice(2)
-if (!wanted.length) stop('Which pages are new or changed? For example: npm run indexnow /about /basics/terms')
+if (!wanted.length) stop('Which pages are new or changed? For example: npm run indexnow /about /basics')
 
 const key = readdirSync(new URL('../public', import.meta.url))
   .find((name) => /^[0-9a-f]{32}\.txt$/.test(name))

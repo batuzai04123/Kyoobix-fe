@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { SECTIONS } from '../app/curriculum'
 import { BLOCKS, FB_PIECES, type BlockId, type PieceId } from '../cube/block'
 import { CHUNKS, readFeatures } from '../cube/features'
 import { ALL_CENTERS, CMLL_NAMES, FB_NAMES, LSE_NAMES, SB_NAMES, buildMask, fbMask } from '../cube/mask'
 import { appendMove } from '../cube/moves'
 import { KEY_TO_MOVE, MOVE_TO_KEY, isTypingTarget } from '../lib/keys'
+import { useNear } from '../lib/useNear'
 import { useTouch } from '../lib/useTouch'
 import { usePuzzle } from '../lib/usePuzzle'
 import { useSolver } from '../solver/client'
@@ -104,9 +105,9 @@ export function PieceExplorer() {
           <CubeStage scramble="" moves={NO_MOVES} mask={mask} label="Solved First Block" className="h-[22rem]" />
         </div>
         <div className="flex flex-col gap-4 p-5 wide:pl-2">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <BlockMap features={null} only={picked ? [picked] : FB_PIECES.map((p) => p.id)} onPick={setPicked} highlight={picked} width={170} />
-            <p className="text-[0.86rem] leading-snug text-ink-3">
+            <p className="min-w-0 flex-1 basis-44 text-[0.86rem] leading-snug text-ink-3">
               This picture shows the block from the red side. The blue side is at the back, the green side is at the front, and white is on the bottom.
             </p>
           </div>
@@ -117,7 +118,7 @@ export function PieceExplorer() {
                   type="button"
                   aria-pressed={picked === p.id}
                   onClick={() => setPicked(picked === p.id ? null : p.id)}
-                  className={`flex w-full items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-[0.92rem] transition-colors ${
+                  className={`flex w-full flex-wrap items-baseline justify-between gap-x-3 rounded-lg px-3 py-2 text-left text-[0.92rem] transition-colors ${
                     picked === p.id ? 'bg-paper' : 'hover:bg-paper/60'
                   }`}
                 >
@@ -181,9 +182,9 @@ export function TurnExplorer() {
               </button>
             ))}
           </div>
-          <div className="flex items-start gap-5">
+          <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
             <BlockMap features={features} width={150} />
-            <div className="text-[0.92rem] leading-snug">
+            <div className="min-w-0 flex-1 basis-40 text-[0.92rem] leading-snug">
               {move ? (
                 <>
                   <p className="font-semibold">
@@ -243,9 +244,9 @@ export function ShapeGallery() {
               </button>
             ))}
           </div>
-          <div className="flex items-start gap-5">
+          <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
             <BlockMap features={null} only={pieces} width={150} />
-            <p className="text-[0.95rem] leading-snug text-ink-2">{shape.text}</p>
+            <p className="min-w-0 flex-1 basis-40 text-[0.95rem] leading-snug text-ink-2">{shape.text}</p>
           </div>
         </div>
       </div>
@@ -269,9 +270,13 @@ export function NotationPlayground() {
   const touch = useTouch()
   const mask = useMemo(() => buildMask({ rest: 'regular' }), [])
   const shown = useMemo(() => raw.reduce<string[]>(appendMove, []), [raw])
+  const box = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // The page has other lessons too. The keys belong to this cube only while the reader sees it.
+      const at = box.current?.getBoundingClientRect()
+      if (!at || at.bottom < 120 || at.top > window.innerHeight - 120) return
       if (e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target)) return
       if (e.key === 'Backspace') {
         e.preventDefault()
@@ -291,7 +296,7 @@ export function NotationPlayground() {
   }, [])
 
   return (
-    <figure className="my-8 overflow-clip rounded-xl border border-line bg-white">
+    <figure ref={box} className="my-8 overflow-clip rounded-xl border border-line bg-white">
       <div className="demo-grid wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="demo-cube flex flex-col gap-3 p-3">
           <CubeStage scramble="" moves={raw} mask={mask} speed={2.6} onTurn={(move) => setRaw((m) => [...m, move])} wide label="Practice cube" className="wide:h-[23rem]" />
@@ -344,7 +349,18 @@ export function NotationPlayground() {
 /* How far from solved is a random block                               */
 /* ------------------------------------------------------------------ */
 
+/** Counting all positions takes a moment of hard work, so it starts when the reader comes near. */
 export function DepthChart({ block = 'fb' }: { block?: BlockId }) {
+  const [box, near] = useNear<HTMLDivElement>()
+  // The room is kept free, so that the text below does not jump.
+  return (
+    <div ref={box} className="wide-block min-h-[24rem]">
+      {near && <Chart block={block} />}
+    </div>
+  )
+}
+
+function Chart({ block }: { block: BlockId }) {
   const { info, progress } = useSolver(block)
   const [hover, setHover] = useState<number | null>(null)
   if (!info) {

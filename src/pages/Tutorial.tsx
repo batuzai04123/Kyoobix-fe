@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SECTIONS, SHEET, TUTORIAL } from '../app/curriculum'
-import { TrainerLinks } from '../app/Shell'
+import { TrainerLinks } from '../app/TrainerLinks'
 import { AlgDemo } from '../components/AlgDemo'
 import { Alg, Callout } from '../components/Bits'
 import { StepsCube } from '../components/widgets'
@@ -72,10 +72,10 @@ export default function Tutorial() {
         <ol>
           {STEPS.map((s) => (
             <li key={s.key}>
-              <a href={`#step-${s.step}`}>
+              <Link to={`#step-${s.step}`}>
                 {s.title}
                 {s.short !== s.title && ` (${s.short})`}
-              </a>
+              </Link>
               : {s.summary}
             </li>
           ))}
@@ -97,7 +97,7 @@ export default function Tutorial() {
         </ul>
         <p>
           A <Alg>R'</Alg> with a small line means the other direction. A <Alg>R2</Alg> with a 2 means a half turn. You can
-          try every turn on a cube in <Link to="/basics/notation">How to read moves</Link>.
+          try every turn on a cube in <Link to="/basics#notation">How to read moves</Link>.
         </p>
 
         <h2>Scramble your cube like this</h2>
@@ -133,7 +133,7 @@ export default function Tutorial() {
         <p>
           This is a lucky scramble, because one pair was already joined. Most First Blocks need about 8 moves with this
           order, and beginners often need 12 to 15. Every scramble is different, so learn the idea and not these moves. Read{' '}
-          <Link to="/first-block/beginner-route">An easy way to build it</Link> for more examples.
+          <Link to="/first-block#beginner-route">An easy way to build it</Link> for more examples.
         </p>
 
         <StepHeading step={2}>build the Second Block</StepHeading>
@@ -149,7 +149,7 @@ export default function Tutorial() {
         <AlgDemo {...TUTORIAL_SOLVE.sb} block="sb" start="Starts where step 1 ended" />
         <p>
           With these steps, the Second Block needs about 12 moves on average. See more examples in{' '}
-          <Link to="/second-block/route">the Second Block lesson</Link>.
+          <Link to="/second-block#route">the Second Block lesson</Link>.
         </p>
 
         <StepHeading step={3}>solve the top corners (CMLL)</StepHeading>
@@ -222,7 +222,7 @@ export default function Tutorial() {
         <p>
           The arrow is the most important shape in this step. Turn the top until it points to the bad edge at the bottom. If
           that edge is at the front, do <Alg>M' U M'</Alg>. If it is at the back, do <Alg>M U M'</Alg>. If you have other bad
-          edges, first make an arrow. The lesson <Link to="/last-six-edges/orienting">Fix the bad edges</Link> shows how.
+          edges, first make an arrow. The lesson <Link to="/last-six-edges#orienting">Fix the bad edges</Link> shows how.
         </p>
 
         <h2>How to practise</h2>
@@ -251,7 +251,7 @@ export default function Tutorial() {
         <h3>Is Roux hard to learn?</h3>
         <p>
           The first weeks are harder than with other methods, because there is no list of cases for the blocks. After that, it
-          gets easier. Read more in <Link to="/basics/pros-and-cons">Good and bad points</Link>.
+          gets easier. Read more in <Link to="/basics#pros-and-cons">Good and bad points</Link>.
         </p>
         <h3>How many algorithms does the Roux method have?</h3>
         <p>
@@ -261,7 +261,7 @@ export default function Tutorial() {
         <h3>Is Roux faster than CFOP?</h3>
         <p>
           Both can be very fast. Roux needs fewer moves, about 48 for a solve, and CFOP needs about 55 to 60. But most of the
-          fastest cubers use CFOP. <Link to="/basics/roux-vs-cfop">Compare Roux and CFOP</Link>.
+          fastest cubers use CFOP. <Link to="/basics#roux-vs-cfop">Compare Roux and CFOP</Link>.
         </p>
         <h3>Does Roux use OLL and PLL?</h3>
         <p>
@@ -275,7 +275,7 @@ export default function Tutorial() {
         </p>
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link to="/first-block/the-block" className="btn btn-primary">
+        <Link to="/first-block" className="btn btn-primary">
           Start with the First Block
         </Link>
         <Link to="/" className="btn">

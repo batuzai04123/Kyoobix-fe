@@ -9,6 +9,7 @@ interface Server {
   headFor: (path: string) => string
   renderPage: (path: string) => Promise<string>
   sitemap: () => string
+  redirects: () => string
   SHARE_PICTURES: string[]
 }
 
@@ -81,6 +82,7 @@ export function prerender(): Plugin {
           await save(path === '/' ? 'index.html' : `${path.slice(1)}.html`, fill(server.headFor(path), body))
         }
         await save('sitemap.xml', server.sitemap())
+        await save('_redirects', server.redirects())
         this.info?.(`${server.ALL_PATHS.length} pages written as HTML`)
       },
     },

@@ -8,11 +8,16 @@
  * Everyone else is asked first, as usual.
  */
 
-/** Added pages. Each has a store that exists as soon as a version that knows the page has been on. */
+/** Added pages. Each has a store that exists as soon as a version that knows the page has been on. Pages that were added together share one. */
 const NEW_PAGES = {
   '/roux-method-tutorial': 'knows-tutorial',
   '/roux-algorithms': 'knows-algorithms',
   '/rubiks-cube-methods': 'knows-methods',
+  '/basics': 'knows-steps',
+  '/first-block': 'knows-steps',
+  '/second-block': 'knows-steps',
+  '/cmll': 'knows-steps',
+  '/last-six-edges': 'knows-steps',
 }
 
 const openWindows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
@@ -52,7 +57,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const store of Object.values(NEW_PAGES)) await caches.open(store)
+      for (const store of new Set(Object.values(NEW_PAGES))) await caches.open(store)
       if (!broken) return
       await self.clients.claim()
       // Not awaited: a page can only load again once this worker is active.

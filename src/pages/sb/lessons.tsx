@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { LessonPage } from '../../app/Shell'
+import { Lesson, Sub } from '../../app/StepPage'
 import { AlgDemo } from '../../components/AlgDemo'
 import { Alg, Callout, Piece } from '../../components/Bits'
 import { CaseGallery } from '../../components/CaseGallery'
@@ -18,15 +18,15 @@ const BACK_MASK = buildMask({ bright: ['BR', 'DRB'], dim: [...FB_NAMES, ...SB_NA
 
 export function FourTurns() {
   return (
-    <LessonPage
-      path="/second-block/four-turns"
+    <Lesson
+      id="four-turns"
       lead="The Second Block is like the First Block, but on the right side. There is one new rule: you must not break the First Block. So you can use only four kinds of turn."
     >
       <figure className="overflow-hidden rounded-xl border border-line bg-white p-3">
         <CubeStage scramble="" moves={NO_MOVES} mask={STEP_MASKS.sb} home="right" label="Second Block pieces" className="h-[21rem]" />
       </figure>
 
-      <h2>The five pieces</h2>
+      <Sub>The five pieces</Sub>
       <p>
         The block is every orange piece that has no yellow on it. The <strong>orange centre</strong> stays on the right.
         Around it are:
@@ -44,7 +44,7 @@ export function FourTurns() {
         you are working on that side.
       </p>
 
-      <h2>The four turns you can use</h2>
+      <Sub>The four turns you can use</Sub>
       <p>
         If you turn the left, front, back or bottom layer, the First Block moves. So you use only <Alg>U</Alg>,{' '}
         <Alg>R</Alg>, <Alg>M</Alg> and <Alg>r</Alg>. Remember that <Alg>r</Alg> turns the right layer and the middle slice
@@ -54,11 +54,11 @@ export function FourTurns() {
         <table className="w-full border-collapse text-left text-[0.94rem]">
           <thead>
             <tr className="border-b border-line text-ink-3">
-              <th className="px-4 py-2.5 font-medium">Turn</th>
-              <th className="px-4 py-2.5 font-medium">What it does to the Second Block</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">Turn</th>
+              <th className="px-2.5 py-2.5 font-medium sm:px-4">What it does to the Second Block</th>
             </tr>
           </thead>
-          <tbody className="[&_td]:px-4 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
+          <tbody className="[&_td]:px-2.5 [&_td]:py-2.5 sm:[&_td]:px-4 [&_tr]:border-b [&_tr]:border-line [&_tr:last-child]:border-0">
             <tr>
               <td><Alg>U</Alg></td>
               <td>It does not move the block. It moves the pieces on top.</td>
@@ -83,7 +83,7 @@ export function FourTurns() {
         slot.
       </p>
 
-      <h2>Why fewer turns make this easier</h2>
+      <Sub>Why fewer turns make this easier</Sub>
       <p>
         In the First Block you can use every turn, so there are many ways to solve a piece. Here you have only four turns,
         so you see the same situations in every solve. After one or two weeks you will know most of them. Your hands can
@@ -101,7 +101,7 @@ export function FourTurns() {
           the First Block is still there. You do not need to check it while you solve.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -109,11 +109,11 @@ export function FourTurns() {
 
 export function RorWide() {
   return (
-    <LessonPage
-      path="/second-block/r-or-wide"
+    <Lesson
+      id="r-or-wide"
       lead="R and r do the same thing to the block. The difference is that r also turns the middle slice. If you choose the right one, you often save a move when you make a pair."
     >
-      <h2>What the middle slice moves</h2>
+      <Sub>What the middle slice moves</Sub>
       <p>
         The middle slice has four edges: top-front, top-back, bottom-back and bottom-front. It has no corners. So a slice
         turn moves an edge while the corners stay still. This is how you can join an edge to a corner.
@@ -133,7 +133,7 @@ export function RorWide() {
         </li>
       </ul>
 
-      <h2>Ask one question before every R</h2>
+      <Sub>Ask one question before every R</Sub>
       <p>
         You turn the right layer to open a slot or to close it. Before you turn, ask:{' '}
         <strong>do I want the edges in the middle slice to move too?</strong>
@@ -154,7 +154,7 @@ export function RorWide() {
         bottom, so you use <Alg>r</Alg> to bring it up. This saves one move.
       </p>
 
-      <h2>Do not look at the other centres</h2>
+      <Sub>Do not look at the other centres</Sub>
       <p>
         <Alg>M</Alg> and <Alg>r</Alg> also move the yellow, green, white and blue centres. So you may see a white centre in
         front while you build the block. That is normal. Only the orange centre is important here, and it never leaves the
@@ -167,7 +167,7 @@ export function RorWide() {
           the white-red-green corner of your First Block. The colour of the front centre can change.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -175,11 +175,11 @@ export function RorWide() {
 
 export function BottomEdge() {
   return (
-    <LessonPage
-      path="/second-block/bottom-edge"
+    <Lesson
+      id="bottom-edge"
       lead="The white-orange edge can be in 17 wrong positions. You never need more than five moves to solve it. One idea works for all of them, so you do not need to memorise them."
     >
-      <h2>The idea: orange faces right, then R2</h2>
+      <Sub>The idea: orange faces right, then R2</Sub>
       <p>
         Bring the edge to the <strong>top-right, with orange facing right</strong>. Then <Alg>R2</Alg> puts it in place. How
         do you get it there? It depends on where orange faces now.
@@ -211,7 +211,7 @@ export function BottomEdge() {
         </p>
       </Callout>
 
-      <h2>You do not have to solve it immediately</h2>
+      <Sub>You do not have to solve it immediately</Sub>
       <p>
         You can also leave the edge in the front-right or back-right slot, with orange facing right. From there it needs
         only one <Alg>R</Alg> or <Alg>R'</Alg>. If you put the matching pair on top of it, you have a square. The next
@@ -224,7 +224,7 @@ export function BottomEdge() {
           all of them without stopping to think, go to the next lesson.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -232,11 +232,11 @@ export function BottomEdge() {
 
 export function PairsOnTop() {
   return (
-    <LessonPage
-      path="/second-block/pairs"
+    <Lesson
+      id="pairs"
       lead="Every pair goes in with the same three steps: open the slot, move the pair above it, and close the slot. Only the position of the pair is different."
     >
-      <h2>Open, move, close</h2>
+      <Sub>Open, move, close</Sub>
       <p>
         <Alg>R</Alg> brings the front slot to the top. This opens it. <Alg>U</Alg> turns move the pair into the slot. Then{' '}
         <Alg>R'</Alg> brings the slot down again with the pair in it. For the back slot, use <Alg>R'</Alg> to open and{' '}
@@ -260,7 +260,7 @@ export function PairsOnTop() {
       <CaseGallery title="Front pair" cases={demo.FRONT_PAIR_CASES} mask={FRONT_MASK} />
       <CaseGallery title="Back pair" cases={demo.BACK_PAIR_CASES} mask={BACK_MASK} />
 
-      <h2>Sometimes you do not need to join the pair first</h2>
+      <Sub>Sometimes you do not need to join the pair first</Sub>
       <p>
         In some of these cases the two pieces are not joined yet, but the solution still has only three moves. The turn that
         opens the slot also joins the pair. If you join the pair first and then put it in, you need four or five moves. So
@@ -271,7 +271,7 @@ export function PairsOnTop() {
         <li>The corner is at the front-right with orange up, and the edge is at the top-back. <Alg>R</Alg> joins them.</li>
       </ul>
 
-      <h2>When you see a different case</h2>
+      <Sub>When you see a different case</Sub>
       <p>
         One or two moves are often enough to change it into a case on this page. Turn the top layer until the corner is at
         the front-left or the front-right. Then find the edge and use a slice turn to move it. The last front pair has 209
@@ -281,7 +281,7 @@ export function PairsOnTop() {
         You can practise this in <Link to="/second-block/trainer">the trainer</Link>. Choose "Last pair, front" or "Last
         pair, back".
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -289,15 +289,15 @@ export function PairsOnTop() {
 
 export function SbRoute() {
   return (
-    <LessonPage
-      path="/second-block/route"
+    <Lesson
+      id="route"
       lead="First the bottom edge, then one pair, then the other pair. This order works every time, and it needs about 12 moves on average."
     >
-      <h2>The three steps</h2>
+      <Sub>The three steps</Sub>
       <ol>
         <li>
           <strong>The bottom edge.</strong> This usually needs two or three moves. All 17 positions are in{' '}
-          <Link to="/second-block/bottom-edge">this lesson</Link>.
+          <Link to="/second-block#bottom-edge">this lesson</Link>.
         </li>
         <li>
           <strong>The first pair.</strong> Choose the front or the back pair, whichever is easier to join. The other slot is
@@ -312,7 +312,7 @@ export function SbRoute() {
       <AlgDemo {...demo.SB_FRONT_FIRST} block="sb" />
       <AlgDemo {...demo.SB_BACK_FIRST} block="sb" />
 
-      <h2>How many moves does this need?</h2>
+      <Sub>How many moves does this need?</Sub>
       <p>
         We checked this with a computer on many positions. With these steps, the average is 11.7 moves, and the longest
         solution had 17. The shortest possible solutions have 10 moves on average. So this easy way costs less than two
@@ -326,7 +326,7 @@ export function SbRoute() {
           front.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -334,20 +334,20 @@ export function SbRoute() {
 
 export function PairFirst() {
   return (
-    <LessonPage
-      path="/second-block/pair-first"
+    <Lesson
+      id="pair-first"
       lead="You do not always have to solve the bottom edge first. If a pair is almost ready, or the bottom edge is already in a slot on the right, you can start with the pair. This saves two or three moves."
     >
       <AlgDemo {...demo.SB_PAIR_FIRST} block="sb" />
 
-      <h2>Why is this solution short?</h2>
+      <Sub>Why is this solution short?</Sub>
       <p>
         The bottom edge was in the back-right slot, with orange facing right. If you solve it first, you use one move. Then
         you need another move to open the slot for the pair. In this solution, you put the pair on top of the edge, and one
         R puts all three pieces in place.
       </p>
 
-      <h2>When to start with a pair</h2>
+      <Sub>When to start with a pair</Sub>
       <ul>
         <li>
           The white-orange edge is in a slot on the right, with orange facing right. Make the pair for that same slot.
@@ -370,7 +370,7 @@ export function PairFirst() {
         In <Link to="/second-block/trainer">the trainer</Link>, open the solutions after each solve. Look at the first three
         moves of the shortest one. You will often see this idea.
       </p>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -378,11 +378,11 @@ export function PairFirst() {
 
 export function StuckPieces() {
   return (
-    <LessonPage
-      path="/second-block/stuck-pieces"
+    <Lesson
+      id="stuck-pieces"
       lead="Sometimes a piece is in the wrong slot, or it is in the correct slot but flipped or twisted. You have to take it out. You can often join the pair at the same time."
     >
-      <h2>Join the pair while you take the piece out</h2>
+      <Sub>Join the pair while you take the piece out</Sub>
       <p>
         To take a piece out, open the slot, turn the top layer, and close the slot. You can choose how to turn the top
         layer. So use that turn to put the other piece next to the one that comes out. When you close the slot, the pair is
@@ -394,7 +394,7 @@ export function StuckPieces() {
         three moves put the pair in. If you do not join the pair on the way out, you need ten moves or more.
       </p>
 
-      <h2>A piece in the other slot</h2>
+      <Sub>A piece in the other slot</Sub>
       <p>
         While you solve the first pair, both slots are still open. So it is not a problem if a piece of the front pair is in
         the back slot. <Alg>R'</Alg> or <Alg>R2</Alg> brings it up, and the bottom edge moves with it. Look at both slots
@@ -409,7 +409,7 @@ export function StuckPieces() {
           you will need extra moves later.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -417,17 +417,17 @@ export function StuckPieces() {
 
 export function Lookahead() {
   return (
-    <LessonPage
-      path="/second-block/lookahead"
+    <Lesson
+      id="lookahead"
       lead="Looking ahead means finding your next pieces while your hands still turn the current ones. If you turn slowly but never stop, you are often faster than someone who turns fast and stops to search."
     >
-      <h2>Use the last three turns to look</h2>
+      <Sub>Use the last three turns to look</Sub>
       <p>
         You need three turns to put a pair in, and you already know these turns. So you do not have to watch them. When you
         know how the pair goes in, start to look for the next two pieces.
       </p>
 
-      <h2>Where to look</h2>
+      <Sub>Where to look</Sub>
       <p>While you put a pair into the front slot:</p>
       <ul>
         <li>Pieces on the left side of the top move only when you turn U.</li>
@@ -440,7 +440,7 @@ export function Lookahead() {
         at the bottom-back.
       </p>
 
-      <h2>Three exercises</h2>
+      <Sub>Three exercises</Sub>
       <ol>
         <li>
           In the trainer, choose <strong>Last pair, front</strong>. Look until you know the full solution. Then close your
@@ -462,7 +462,7 @@ export function Lookahead() {
           with two stops of one second each, also take four seconds. The first way is easier to improve.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }
 
@@ -470,18 +470,18 @@ export function Lookahead() {
 
 export function FromFirstBlock() {
   return (
-    <LessonPage
-      path="/second-block/from-first-block"
+    <Lesson
+      id="from-first-block"
       lead="Many Roux solvers stop for a long time between the First Block and the Second Block. You can avoid this if you already know where the white-orange edge is when you finish the First Block."
     >
-      <h2>First: know where the bottom edge goes</h2>
+      <Sub>First: know where the bottom edge goes</Sub>
       <p>
         During inspection you plan the First Block. When this is easy for you, also follow one more piece: the white-orange
         edge. Only a few of your turns will move it. When the First Block is done, you already know where the edge is, and you
         can continue without stopping.
       </p>
 
-      <h2>Next: solve it together with the block</h2>
+      <Sub>Next: solve it together with the block</Sub>
       <p>
         Often there is a First Block solution that also solves this edge, or leaves it one turn away. We checked 300 random
         scrambles. The First Block alone needs 6.8 moves on average. The block and the edge together need 7.7. That is only
@@ -489,7 +489,7 @@ export function FromFirstBlock() {
       </p>
       <AlgDemo {...demo.FB_PLUS_EDGE} mask={PLUS_MASK} home="right" showMap={false} />
 
-      <h2>How to find these solutions</h2>
+      <Sub>How to find these solutions</Sub>
       <ul>
         <li>
           <strong>Try r in place of R, or R in place of r.</strong> For the First Block, both often work. For the white-orange
@@ -504,7 +504,7 @@ export function FromFirstBlock() {
         </li>
       </ul>
       <p>
-        You can practise this in the <Link to="/first-block/trainer">First Block trainer</Link>. Choose the goal "Block and
+        You can practise this in the Advanced <Link to="/first-block/trainer">First Block trainer</Link>. Choose the goal "Block and
         next edge". It gives you full scrambles and shows the shortest solutions for both together.
       </p>
 
@@ -514,6 +514,6 @@ export function FromFirstBlock() {
           extra planning takes more time than it saves.
         </p>
       </Callout>
-    </LessonPage>
+    </Lesson>
   )
 }

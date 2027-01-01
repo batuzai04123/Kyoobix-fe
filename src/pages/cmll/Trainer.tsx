@@ -37,6 +37,7 @@ import type { Puzzle } from '../../cube/puzzle'
 import { readProgress } from '../../cube/whole'
 import { addAnswer, caseWeight, pickWeighted, useCaseRecords, useCaseStatus } from '../../lib/cmllProgress'
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
+import { useSimple } from '../../lib/mode'
 import { useStored } from '../../lib/storage'
 import { usePuzzle } from '../../lib/usePuzzle'
 import { useSession } from '../../lib/useSession'
@@ -51,6 +52,9 @@ const DRILLS: { value: Drill; label: string; intro: string }[] = [
   { value: 'case', label: 'Name the case', intro: 'You see the name of the group. Which case is it?' },
   { value: 'solve', label: 'Solve it in one look', intro: 'Solve all four corners with one algorithm.' },
 ]
+
+/** The exercises of the simple trainer: the patterns, and the two looks that need only nine algorithms. */
+const SIMPLE_DRILLS = DRILLS.filter((d) => ['pattern', 'twist', 'place'].includes(d.value))
 
 interface Settings {
   drill: Drill
@@ -99,13 +103,16 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1)
 
 export default function Trainer() {
   const puzzle = usePuzzle()
+  const simple = useSimple()
   const [settings, setSettings] = useStored<Settings>('cmll-trainer', DEFAULTS)
   const [records, setRecords] = useCaseRecords()
   const [status, setStatus] = useCaseStatus()
   const [current, setCurrent] = useState<Case | null>(null)
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [wrongPick, setWrongPick] = useState<string | null>(null)
-  const { drill, pool, groups } = settings
+  const { pool, groups } = settings
+  const drills = simple ? SIMPLE_DRILLS : DRILLS
+  const drill = drills.some((d) => d.value === settings.drill) ? settings.drill : DEFAULTS.drill
   const usesSet = drill === 'case' || drill === 'solve'
 
   const cases = useMemo(() => {
@@ -260,14 +267,14 @@ export default function Trainer() {
       intro={
         <>
           Both blocks are done. Now solve the corners. You will see the cases that you miss more often. If you are new, start with{' '}
-          <InlineLink to="/cmll/reading-the-top">The eight patterns</InlineLink>.
+          <InlineLink to="/cmll#reading-the-top">The eight patterns</InlineLink>.
         </>
       }
       chosen={info.label}
       settings={
         <div className="flex flex-col gap-4">
           <Setting label="Exercise">
-            <Segmented label="Exercise" value={drill} options={DRILLS} onChange={(d) => setSettings({ ...settings, drill: d })} />
+            <Segmented label="Exercise" value={drill} options={drills} onChange={(d) => setSettings({ ...settings, drill: d })} />
           </Setting>
           {usesSet && (
             <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
@@ -324,11 +331,13 @@ export default function Trainer() {
               )
             }
           >
-            <ScrambleHistory
-              scrambles={scrambles}
-              label={(e) => DRILLS.find((d) => d.value === e.kind)?.label ?? ''}
-              onOpen={openSaved}
-            />
+            {!simple && (
+              <ScrambleHistory
+                scrambles={scrambles}
+                label={(e) => DRILLS.find((d) => d.value === e.kind)?.label ?? ''}
+                onOpen={openSaved}
+              />
+            )}
           </ScrambleBar>
           <CubeStage
             scramble={current?.scramble.join(' ') ?? ''}
@@ -348,7 +357,7 @@ export default function Trainer() {
               <Notice tone={answer.right ? 'good' : 'more'}>
                 {answer.right ? 'Correct' : 'Not correct'}. Your time: {seconds(answer.ms)} seconds.
                 {current && ` It was ${drill === 'pattern' || drill === 'twist' ? GROUP_BY_ID[current.kase.group].name : caseTitle(current.kase)}.`}
-                {current?.repeat && ' You answered this one before, so it does not change your record.'}
+                {!simple && current?.repeat && ' You answered this one before, so it does not change your record.'}
               </Notice>
             )}
           </MovesBar>
@@ -459,6 +468,12 @@ export default function Trainer() {
                 ) : (
                   <SolutionList title="Solutions" solutions={solutions} onPlay={(m) => session.play(m, 'start')} />
                 )}
+                {drill === 'twist' && (
+                  <p className="mt-3 text-[0.86rem] text-ink-2">
+                    Hold it like this: {TWIST_ALGS.find((t) => t.group === current.kase.group)?.hold}{' '}
+                    <Alg>{TWIST_ALGS.find((t) => t.group === current.kase.group)?.alg ?? ''}</Alg>
+                  </p>
+                )}
                 {(drill === 'case' || drill === 'solve') && (
                   <div className="mt-4">
                     <Segmented
@@ -477,60 +492,56 @@ export default function Trainer() {
             )}
           </Panel>
 
-          <Panel title="Your record for this exercise">
-            {seen === 0 ? (
-              <p className="text-[0.88rem] text-ink-3">You have not answered any yet.</p>
-            ) : (
-              <>
-                <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
-                  <BigNumber value={`${Math.round((100 * right) / seen)}%`} unit={`correct out of ${seen}`} />
-                  {mean !== null && <BigNumber value={seconds(mean)} unit="seconds on average" />}
-                </div>
-                <details className="mt-3 text-[0.84rem]">
-                  <summary className="cursor-pointer text-ink-3">Show all cases</summary>
-                  <table className="mt-2 w-full text-left">
-                    <thead>
-                      <tr className="text-ink-3">
-                        <th className="py-1 font-medium">Case</th>
-                        <th className="py-1 text-right font-medium">Correct</th>
-                        <th className="py-1 text-right font-medium">Seconds</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {drillRecords
-                        .toSorted(([, a], [, b]) => a.right / a.seen - b.right / b.seen)
-                        .map(([id, r]) => (
-                          <tr key={id} className="border-t border-line">
-                            <td className="py-1">{nameOf(id)}</td>
-                            <td className="py-1 text-right font-mono">
-                              {r.right}/{r.seen}
-                            </td>
-                            <td className="py-1 text-right font-mono">
-                              {r.times.length ? seconds(r.times.reduce((a, b) => a + b, 0) / r.times.length) : ''}
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </details>
-                <button
-                  type="button"
-                  className="mt-3 text-[0.82rem] text-ink-3 underline"
-                  onClick={() =>
-                    setRecords((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !id.startsWith(`${drill}:`))))
-                  }
-                >
-                  Clear this record
-                </button>
-              </>
-            )}
-            {drill === 'twist' && answer && current && (
-              <p className="mt-3 text-[0.86rem] text-ink-2">
-                Hold it like this: {TWIST_ALGS.find((t) => t.group === current.kase.group)?.hold}{' '}
-                <Alg>{TWIST_ALGS.find((t) => t.group === current.kase.group)?.alg ?? ''}</Alg>
-              </p>
-            )}
-          </Panel>
+          {!simple && (
+            <Panel title="Your record for this exercise">
+              {seen === 0 ? (
+                <p className="text-[0.88rem] text-ink-3">You have not answered any yet.</p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+                    <BigNumber value={`${Math.round((100 * right) / seen)}%`} unit={`correct out of ${seen}`} />
+                    {mean !== null && <BigNumber value={seconds(mean)} unit="seconds on average" />}
+                  </div>
+                  <details className="mt-3 text-[0.84rem]">
+                    <summary className="cursor-pointer text-ink-3">Show all cases</summary>
+                    <table className="mt-2 w-full text-left">
+                      <thead>
+                        <tr className="text-ink-3">
+                          <th className="py-1 font-medium">Case</th>
+                          <th className="py-1 text-right font-medium">Correct</th>
+                          <th className="py-1 text-right font-medium">Seconds</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {drillRecords
+                          .toSorted(([, a], [, b]) => a.right / a.seen - b.right / b.seen)
+                          .map(([id, r]) => (
+                            <tr key={id} className="border-t border-line">
+                              <td className="py-1">{nameOf(id)}</td>
+                              <td className="py-1 text-right font-mono">
+                                {r.right}/{r.seen}
+                              </td>
+                              <td className="py-1 text-right font-mono">
+                                {r.times.length ? seconds(r.times.reduce((a, b) => a + b, 0) / r.times.length) : ''}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </details>
+                  <button
+                    type="button"
+                    className="mt-3 text-[0.82rem] text-ink-3 underline"
+                    onClick={() =>
+                      setRecords((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !id.startsWith(`${drill}:`))))
+                    }
+                  >
+                    Clear this record
+                  </button>
+                </>
+              )}
+            </Panel>
+          )}
         </>
       }
     />

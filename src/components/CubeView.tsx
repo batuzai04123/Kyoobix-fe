@@ -10,6 +10,7 @@ import { fadeMask, prefersStill, swingCamera } from '../lib/cubeTransition'
 import { listenForSwipes, type Camera } from '../lib/cubeSwipe'
 import { fixDimWhite } from '../lib/dimWhite'
 import { TurnQueue } from '../lib/turnQueue'
+import { useNear } from '../lib/useNear'
 
 export type CameraSide = 'left' | 'right'
 
@@ -44,12 +45,22 @@ const CAMERA: Record<CameraSide, { latitude: number; longitude: number }> = {
 
 const NO_ARROWS: readonly Travel[] = []
 
+/** A 3D cube. It is made when the reader comes near it: see useNear. */
+export function CubeView({ label = 'Cube', className = '', ...cube }: CubeViewProps) {
+  const [box, near] = useNear<HTMLDivElement>()
+  return (
+    <div ref={box} role="img" aria-label={label} className={className}>
+      {near && <Cube {...cube} />}
+    </div>
+  )
+}
+
 /**
- * A 3D cube. cubing.js owns the canvas; this component only tells it which
+ * cubing.js owns the canvas; this component only tells it which
  * position to show, and turns changes into motion: new moves turn, stickers
  * fade and the camera swings. A new scramble is shown at once.
  */
-export function CubeView({
+function Cube({
   scramble,
   moves,
   mask,
@@ -60,9 +71,7 @@ export function CubeView({
   arrows = NO_ARROWS,
   sudden = false,
   onTurn,
-  label = 'Cube',
-  className,
-}: CubeViewProps) {
+}: Omit<CubeViewProps, 'label' | 'className'>) {
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<TwistyPlayer | null>(null)
   const turns = useRef<TurnQueue | null>(null)
@@ -224,5 +233,5 @@ export function CubeView({
     )
   }, [turnable])
 
-  return <div ref={host} role="img" aria-label={label} className={`${className ?? ''} ${turnable ? 'touch-none select-none' : ''}`} />
+  return <div ref={host} className={`size-full ${turnable ? 'touch-none select-none' : ''}`} />
 }

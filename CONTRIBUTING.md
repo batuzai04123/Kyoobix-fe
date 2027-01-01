@@ -68,10 +68,28 @@ checks that they do what the text says. If you add an example, add it there.
 
 ## Add a lesson
 
-1. Write the page in `src/pages/`, in the folder of its step.
+All lessons of a step are on one long page, such as [/first-block](https://kyoobix.app/first-block).
+
+1. Write the lesson in `src/pages/`, in the file of its step. Use `<Lesson>` around it and `<Sub>` for the smaller
+   headings. The "On this page" list finds these headings by itself.
+2. Add it to its step in `src/app/curriculum.ts`. Use `later: true` if a beginner does not need it yet.
+3. Add it to the list in `src/pages/lessons.ts`. A test tells you if one of the lists is not complete.
+
+To link to a lesson, use the address of the page and the id of the lesson, such as `/first-block#inspection`. Do not
+change the id later, because people save and share these links.
+
+## Add a page
+
+1. Write the page in `src/pages/`.
 2. Add it to `src/app/curriculum.ts`. The menu and the home page use this list.
 3. Add it to the list in `src/App.tsx`.
 4. Write its title and description for search engines in `src/app/seo.ts`. A test tells you if they are missing or too long.
+5. Add it to `NEW_PAGES` in `public/sw-upgrade.js`, so that people with an older saved version can open it too.
+
+## Simple and Advanced
+
+The app starts in Simple mode. It shows only what a beginner needs. If you add a setting to a trainer, show it only in
+Advanced mode, unless nobody can learn the step without it. `useSimple()` in `src/lib/mode.ts` tells you the mode.
 
 [docs/ROADMAP.md](docs/ROADMAP.md) explains how the code is arranged and what is still open.
 
@@ -107,7 +125,7 @@ Bing and some other search engines (not Google) can hear about a new or changed 
 [IndexNow](https://www.indexnow.org). Wait until the change is live, and then name the pages:
 
 ```sh
-npm run indexnow /about /basics/terms
+npm run indexnow /about /basics
 ```
 
 Only send pages whose text is new or different. `npm run indexnow all` sends every page. Use it only after a change to the
