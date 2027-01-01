@@ -35,6 +35,8 @@ export interface CubeStageProps {
   pace?: number
   /** Arrows for pieces that are about to move. */
   arrows?: readonly Travel[]
+  /** Switch to this mask at once, without a fade. */
+  sudden?: boolean
   /** Lets a finger turn the layers. */
   onTurn?: (move: string) => void
   /** Wide turns such as r are useful here. */
@@ -46,7 +48,7 @@ export interface CubeStageProps {
 }
 
 /** The navy mat with a cube on it and the controls for looking at it. */
-export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, onTurn, wide = false, label, tools, className = '' }: CubeStageProps) {
+export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, pace, arrows, sudden, onTurn, wide = false, label, tools, className = '' }: CubeStageProps) {
   const [view, setView] = useViewPrefs(home)
   const shownSide = side ?? view.side
   const touch = useTouch()
@@ -63,6 +65,7 @@ export function CubeStage({ scramble, moves, mask, side, home = 'left', speed, p
           speed={speed}
           pace={pace}
           arrows={arrows}
+          sudden={sudden}
           onTurn={onTurn && ((move) => onTurn(wide && two ? widened(move) : move))}
           label={label}
           className="absolute inset-0"

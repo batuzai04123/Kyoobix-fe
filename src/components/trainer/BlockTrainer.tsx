@@ -4,11 +4,13 @@ import { BLOCK_FAMILIES, SOLVER_MOVES, type BlockSolution } from '../../cube/blo
 import { readFeatures } from '../../cube/features'
 import { easiestToSee, explain, type Travel } from '../../cube/insight'
 import { lookAhead, preparedFirst, saving, type LookAhead } from '../../cube/lookahead'
-import { MASK_LABEL, blockMask, buildMask, FB_NAMES, type MaskMode } from '../../cube/mask'
+import { MASK_LABEL, blockMask, buildMask, FB_NAMES, memoryMask, type MaskMode } from '../../cube/mask'
 import { parseAlg } from '../../cube/moves'
 import { tidy } from '../../cube/readAlg'
 import { byEase, findStarts, type RatedStart } from '../../cube/starts'
 import { fullScrambleFor, randomFullScramble } from '../../cube/scramble'
+import { isTypingTarget } from '../../lib/keys'
+import { EMPTY_MEMORY, MEMORY_GOAL, MEMORY_WINDOW, NEW_TRY, followTry, recordTry, type MemoryRecord } from '../../lib/memoryRecord'
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useStored } from '../../lib/storage'
 import { useGuide } from '../../lib/useGuide'
@@ -34,64 +36,25 @@ import {
   Toggle,
   TrainerPage,
 } from './Layout'
-import { GuidePanel } from './GuidePanel'
+import { GuidePanel, type GuideMode } from './GuidePanel'
+import { DEFAULTS, kindLabel, kindOf, settingsOf, type Settings } from './kinds'
 import { LookBack } from './LookAheadBox'
+import { PlanGuide, type PlanView } from './PlanGuide'
 import { ScrambleHistory } from './ScrambleHistory'
 import { Solutions } from './Solutions'
 import {
   EMPTY_STATS,
   FB_PAD,
   LevelPicker,
+  MemoryPanel,
   MovePad,
   PieceFinder,
   StatsPanel,
   levelKey,
   recordSolve,
-  type Level,
   type PadRow,
   type Stats,
 } from './parts'
-
-interface Settings {
-  level: Level
-  scramble: 'short' | 'full'
-  mask: MaskMode
-  /** Show how many moves remain after every turn. */
-  coach: boolean
-  /** First Block only: stop at the block, or solve the bottom-right edge with it. */
-  goal: 'block' | 'plus'
-}
-
-const DEFAULTS: Settings = { level: 3, scramble: 'short', mask: 'block', coach: true, goal: 'block' }
-
-/** The settings that decide what a scramble is like, as saved with it. */
-const kindOf = (s: Settings, plus: boolean) => (plus ? 'plus' : `${s.level}/${s.scramble}`)
-
-function settingsOf(kind: string): Partial<Settings> {
-  if (kind === 'plus') return { goal: 'plus' }
-  const [level, scramble] = kind.split('/')
-  return {
-    goal: 'block',
-    level: Number(level) || (level as Level),
-    scramble: scramble === 'full' ? 'full' : 'short',
-  }
-}
-
-function kindLabel(kind: string): string {
-  const { goal, level, scramble } = settingsOf(kind)
-  if (goal === 'plus') return 'block and next edge'
-  const what =
-    typeof level === 'number'
-      ? `${level} ${level === 1 ? 'move' : 'moves'}`
-      : level === 'frontPair'
-        ? 'last pair, front'
-        : level === 'backPair'
-          ? 'last pair, back'
-          : level === 'prepare'
-            ? 'prepare the last pair'
-            : 'like a real scramble'
-  return scramble === 'full' ? `${what}, whole cube` : what
-}
 
 interface Case {
   /** Its entry in the saved scrambles. */
@@ -130,15 +93,24 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const [live, setLive] = useState<{ coord: number; distance: number } | null>(null)
   const [hovered, setHovered] = useState<PieceId | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
+  /** This try at the case: whether the pieces were in sight, whether help was used, whether it is in the record. */
+  const [attempt, setAttempt] = useState(NEW_TRY)
+  /** Where the reader is in the planning guide; null when the guide shows a whole solution. */
+  const [plan, setPlan] = useState<PlanView | null>(null)
+  /** How the first try of this case ended. Later tries do not change the record. */
+  const [firstTry, setFirstTry] = useState<{ how: 'solved' | 'missed' | 'helped'; count: number } | null>(null)
   const request = useRef(0)
 
   const { level, scramble: scrambleStyle } = settings
   const plusGoal = block === 'fb' && settings.goal === 'plus'
   const statsKey = plusGoal ? 'plus' : levelKey(level)
+  /** Plan first, then turn without seeing the pieces of the block. */
+  const fromMemory = block === 'fb' && !plusGoal && settings.shown !== 'block'
+  const [memory, setMemory] = useStored<MemoryRecord>(`${block}-memory`, {})
 
   const scrambles = useScrambles(block)
   const { add, last, select, change } = scrambles
-  const kind = kindOf(settings, plusGoal)
+  const kind = kindOf(settings, plusGoal, fromMemory)
 
   const restartRef = useRef<() => void>(() => {})
   const closeGuide = useRef<() => void>(() => {})
@@ -167,6 +139,9 @@ export function BlockTrainer({ block }: { block: BlockId }) {
         setAided(entry.helped ?? false)
         setHint(null)
         setRecorded(false)
+        setAttempt(NEW_TRY)
+        setFirstTry(null)
+        setPlan(null)
         if (distance === 0) return
         const a = await solver.analyze(coord, 1, 16)
         if (id === request.current) setAnalysis(a)
@@ -218,7 +193,12 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     select(entry.id)
     // With other settings the effect above opens it, once they are in place.
     if (entry.kind === kind) void show(entry)
-    else setSettings({ ...settings, ...settingsOf(entry.kind) })
+    else {
+      const saved = settingsOf(entry.kind)
+      // A case from memory does not say what was shown in place of the block: keep what is chosen now.
+      const shown = saved.shown === 'nothing' && settings.shown !== 'block' ? settings.shown : saved.shown
+      setSettings({ ...settings, ...saved, ...(shown ? { shown } : {}) })
+    }
   }
 
   /* ---------------- where the block is right now ---------------- */
@@ -255,16 +235,75 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   }, [coordNow, extraEdge, solver])
   const distanceNow = live && coordNow !== null && live.coord === coordNow * 24 + (extraEdge ?? 0) ? live.distance : null
 
+  const { guide, begin, stop } = useGuide({ puzzle, block, state, moves, finishes: solver.finishes })
+  useEffect(() => {
+    closeGuide.current = stop
+  }, [stop])
+
   /* ---------------- finishing a case ---------------- */
 
   const finished = done && kase !== null && moves.length > 0 && !playing
   if (finished !== locked) setLocked(finished)
+
+  /* ---------------- turning from memory ---------------- */
+
+  const turned = moves.length > 0
+  // A played sequence or an open guide shows the pieces. Back at the scramble, a new try begins.
+  const tried = followTry(attempt, { turned, playing, guided: guide !== null })
+  if (tried !== attempt) setAttempt(tried)
+  /** The pieces are out of sight: from the first turn until the block is done, or until the reader asks for them. */
+  const hiding = fromMemory && turned && !finished && !playing && guide === null && !attempt.seen
+  /** The first try of this case has not ended yet, so it still goes into the record. */
+  const firstOpen = kase !== null && !kase.repeat && firstTry === null
+  const judge = (how: 'solved' | 'missed' | 'helped') => {
+    if (!kase) return
+    setFirstTry({ how, count })
+    setAttempt((a) => ({ ...a, judged: true }))
+    setMemory((prev) => recordTry(prev, statsKey, how === 'solved' ? { how, extra: count - kase.distance } : { how }))
+  }
+  const showPieces = () => {
+    if (!hiding) return
+    setAttempt((a) => ({ ...a, seen: true }))
+    // With help before the first turn, the try was never about memory.
+    if (firstOpen && !aided) judge('missed')
+  }
+  const showPiecesNow = useRef(showPieces)
+  useEffect(() => {
+    showPiecesNow.current = showPieces
+  })
+  useEffect(() => {
+    if (!hiding) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target) || e.key.toLowerCase() !== 'c') return
+      e.preventDefault()
+      showPiecesNow.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [hiding])
+  // A piece that was picked in the list would stay the only one in sight afterwards.
+  if (hiding && hovered) setHovered(null)
+
   if (finished && !recorded) {
     setRecorded(true)
-    if (!kase.repeat) setStats((prev) => recordSolve(prev, statsKey, count - kase.distance, aided))
+    if (fromMemory) {
+      if (firstOpen) judge(aided ? 'helped' : attempt.seen ? 'missed' : 'solved')
+    } else if (!kase.repeat) setStats((prev) => recordSolve(prev, statsKey, count - kase.distance, aided))
   }
+  // The list of earlier scrambles names the kind of case first, so "from memory" is already said there.
+  const firstResult =
+    firstTry &&
+    (firstTry.how === 'missed'
+      ? 'not solved'
+      : `${firstTry.how === 'helped' ? 'solved with help' : 'solved'} in ${firstTry.count}, shortest ${kase?.distance}`)
   const result =
-    recorded && kase && !kase.repeat ? `${aided ? 'solved with help' : 'solved'} in ${count}, shortest ${kase.distance}` : null
+    !kase || kase.repeat
+      ? null
+      : fromMemory
+        ? firstResult
+        : recorded
+          ? `${aided ? 'solved with help' : 'solved'} in ${count}, shortest ${kase.distance}`
+          : null
   const kaseId = kase?.id
   useEffect(() => {
     if (kaseId && result) change(kaseId, { result })
@@ -273,12 +312,15 @@ export function BlockTrainer({ block }: { block: BlockId }) {
 
   const help = () => {
     if (recorded || !kase) return
+    showPieces()
     setAided(true)
+    setAttempt((a) => ({ ...a, helped: true }))
     change(kase.id, { helped: true })
   }
   const playSolution = (solution: readonly string[]) => {
     if (kase && !recorded) change(kase.id, { helped: true })
     setAided(true)
+    setAttempt((a) => ({ ...a, helped: true }))
     session.play(solution, 'start')
   }
   const showHint = async () => {
@@ -296,15 +338,11 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   const guided = block === 'fb' && !plusGoal
   const touch = useTouch()
   const [pairLit, setPairLit] = useState<PieceId[] | null>(null)
-  const { guide, begin, stop } = useGuide({ puzzle, block, state, moves, finishes: solver.finishes })
-  useEffect(() => {
-    closeGuide.current = stop
-  }, [stop])
   // Beside the cube on wide screens, right below it on narrow ones; one of the two is always hidden.
   const guideBeside = useRef<HTMLDivElement>(null)
   const guideBelow = useRef<HTMLDivElement>(null)
 
-  const guideFromHere = async (choosing: boolean) => {
+  const guideFromHere = async (mode: GuideMode) => {
     if (!puzzle || !state || coordNow === null) return
     help()
     setPairLit(null)
@@ -341,12 +379,19 @@ export function BlockTrainer({ block }: { block: BlockId }) {
         : []
     const best = easiestToSee(puzzle, state, [prepared, fitting, routes].find((r) => r.length > 0) ?? [], block)
     const follows = fitting.some((r) => r.join() === best?.join())
-    if (best && id === request.current) begin({ solution: best, start: state, from: moves, starts, follows, choosing })
+    if (!best || id !== request.current) return
+    setPlan(mode === 'plan' ? { stage: 'find', turns: 0, travel: 0 } : null)
+    begin({ solution: best, start: state, from: moves, starts, follows, choosing: mode === 'start' })
+  }
+  const planFromHere = async () => {
+    await guideFromHere('plan')
+    for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
   }
   const explainSolution = (solution: readonly string[]) => {
     if (!puzzle || !kase) return
     help()
     restart()
+    setPlan(null)
     begin({ solution, start: puzzle.blockState(block, kase.scramble), from: [] })
     for (const place of [guideBeside, guideBelow]) place.current?.scrollIntoView({ block: 'nearest' })
   }
@@ -374,26 +419,34 @@ export function BlockTrainer({ block }: { block: BlockId }) {
   }, [puzzle, solver, block, scrambleNow, ownTurns])
   const lookedBack = back && back.turns === ownTurns ? back.look : null
 
+  /** The guide is a plan that the reader makes: answers stay closed until they are asked for. */
+  const planning = plan !== null && guide !== null
+  // Before the first step, the reader looks at single pieces and at pairs.
+  const looking = guide?.choosing || (planning && plan.stage !== 'steps' && guide.made === 0)
+  /** The turns of the step at hand are not shown yet, so nothing on the cube may give them away. */
+  const closed = planning && guide.step >= plan.turns
   // The parts of this step, plus everything built so far: it must stay in sight to be kept together.
   const lit =
     guide?.next && !done
       ? [
-          ...guide.next.pieces,
+          ...(closed ? guide.steps[guide.step].parts.flatMap((p) => p.pieces) : guide.next.pieces),
           ...guide.steps[guide.step].built.flatMap((p) => p.pieces),
         ]
       : null
-  const litKey = (guide?.choosing ? pairLit : lit)?.join() ?? ''
-  const arrows = guide?.next && !guide.choosing && !playing && !hovered ? guide.next.arrows : NO_ARROWS
+  const litKey = (looking ? pairLit : lit)?.join() ?? ''
+  const arrows = guide?.next && !looking && !closed && !playing && !hovered ? guide.next.arrows : NO_ARROWS
 
   const mask = useMemo(
     () =>
-      litKey && !hovered
-        ? // The rest of the block stays in sight, darker, so that nothing seems to be missing.
-          blockMask(block, 'block', [...litKey.split(','), def.side])
-        : plusGoal && !hovered && settings.mask === 'block'
-        ? PLUS_MASK
-        : blockMask(block, settings.mask, hovered ? [hovered, def.side] : undefined),
-    [settings.mask, hovered, block, def.side, plusGoal, litKey],
+      hiding
+        ? memoryMask(settings.shown === 'next')
+        : litKey && !hovered
+          ? // The rest of the block stays in sight, darker, so that nothing seems to be missing.
+            blockMask(block, 'block', [...litKey.split(','), def.side])
+          : plusGoal && !hovered && settings.mask === 'block'
+            ? PLUS_MASK
+            : blockMask(block, settings.mask, hovered ? [hovered, def.side] : undefined),
+    [hiding, settings.shown, settings.mask, hovered, block, def.side, plusGoal, litKey],
   )
 
   if (error) {
@@ -405,7 +458,29 @@ export function BlockTrainer({ block }: { block: BlockId }) {
     )
   }
 
-  const guidePanel = guided ? (
+  const guidePanel = !guided ? null : plan && guide && puzzle && state ? (
+    <PlanGuide
+      puzzle={puzzle}
+      block={block}
+      state={state}
+      guide={guide}
+      plan={plan}
+      onPlan={setPlan}
+      onLight={setPairLit}
+      shortest={distanceNow}
+      ready={coordNow !== null && !done}
+      busy={playing}
+      memory={fromMemory}
+      onPlay={(m) => session.play(m)}
+      onBack={session.goTo}
+      onAgain={() => void guideFromHere('plan')}
+      onClose={() => {
+        setPairLit(null)
+        setPlan(null)
+        stop()
+      }}
+    />
+  ) : (
     <GuidePanel
       block={block}
       state={state}
@@ -414,13 +489,26 @@ export function BlockTrainer({ block }: { block: BlockId }) {
       shortest={distanceNow}
       ready={coordNow !== null && !done}
       busy={playing}
-      onBegin={(choosing) => void guideFromHere(choosing)}
+      onBegin={(mode) => void guideFromHere(mode)}
       onPlay={(m) => session.play(m)}
       onBack={session.goTo}
     />
-  ) : null
+  )
 
   const target = plusGoal ? 'Block and edge' : 'Block'
+  const maxDepth = info?.maxDepth ?? (block === 'fb' ? 9 : 14)
+  const inMoves = `in ${count} ${count === 1 ? 'move' : 'moves'}`
+  const toGo = distanceNow === null ? '' : ` It needs ${distanceNow} more ${distanceNow === 1 ? 'move' : 'moves'}.`
+  // Help counts for the try it was used in. After it, the same case can be solved without help, but not for the record.
+  const withHelp = attempt.helped
+  const helpedBefore = ' You used help for this case before, so it does not count for your record.'
+  const recordNote = fromMemory
+    ? kase?.repeat || !attempt.judged
+      ? ' You tried this one before, so it does not change your record.'
+      : !withHelp && firstTry?.how === 'helped' && helpedBefore
+    : kase?.repeat
+      ? ' You solved this one before, so it does not change your record.'
+      : !withHelp && aided && helpedBefore
   return (
     <TrainerPage
       color={COLOR[block]}
@@ -453,9 +541,17 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               <LevelPicker
                 block={block}
                 level={level}
-                maxDepth={info?.maxDepth ?? (block === 'fb' ? 9 : 14)}
+                maxDepth={maxDepth}
                 histogram={info?.histogram ?? null}
                 onChange={(l) => setSettings({ ...settings, level: l })}
+                // The drill explains itself; every other level gets the goal of this way of practising.
+                note={
+                  fromMemory && level !== 'prepare'
+                    ? `Plan all the moves before you turn. Goal: solve ${MEMORY_GOAL} of your last ${MEMORY_WINDOW} cases from memory.${
+                        typeof level === 'number' && level < maxDepth ? ' Then go up one level.' : ''
+                      }`
+                    : undefined
+                }
               />
             </Setting>
           )}
@@ -494,6 +590,32 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 options={(Object.keys(MASK_LABEL) as MaskMode[]).map((m) => ({ value: m, label: MASK_LABEL[m] }))}
               />
             </Setting>
+            {block === 'fb' && !plusGoal && (
+              <Setting label="While you turn, show">
+                <Segmented
+                  label="What you see while you turn"
+                  value={settings.shown}
+                  onChange={(v) => setSettings({ ...settings, shown: v })}
+                  options={[
+                    { value: 'block', label: 'The block' },
+                    { value: 'nothing', label: 'Nothing' },
+                    { value: 'next', label: 'Second Block' },
+                  ]}
+                />
+                <p className="mt-2 max-w-[24rem] text-[0.86rem] text-ink-2">
+                  {settings.shown === 'next' ? (
+                    'Plan all your moves first. With your first turn, only the Second Block pieces keep their colours. Your hands solve the First Block from memory, and your eyes look for the next pieces. This works best with Whole cube scrambles.'
+                  ) : settings.shown === 'nothing' ? (
+                    'Plan all your moves first. With your first turn, the pieces turn grey. Then solve the block from memory. When your hands know the First Block, your eyes are free to look for the Second Block.'
+                  ) : (
+                    <>
+                      To practise from memory, choose <strong>Nothing</strong>. You plan all your moves first, and the pieces turn
+                      grey with your first turn.
+                    </>
+                  )}
+                </p>
+              </Setting>
+            )}
           </div>
         </div>
       }
@@ -519,6 +641,7 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             speed={3.2}
             pace={session.pace}
             arrows={arrows}
+            sudden={hiding}
             onTurn={session.turn}
             wide
             label="Scrambled cube"
@@ -526,14 +649,51 @@ export function BlockTrainer({ block }: { block: BlockId }) {
           />
           <MovesBar session={session} onNew={() => void newCase()} ready={ready}>
             <SwipeHelp wide />
+            {fromMemory && kase && !finished && !playing && guide === null && (
+              <>
+                {!turned ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-[0.9rem] text-ink-2">
+                      Plan all your moves now. The First Block pieces turn grey when you make the first turn.
+                    </p>
+                    <button type="button" className="btn btn-quiet" disabled={coordNow === null} onClick={() => void planFromHere()}>
+                      Help me plan
+                    </button>
+                  </div>
+                ) : hiding ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-[0.9rem] text-ink-2">
+                      {settings.shown === 'next'
+                        ? 'Solve the First Block from memory, and look for the Second Block pieces.'
+                        : 'The pieces are hidden. Solve the block from memory.'}
+                    </p>
+                    <button type="button" className="btn btn-quiet" onClick={showPieces}>
+                      Show the pieces <Key>C</Key>
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <Notice tone="more">
+                      The block is not done yet.{toGo} Press Undo to go back one turn at a time, or finish the block now that you
+                      can see it.
+                    </Notice>
+                    <button type="button" className="btn btn-quiet mt-2" onClick={() => session.play(moves, 'start')}>
+                      Watch my turns again
+                    </button>
+                  </>
+                )}
+              </>
+            )}
             {finished && kase && (
-              <Notice tone={aided ? 'plain' : count <= kase.distance ? 'good' : 'more'}>
-                {aided
-                  ? `${target} solved with help in ${count} moves. Press Start over and try it again without help.`
-                  : count <= kase.distance
-                    ? `Solved in ${count} moves. That is the fewest possible.`
-                    : `Solved in ${count} moves. The shortest solution has ${kase.distance}.`}
-                {kase.repeat && ' You solved this one before, so it does not change your record.'}
+              <Notice tone={withHelp ? 'plain' : (fromMemory ? !attempt.seen : count <= kase.distance) ? 'good' : 'more'}>
+                {withHelp
+                  ? `${target} solved with help ${inMoves}. Press Start over and ${fromMemory ? 'do it again from memory' : 'try it again without help'}.`
+                  : fromMemory && attempt.seen
+                    ? `Solved ${inMoves}, but you looked at the pieces. Press Start over and try it again from memory.`
+                    : `${fromMemory ? 'Solved from memory' : 'Solved'} ${inMoves}. ${
+                        count <= kase.distance ? 'That is the fewest possible.' : `The shortest solution has ${kase.distance}.`
+                      }`}
+                {recordNote}
               </Notice>
             )}
             {lookedBack && <LookBack look={lookedBack} moves={parseAlg(ownTurns)} onShow={explainSolution} />}
@@ -571,7 +731,11 @@ export function BlockTrainer({ block }: { block: BlockId }) {
               </Toggle>
             }
           >
-            {settings.coach ? (
+            {hiding ? (
+              <p className="text-[0.88rem] text-ink-3">
+                Your progress is hidden while you solve from memory. You will see it again when the block is done.
+              </p>
+            ) : settings.coach ? (
               <>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                   <BlockMap block={block} features={features} highlight={hovered} onPick={setHovered} width={176} />
@@ -633,7 +797,8 @@ export function BlockTrainer({ block }: { block: BlockId }) {
                 From here, you can start with <Alg>{hint.move}</Alg>
               </p>
             )}
-            {aided && !recorded && (
+            {/* A first try from memory that ended with a look at the pieces is in the record already, as not solved. */}
+            {aided && !recorded && !(fromMemory && firstTry !== null) && (
               <p className="mt-2 text-[0.8rem] text-ink-3">You used help, so this one does not count for your record.</p>
             )}
             {revealed && analysis && puzzle && kase && (
@@ -660,13 +825,24 @@ export function BlockTrainer({ block }: { block: BlockId }) {
             )}
           </Panel>
 
-          <Panel title="Your record at this level">
-            <StatsPanel
-              level={statsKey}
-              stats={stats}
-              onReset={() => setStats((prev) => ({ ...prev, [statsKey]: EMPTY_STATS }))}
-            />
-          </Panel>
+          {fromMemory ? (
+            <Panel title="Your record from memory at this level">
+              <MemoryPanel
+                level={statsKey}
+                record={memory}
+                harder={typeof level === 'number' && level < maxDepth}
+                onReset={() => setMemory((prev) => ({ ...prev, [statsKey]: EMPTY_MEMORY }))}
+              />
+            </Panel>
+          ) : (
+            <Panel title="Your record at this level">
+              <StatsPanel
+                level={statsKey}
+                stats={stats}
+                onReset={() => setStats((prev) => ({ ...prev, [statsKey]: EMPTY_STATS }))}
+              />
+            </Panel>
+          )}
         </>
       }
     />

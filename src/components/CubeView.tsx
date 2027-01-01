@@ -29,6 +29,8 @@ export interface CubeViewProps {
   pace?: number
   /** Arrows for pieces that are about to move. */
   arrows?: readonly Travel[]
+  /** Switch to this mask at once, without a fade: for pieces that must not be seen any longer. */
+  sudden?: boolean
   /** Called when a finger swipes over a layer. Without it, a swipe only turns the camera. */
   onTurn?: (move: string) => void
   label?: string
@@ -56,6 +58,7 @@ export function CubeView({
   speed = 1.6,
   pace,
   arrows = NO_ARROWS,
+  sudden = false,
   onTurn,
   label = 'Cube',
   className,
@@ -74,7 +77,7 @@ export function CubeView({
   const shown = useRef<{ scramble: string; moves: readonly string[] } | null>(null)
   /** True while the effects run that show a new scramble. */
   const newScramble = useRef(true)
-  const timing = useRef({ pace, speed })
+  const timing = useRef({ pace, speed, sudden })
   // Masks are often rebuilt on every render; only a different look counts.
   const maskKey = useMemo(() => JSON.stringify(mask), [mask])
   const look = useMemo(() => JSON.parse(maskKey) as PieceMask, [maskKey])
@@ -120,8 +123,8 @@ export function CubeView({
   }, [])
 
   useEffect(() => {
-    timing.current = { pace, speed }
-  }, [pace, speed])
+    timing.current = { pace, speed, sudden }
+  }, [pace, speed, sudden])
 
   useEffect(() => {
     const queue = turns.current
@@ -153,7 +156,8 @@ export function CubeView({
     }
     const changed = looks.current.mask !== null && looks.current.mask !== look && !newScramble.current
     looks.current.mask = look
-    const stop = changed && puzzle.current && !prefersStill() ? fadeMask(puzzle.current, look, timing.current.pace ?? LOOK_MS, settle) : null
+    const fade = changed && !timing.current.sudden && puzzle.current && !prefersStill()
+    const stop = fade ? fadeMask(puzzle.current, look, timing.current.pace ?? LOOK_MS, settle) : null
     if (!stop) settle()
     return stop ?? undefined
   }, [look])

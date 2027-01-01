@@ -58,6 +58,13 @@ Six reading pages.
   After a solve that was longer than needed, it shows the join where another first turn would have saved the most.
 - "Prepare the last pair": positions where one turn before the square is the shortest way.
 - "Show the next move" for a single hint.
+- "Help me plan": a guide for planning during inspection. It asks one question at a time (find the pieces, choose a
+  pair, find the turns of a step, follow the pieces that wait) and keeps each answer closed until it is asked for. At the
+  end the cube goes back to the scramble, and the block is turned without the guide.
+- From memory: plan the block first, then turn it without seeing its pieces. They turn grey with the first turn and
+  come back when the block is done, or on request. Meanwhile the cube shows nothing, or only the Second Block pieces,
+  which is where the eyes go in a real solve. Only the first try of a case counts. It has its own record per level, with
+  a goal of 8 of the last 10 cases.
 - Solutions: every shortest one, the ones a move longer, and the step-by-step route from the lessons, each cut into
   explained chunks and playable on the cube.
 - The last 100 scrambles are kept in the browser, here and in every other trainer. A refresh brings the current one back,
@@ -139,7 +146,8 @@ Ideas that were listed from the start and are still open.
 
 - Timing in the block and last-six-edges trainers, alongside move counts.
 - Export and import of progress.
-- A "hide the cube after inspection" mode for blind planning.
+- For blocks from memory: a fifteen-second limit for looking, and the same practice for the block with the next edge and
+  for the Second Block.
 - Tune the comfort score against real solves.
 
 **Engineering**

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BLOCKS, FACING, locatePiece, positionWords, type BlockId, type BlockState, type PieceId } from '../../cube/block'
 import type { MoveStr } from '../../cube/moves'
 import type { RatedStart } from '../../cube/starts'
@@ -6,6 +6,9 @@ import type { Guide } from '../../lib/useGuide'
 import { Alg, Piece } from '../Bits'
 import { Panel } from './Layout'
 import { LookAheadBox } from './LookAheadBox'
+
+/** The whole solution, only the pair to start with, or a plan that the reader makes with some help. */
+export type GuideMode = 'solution' | 'start' | 'plan'
 
 /**
  * One solution, all of it in sight: every step with its moves and what they
@@ -34,8 +37,8 @@ export function GuidePanel({
   ready: boolean
   /** Turns are being played. */
   busy: boolean
-  /** Start from the position on the cube; true to show only where to start. */
-  onBegin: (choosing: boolean) => void
+  /** Start from the position on the cube. */
+  onBegin: (mode: GuideMode) => void
   onPlay: (moves: MoveStr[]) => void
   /** Put the cube back to these turns. */
   onBack: (moves: MoveStr[]) => void
@@ -44,13 +47,17 @@ export function GuidePanel({
     return (
       <Panel title="Need help?">
         <p className="text-[0.92rem] text-ink-2">
-          See a full solution, with every step explained. Or see only which pair to start with, and find the rest yourself.
+          See a full solution, with every step explained. Or plan the block yourself, with a guide that asks one question at a
+          time. Or see only which pair to start with.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={() => onBegin(false)} disabled={!ready || busy}>
+          <button type="button" className="btn btn-primary" onClick={() => onBegin('solution')} disabled={!ready || busy}>
             Show me the solution
           </button>
-          <button type="button" className="btn btn-quiet" onClick={() => onBegin(true)} disabled={!ready || busy}>
+          <button type="button" className="btn btn-quiet" onClick={() => onBegin('plan')} disabled={!ready || busy}>
+            Help me plan
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => onBegin('start')} disabled={!ready || busy}>
             Where do I start?
           </button>
         </div>
@@ -71,7 +78,7 @@ export function GuidePanel({
         <p className="text-[0.92rem] text-ink-2">
           Your last turn is not part of this solution. That is okay. Press Undo to go back, or get a new solution from here.
         </p>
-        <button type="button" className="btn btn-primary mt-3" onClick={() => onBegin(false)} disabled={!ready || busy}>
+        <button type="button" className="btn btn-primary mt-3" onClick={() => onBegin('solution')} disabled={!ready || busy}>
           New solution from here
         </button>
       </Panel>
@@ -87,11 +94,20 @@ export function GuidePanel({
           starts={starts}
           onLight={onLight}
           shortest={shortest}
-          onDone={() => {
-            onLight(null)
-            guide.choose(false)
-          }}
-        />
+        >
+          <div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                onLight(null)
+                guide.choose(false)
+              }}
+            >
+              Show me the solution
+            </button>
+          </div>
+        </ChooseStart>
       </Panel>
     )
   }
@@ -220,22 +236,27 @@ function reason([best, ...others]: readonly RatedStart[]): string {
 }
 
 /** The first decision of a block: which two pieces to join first. */
-function ChooseStart({
+export function ChooseStart({
   block,
   state,
   starts,
   onLight,
   shortest,
-  onDone,
+  quiz = false,
+  children,
 }: {
   block: BlockId
   state: BlockState
   starts: readonly RatedStart[]
   onLight: (pieces: PieceId[] | null) => void
   shortest: number | null
-  onDone: () => void
+  /** Keep the numbers back until the reader asks for them. */
+  quiz?: boolean
+  /** The buttons that lead on from here. */
+  children: ReactNode
 }) {
   const [picked, setPicked] = useState<string | null>(null)
+  const [counted, setCounted] = useState(!quiz)
   const [best] = starts
   const shorter = starts.filter((s) => s.total < best.total).sort((a, b) => a.total - b.total)[0]
   const where = (id: PieceId) => {
@@ -263,7 +284,7 @@ function ChooseStart({
             >
               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-semibold first-letter:uppercase">{s.name}</span>
-                <span className={s.turns === best.turns ? 'font-semibold' : 'text-ink-2'}>{turnsText(s.turns)}</span>
+                {counted && <span className={s.turns === best.turns ? 'font-semibold' : 'text-ink-2'}>{turnsText(s.turns)}</span>}
               </span>
               {picked === s.name && (
                 <span className="mt-2 flex flex-col gap-1.5">
@@ -273,7 +294,9 @@ function ChooseStart({
                       <span className="block text-[0.84rem] text-ink-3">{where(id)}</span>
                     </span>
                   ))}
-                  <span className="text-[0.84rem] text-ink-2">If you start here, the whole block needs {s.total} moves.</span>
+                  {counted && (
+                    <span className="text-[0.84rem] text-ink-2">If you start here, the whole block needs {s.total} moves.</span>
+                  )}
                 </span>
               )}
             </button>
@@ -281,18 +304,26 @@ function ChooseStart({
         ))}
       </ul>
       <p className="-mt-2 text-[0.8rem] text-ink-3">Press a pair to see only its two pieces on the cube.</p>
-      <p>
-        {reason(starts)}
-      </p>
-      <p className="text-ink-2">
-        This way, the whole block needs {best.total} moves.
-        {shortest !== null &&
-          (best.total === shortest
-            ? ' That is the fewest possible.'
-            : ` The shortest solution has ${shortest}, but it is usually harder to find.${
-                shorter ? ` For example, starting with the ${shorter.name} needs ${shorter.total}.` : ''
-              }`)}
-      </p>
+      {counted ? (
+        <>
+          <p>{reason(starts)}</p>
+          <p className="text-ink-2">
+            This way, the whole block needs {best.total} moves.
+            {shortest !== null &&
+              (best.total === shortest
+                ? ' That is the fewest possible.'
+                : ` The shortest solution has ${shortest}, but it is usually harder to find.${
+                    shorter ? ` For example, starting with the ${shorter.name} needs ${shorter.total}.` : ''
+                  }`)}
+          </p>
+        </>
+      ) : (
+        <div>
+          <button type="button" className="btn btn-quiet" onClick={() => setCounted(true)}>
+            Show the number of turns
+          </button>
+        </div>
+      )}
       <details>
         <summary className="cursor-pointer font-medium">How do I count the turns?</summary>
         <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-ink-2">
@@ -306,11 +337,7 @@ function ChooseStart({
           <li>If you still cannot join them, look at the next pair.</li>
         </ol>
       </details>
-      <div>
-        <button type="button" className="btn btn-primary" onClick={onDone}>
-          Show me the solution
-        </button>
-      </div>
+      {children}
     </div>
   )
 }

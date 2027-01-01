@@ -658,12 +658,23 @@ export function Inspection() {
       <h2>Use the trainer to practise planning</h2>
       <ul>
         <li>
+          Press <strong>Help me plan</strong>. The trainer then asks you one question at a time: find the pieces, choose a
+          pair, find the turns, and follow the other pieces. You can check every answer. At the end, the cube goes back to
+          the scramble, and you make the turns from memory.
+        </li>
+        <li>
           If you cannot find a solution, press <strong>Where do I start?</strong> for a small hint, or{' '}
           <strong>Show me the solution</strong> to see every step with an explanation. To understand one of the listed solutions, press <strong>Explain this solution</strong>.
         </li>
         <li>
           Turn off <strong>Show my progress</strong>. Plan your whole solution, and then turn without stopping. At the end
           you can compare your number of moves with the shortest solution.
+        </li>
+        <li>
+          Set <strong>While you turn, show</strong> to <strong>Nothing</strong>. The five pieces turn grey when you make
+          the first turn, so you must know your whole plan before you start. When your hands can solve the First Block
+          from memory, your eyes are free to look for the Second Block. Start with level 3, and go up one level when
+          you solve 8 of your last 10 cases.
         </li>
         <li>
           When the grey cube is easy for you, use <strong>Whole cube</strong> scrambles with <strong>All colours</strong>.
