@@ -1,6 +1,7 @@
 import { BLOCKS, FACING, locatePiece, type BlockId, positionWords, type PieceId, type BlockState } from '../../cube/block'
 import { joinedGroups, type BlockFeatures } from '../../cube/features'
 import { MOVE_TO_KEY } from '../../lib/keys'
+import { EMPTY_MEMORY, MEMORY_GOAL, MEMORY_WINDOW, summarize, type MemoryRecord } from '../../lib/memoryRecord'
 import { Piece } from '../Bits'
 
 /* ------------------------------------------------------------------ */
@@ -159,12 +160,15 @@ export function LevelPicker({
   maxDepth,
   histogram,
   onChange,
+  note,
 }: {
   block?: BlockId
   level: Level
   maxDepth: number
   histogram: number[] | null
   onChange: (l: Level) => void
+  /** Said in place of the level's own note. */
+  note?: string
 }) {
   const total = histogram?.reduce((a, b) => a + b, 0) ?? 0
   const share = (d: number) => {
@@ -214,8 +218,8 @@ export function LevelPicker({
         ))}
       </div>
       <p className="mt-2 text-[0.86rem] text-ink-2">
-        {LEVEL_NOTE[block][levelKey(level)] ?? 'Harder than most. Plan the first pair. Then look for the next pair while you turn.'}
-        {typeof level === 'number' && histogram && <span className="text-ink-3"> ({share(level)}.)</span>}
+        {note ?? LEVEL_NOTE[block][levelKey(level)] ?? 'Harder than most. Plan the first pair. Then look for the next pair while you turn.'}
+        {note === undefined && typeof level === 'number' && histogram && <span className="text-ink-3"> ({share(level)}.)</span>}
       </p>
     </div>
   )
@@ -312,6 +316,73 @@ export function StatsPanel({
           </button>
         </>
       )}
+    </div>
+  )
+}
+
+/** How the last blocks from memory went, for one kind of case. Only the first try of a case is in it. */
+export function MemoryPanel({
+  level,
+  record,
+  onReset,
+  harder,
+}: {
+  level: string
+  record: MemoryRecord
+  onReset: () => void
+  /** There is a harder level to go on to. */
+  harder: boolean
+}) {
+  const s = record[level] ?? EMPTY_MEMORY
+  const { tries, solved, extra, reached } = summarize(s)
+  if (tries.length === 0) {
+    return (
+      <p className="text-[0.88rem] text-ink-3">
+        Try a case from memory, without help, to start this record. Only your first try of each case counts.
+      </p>
+    )
+  }
+  return (
+    <div>
+      <div className="flex items-end gap-[3px]" aria-hidden>
+        {tries.map((x, i) =>
+          x === null ? (
+            <span key={i} title="Not solved" className="size-2.5 rounded-[2px] border-[1.5px] border-ink-3" />
+          ) : (
+            <span
+              key={i}
+              title={x <= 0 ? 'Solved in the fewest moves' : `Solved, ${x} more than the shortest`}
+              className={`w-2.5 rounded-[2px] ${x <= 0 ? 'bg-st-green' : 'bg-st-orange'}`}
+              style={{ height: 10 + Math.min(4, Math.max(0, x)) * 7 }}
+            />
+          ),
+        )}
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.86rem]">
+        <div>
+          <dt className="text-ink-3">Solved from memory</dt>
+          <dd className="text-[1.25rem] font-semibold">
+            {solved} of {tries.length}
+            <span className={`ml-2 text-[0.8rem] font-medium ${reached ? 'text-st-green' : 'text-ink-3'}`}>
+              goal {MEMORY_GOAL} of {MEMORY_WINDOW}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-ink-3">Extra moves, average</dt>
+          <dd className="text-[1.25rem] font-semibold">{extra === null ? '–' : `+${extra.toFixed(1)}`}</dd>
+        </div>
+      </dl>
+      {reached && (
+        <p className="mt-2 text-[0.86rem] font-medium">You reached the goal for this level.{harder && ' Try the next level.'}</p>
+      )}
+      <p className="mt-2 text-[0.8rem] text-ink-3">
+        Your last {tries.length} {tries.length === 1 ? 'case' : 'cases'} at this level, first try only. An empty box is a block
+        that was not solved. Total: {s.solved} solved from memory, {s.missed} not solved, {s.aided} with help.
+      </p>
+      <button type="button" className="tap mt-2 text-[0.8rem] text-ink-3 underline underline-offset-2" onClick={onReset}>
+        Clear this level's record
+      </button>
     </div>
   )
 }

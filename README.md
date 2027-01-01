@@ -58,7 +58,8 @@ a glossary, and notation with a cube that responds to buttons and keys.
 **The block trainers** let you choose how many moves from solved the block should be, or take cases the way real
 scrambles fall. They show what is built and exactly how many moves remain after every turn, give single hints, and list
 every shortest solution next to the step-by-step route from the lessons. The Second Block has drills for the last pair,
-and the First Block can be planned together with the next edge.
+and the First Block can be planned together with the next edge. The First Block can also be planned first and then
+turned from memory: its pieces turn grey with the first turn, and the cube can show the Second Block pieces instead.
 
 **The corner trainer** has five drills, from naming the yellow pattern to solving any of the 42 cases in one look. It
 times you and brings back what you miss.
@@ -102,7 +103,7 @@ To test this, use `npm run build` and `npm run preview`: the offline part is not
 | l / l' | V / R | z / z' | P / Q |
 
 In every trainer: Backspace undoes, Esc starts over, Space gives a new case. In the timer, Space starts, splits and
-stops.
+stops. In the First Block trainer, C shows the pieces again while they are hidden.
 
 ## How it works
 

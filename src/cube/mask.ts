@@ -112,3 +112,13 @@ export function fbMask(mode: MaskMode, focus?: readonly string[]): PieceMask {
   if (mode === 'dim') return buildMask({ bright: FB_NAMES, rest: 'dim' })
   return buildMask({ bright: FB_NAMES, dim: ALL_CENTERS.filter((c) => c !== 'L'), rest: 'ignored' })
 }
+
+/**
+ * The cube while the First Block is turned from memory. Its five pieces are
+ * grey like everything else. The red centre stays, because it shows how the
+ * cube is held. With `next`, the Second Block keeps its colours: in a real
+ * solve the eyes look for those pieces while the hands turn.
+ */
+export function memoryMask(next: boolean): PieceMask {
+  return buildMask({ bright: next ? ['L', ...SB_NAMES] : ['L'], dim: ALL_CENTERS, rest: 'ignored' })
+}

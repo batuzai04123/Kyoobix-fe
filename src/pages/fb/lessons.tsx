@@ -666,6 +666,12 @@ export function Inspection() {
           you can compare your number of moves with the shortest solution.
         </li>
         <li>
+          Set <strong>While you turn, show</strong> to <strong>Nothing</strong>. The five pieces turn grey when you make
+          the first turn, so you must know your whole plan before you start. When your hands can solve the First Block
+          from memory, your eyes are free to look for the Second Block. Start with level 3, and go up one level when
+          you solve 8 of your last 10 cases.
+        </li>
+        <li>
           When the grey cube is easy for you, use <strong>Whole cube</strong> scrambles with <strong>All colours</strong>.
           This is closer to a real cube.
         </li>
