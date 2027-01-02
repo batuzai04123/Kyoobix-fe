@@ -69,15 +69,18 @@ export function buildMask(spec: MaskSpec): PieceMask {
 }
 
 /** Only the yellow side of the top corners: for seeing how they are twisted. */
-export const TWIST_MASK: PieceMask = (() => {
-  const mask = buildMask({ dim: [...FB_NAMES, ...SB_NAMES, 'U'], rest: 'ignored' })
+function twistMask(bright: readonly string[] = []): PieceMask {
+  const mask = buildMask({ bright, dim: [...FB_NAMES, ...SB_NAMES, 'U'], rest: 'ignored' })
   for (const name of CMLL_NAMES) {
     // The first sticker of a corner is its yellow or white one.
     const piece = mask.orbits.CORNERS.pieces[CORNER_PIECE.get(key(name)) as number]
     piece.facelets = piece.facelets.map((f, i) => (i === 0 ? 'regular' : f))
   }
   return mask
-})()
+}
+export const TWIST_MASK = twistMask()
+/** The same while the last pair is still to do. The pair keeps its colours. */
+export const LAST_PAIR_MASKS = { front: twistMask(['FR', 'DRF']), back: twistMask(['BR', 'DRB']) }
 
 export type MaskMode = 'block' | 'dim' | 'full'
 
