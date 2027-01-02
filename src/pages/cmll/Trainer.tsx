@@ -3,7 +3,6 @@ import { Alg, Segmented } from '../../components/Bits'
 import { CaseDiagram, CornerDiagram } from '../../components/CornerDiagram'
 import { CubeStage } from '../../components/CubeStage'
 import {
-  BigNumber,
   InlineLink,
   MovesBar,
   Notice,
@@ -39,10 +38,12 @@ import { addAnswer, caseWeight, pickWeighted, useCaseRecords, useCaseStatus } fr
 import { useScrambles, type SavedScramble } from '../../lib/scrambles'
 import { useSimple } from '../../lib/mode'
 import { useStored } from '../../lib/storage'
+import { PairTrainer, type PairChoice } from './PairTrainer'
+import { RecordPanel, seconds } from './Record'
 import { usePuzzle } from '../../lib/usePuzzle'
 import { useSession } from '../../lib/useSession'
 
-type Drill = 'pattern' | 'case' | 'solve' | 'twist' | 'place'
+type Drill = 'pattern' | 'case' | 'solve' | 'twist' | 'place' | 'pair'
 type Pool = 'groups' | 'learning'
 
 const DRILLS: { value: Drill; label: string; intro: string }[] = [
@@ -51,6 +52,7 @@ const DRILLS: { value: Drill; label: string; intro: string }[] = [
   { value: 'place', label: 'Two looks: place', intro: 'Yellow is already on top. Put the corners in the correct places.' },
   { value: 'case', label: 'Name the case', intro: 'You see the name of the group. Which case is it?' },
   { value: 'solve', label: 'Solve it in one look', intro: 'Solve all four corners with one algorithm.' },
+  { value: 'pair', label: 'Two corners, last pair', intro: 'Two corners tell you how to put the last pair in.' },
 ]
 
 /** The exercises of the simple trainer: the patterns, and the two looks that need only nine algorithms. */
@@ -60,8 +62,10 @@ interface Settings {
   drill: Drill
   pool: Pool
   groups: CmllGroupId[]
+  /** For the last pair exercise. */
+  pair: PairChoice
 }
-const DEFAULTS: Settings = { drill: 'pattern', pool: 'groups', groups: ['s', 'as', 'l', 'u', 't', 'pi', 'h'] }
+const DEFAULTS: Settings = { drill: 'pattern', pool: 'groups', groups: ['s', 'as', 'l', 'u', 't', 'pi', 'h'], pair: 'front' }
 
 const PAD: PadRow[] = [
   { label: 'Used in most algorithms', families: ['R', 'r', 'U', 'F'] },
@@ -99,12 +103,26 @@ function solutionsFor(puzzle: Puzzle, drill: Drill, c: Case): string[][] {
   return c.kase.algs.map((a) => algFor(puzzle, corners, a)).filter((m) => m !== null)
 }
 
-const seconds = (ms: number) => (ms / 1000).toFixed(1)
-
 export default function Trainer() {
-  const puzzle = usePuzzle()
   const simple = useSimple()
   const [settings, setSettings] = useStored<Settings>('cmll-trainer', DEFAULTS)
+  const setDrill = (drill: Drill) => setSettings({ ...settings, drill })
+  if (simple || settings.drill !== 'pair') return <CaseTrainer settings={settings} setSettings={setSettings} />
+  return (
+    <PairTrainer
+      exercise={<Segmented label="Exercise" value="pair" options={DRILLS} onChange={setDrill} />}
+      chosen={DRILLS.find((d) => d.value === 'pair')!.label}
+      pair={settings.pair}
+      onPair={(pair) => setSettings({ ...settings, pair })}
+      labelOf={(kind) => DRILLS.find((d) => d.value === kind)?.label ?? ''}
+      onOther={(kind) => setDrill(kind as Drill)}
+    />
+  )
+}
+
+function CaseTrainer({ settings, setSettings }: { settings: Settings; setSettings: (s: Settings) => void }) {
+  const puzzle = usePuzzle()
+  const simple = useSimple()
   const [records, setRecords] = useCaseRecords()
   const [status, setStatus] = useCaseStatus()
   const [current, setCurrent] = useState<Case | null>(null)
@@ -249,15 +267,7 @@ export default function Trainer() {
   /** The other two exercises are only about looking. */
   const turning = drill !== 'pattern' && drill !== 'case'
   const info = DRILLS.find((d) => d.value === drill)!
-  const drillRecords = Object.entries(records).filter(([id]) => id.startsWith(`${drill}:`))
-  const seen = drillRecords.reduce((n, [, r]) => n + r.seen, 0)
-  const right = drillRecords.reduce((n, [, r]) => n + r.right, 0)
-  const times = drillRecords.flatMap(([, r]) => r.times)
-  const mean = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null
-  const nameOf = (id: string) => {
-    const key = id.slice(drill.length + 1)
-    return CASE_BY_ID[key] ? caseTitle(CASE_BY_ID[key]) : GROUP_BY_ID[key as CmllGroupId]?.name
-  }
+  const nameOf = (key: string) => (CASE_BY_ID[key] ? caseTitle(CASE_BY_ID[key]) : GROUP_BY_ID[key as CmllGroupId]?.name)
 
   return (
     <TrainerPage
@@ -493,54 +503,7 @@ export default function Trainer() {
           </Panel>
 
           {!simple && (
-            <Panel title="Your record for this exercise">
-              {seen === 0 ? (
-                <p className="text-[0.88rem] text-ink-3">You have not answered any yet.</p>
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
-                    <BigNumber value={`${Math.round((100 * right) / seen)}%`} unit={`correct out of ${seen}`} />
-                    {mean !== null && <BigNumber value={seconds(mean)} unit="seconds on average" />}
-                  </div>
-                  <details className="mt-3 text-[0.84rem]">
-                    <summary className="cursor-pointer text-ink-3">Show all cases</summary>
-                    <table className="mt-2 w-full text-left">
-                      <thead>
-                        <tr className="text-ink-3">
-                          <th className="py-1 font-medium">Case</th>
-                          <th className="py-1 text-right font-medium">Correct</th>
-                          <th className="py-1 text-right font-medium">Seconds</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {drillRecords
-                          .toSorted(([, a], [, b]) => a.right / a.seen - b.right / b.seen)
-                          .map(([id, r]) => (
-                            <tr key={id} className="border-t border-line">
-                              <td className="py-1">{nameOf(id)}</td>
-                              <td className="py-1 text-right font-mono">
-                                {r.right}/{r.seen}
-                              </td>
-                              <td className="py-1 text-right font-mono">
-                                {r.times.length ? seconds(r.times.reduce((a, b) => a + b, 0) / r.times.length) : ''}
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </details>
-                  <button
-                    type="button"
-                    className="mt-3 text-[0.82rem] text-ink-3 underline"
-                    onClick={() =>
-                      setRecords((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !id.startsWith(`${drill}:`))))
-                    }
-                  >
-                    Clear this record
-                  </button>
-                </>
-              )}
-            </Panel>
+            <RecordPanel drill={drill} nameOf={nameOf} />
           )}
         </>
       }

@@ -68,7 +68,8 @@ turned from memory: its pieces turn grey with the first turn, and the cube can s
 "Help me plan" teaches the planning itself. It asks one question at a time, and every answer can be checked.
 
 **The corner trainer** has five drills, from naming the yellow pattern to solving any of the 42 cases in one look. It
-times you and brings back what you miss.
+times you and brings back what you miss. A sixth drill, only in Advanced mode, is for the two-corner rule: two corners
+show how to put the last pair of the Second Block in, so that the top corners are always an O, L or Pi case.
 
 **The last-six-edges trainer** drills each of the three parts alone or together, and can light up the edges that are
 the wrong way round.
@@ -139,6 +140,8 @@ Made by Nat M. The app shows these credits on its **About and credits** page (`s
   by distance from solved, block-only scrambles, ranking solutions by ease of turning, and the keyboard layout.
 - [cubing.js](https://github.com/cubing/cubing.js) for the cube itself.
 - [SpeedCubeDB](https://speedcubedb.com/a/3x3/CMLL) for the corner cases: names, viewing angles and sequences.
+- James Straughan's [CMLL prediction](https://sites.google.com/site/athefre/roux/cmll-prediction), for the idea behind the
+  two-corner rule in `src/content/lastPair.ts`.
 
 ## Stack
 

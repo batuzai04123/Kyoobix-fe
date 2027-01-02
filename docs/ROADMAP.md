@@ -112,7 +112,8 @@ and keeping them.
 
 **Tools:** a list of all 42 cases with up to three sequences each and a mark for not started, learning or known; a
 trainer with five drills (name the pattern, twist, place, name the case, solve in one look). It times recognition and
-brings missed cases back more often.
+brings missed cases back more often. Advanced mode has a sixth drill, the two-corner rule for the last pair of the Second
+Block (`src/content/lastPair.ts`).
 
 **Different from the plan:** the eight separate lessons, one per group, became one case list with advice per group.
 Missed cases return more often within a session, but there is no schedule spread over days.

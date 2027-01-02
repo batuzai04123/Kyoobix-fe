@@ -75,6 +75,12 @@ export default function About() {
           <strong>SpeedCubeDB</strong> has a <Out href="https://speedcubedb.com/a/3x3/CMLL">list of CMLL cases</Out>. The case
           names, the viewing angles and the algorithms in our CMLL pages come from there.
         </li>
+        <li>
+          <strong>James Straughan</strong> wrote about{' '}
+          <Out href="https://sites.google.com/site/athefre/roux/cmll-prediction">CMLL prediction</Out>: how to follow the top
+          corners while the last pair goes in. This gave us the idea for the exercise "Two corners, last pair" in the corner
+          trainer.
+        </li>
       </ul>
 
       <h2>Software</h2>
