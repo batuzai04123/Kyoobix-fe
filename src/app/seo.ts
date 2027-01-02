@@ -17,7 +17,7 @@ interface Words {
 const HOME: Words = {
   title: `${NAME}: Learn the Roux Method | Free Roux Trainer`,
   description:
-    'Kyoobix is a free course for the Roux method on the Rubik’s Cube. 37 short lessons, a 3D cube you can turn, and trainers for FB, SB, CMLL and LSE.',
+    'Kyoobix is a free course for the Roux method on the Rubik’s Cube. 38 short lessons, a 3D cube you can turn, and trainers for FB, SB, CMLL and LSE.',
 }
 
 export const PAGE_WORDS: Record<string, Words> = {

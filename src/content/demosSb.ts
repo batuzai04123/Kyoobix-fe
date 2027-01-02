@@ -159,3 +159,18 @@ export const STUCK_CASES: GalleryCase[] = [
     note: 'This is the same idea as the first case, but for the back pair.',
   },
 ]
+
+export const TWO_CORNERS: DemoDef = {
+  title: 'Example: from the last pair to solved corners',
+  scramble: "R U2 R' U' R U R' U'",
+  steps: [
+    {
+      alg: "F' r' F' r F",
+      note: "The front pair is joined and ready. The top corner at the front-right has yellow on top. You do not see yellow on the corner below it, so it is on the bottom. Top and bottom: this is the third way. After these turns, the Second Block is finished, and the corners are a Pi case.",
+    },
+    {
+      alg: "U2 R' U' R' F R F' R U' R' U2 R",
+      note: "One algorithm solves the Pi case. With the normal way, R U' R', the corners would be an H case.",
+    },
+  ],
+}

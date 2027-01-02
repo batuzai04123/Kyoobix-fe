@@ -4,8 +4,12 @@ import { BLOCKS, FIRST_BLOCK, SECOND_BLOCK, locatePiece, type PieceId } from '..
 import { readFeatures } from '../cube/features'
 import { parseAlg } from '../cube/moves'
 import { loadPuzzle, type Puzzle } from '../cube/puzzle'
+import { topCorners } from '../cube/cmll'
+import { readProgress } from '../cube/whole'
 import type { DemoDef } from './demos'
+import { recognise } from './cmll'
 import * as d from './demosSb'
+import { readSeen, wayFor, LAST_PAIRS } from './lastPair'
 
 let puzzle: Puzzle
 beforeAll(async () => {
@@ -124,5 +128,19 @@ describe('second block demos', () => {
     expect(at(d.STUCK_CASES, 2, 'BR')).toBe('BR/B')
     expect(features(gallerySetup(d.STUCK_CASES[0]), ['R', "U'", "R'"]).chunks.frontPair).toBe('joined')
     expect(features(gallerySetup(d.STUCK_CASES[1]), ['r', 'U', "R'"]).chunks.frontPair).toBe('joined')
+  })
+})
+
+describe('the two-corner example', () => {
+  it('is a top and bottom case that ends with solved corners, and the normal way would leave H', () => {
+    const { scramble, steps } = d.TWO_CORNERS
+    const [way, corners] = steps.map((s) => parseAlg(s.alg))
+    const seen = readSeen(puzzle.cube(scramble), 'front')
+    expect(seen).toEqual(['U', 'D'])
+    expect(LAST_PAIRS.front.ways[wayFor('front', seen)].alg).toBe(steps[0].alg)
+    const groupAfter = (moves: string[]) => recognise(puzzle, topCorners(puzzle.cube(scramble, moves))!)?.group
+    expect(groupAfter(way)).toBe('pi')
+    expect(groupAfter(parseAlg(LAST_PAIRS.front.ways[0].alg))).toBe('h')
+    expect(readProgress(puzzle.cube(scramble, [...way, ...corners]), puzzle.frames)).toMatchObject({ fb: true, sb: true, corners: true })
   })
 })
