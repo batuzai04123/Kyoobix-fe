@@ -271,7 +271,7 @@ export default function Tutorial() {
 
         <h2>Learn each step in detail</h2>
         <p>
-          This page shows the whole method. The free course has 37 short lessons that explain every part with more examples.
+          This page shows the whole method. The free course has 38 short lessons that explain every part with more examples.
         </p>
       </div>
       <div className="mt-6 flex flex-wrap gap-3">

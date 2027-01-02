@@ -38,9 +38,9 @@ describe('words for search engines', () => {
   })
 
   it('sends the old address of every lesson to its place, and never away from a page that exists', () => {
-    expect(Object.keys(MOVED)).toHaveLength(37)
+    expect(Object.keys(MOVED)).toHaveLength(38)
     expect(redirects()).toContain('/first-block/inspection /first-block#inspection 301\n')
-    expect(redirects().trim().split('\n')).toHaveLength(37)
+    expect(redirects().trim().split('\n')).toHaveLength(38)
     for (const [from, to] of Object.entries(MOVED)) {
       expect(ALL_PATHS, from).not.toContain(from)
       expect(ALL_PATHS, to).toContain(to.split('#')[0])

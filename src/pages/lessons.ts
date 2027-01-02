@@ -32,6 +32,7 @@ export const LESSONS: Record<string, ComponentType> = {
   'pair-first': sb.PairFirst,
   lookahead: sb.Lookahead,
   'from-first-block': sb.FromFirstBlock,
+  'two-corner-rule': sb.TwoCornerRule,
 
   'the-step': cmll.TheStep,
   'reading-the-top': cmll.ReadingTheTop,

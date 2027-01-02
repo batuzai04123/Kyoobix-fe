@@ -108,6 +108,7 @@ export const SECTIONS: Section[] = [
       { id: 'pair-first', title: 'Start with a pair', later: true },
       { id: 'lookahead', title: 'Find the next pair early', later: true },
       { id: 'from-first-block', title: 'From the First Block to the Second', later: true },
+      { id: 'two-corner-rule', title: 'Fewer CMLL cases: the two-corner rule', later: true },
     ],
     pause: {
       title: 'New to Roux? You can stop here for now',

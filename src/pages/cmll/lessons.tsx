@@ -436,6 +436,10 @@ export function Memory() {
         When you know all the cases of a group, start to use it in your solves. For the other groups, keep using two looks. So
         you can always finish the cube.
       </p>
+      <p>
+        You do not have to learn all 42. With <Link to="/second-block#two-corner-rule">the two-corner rule</Link>, the corners
+        are always an O, L or Pi case. So you can learn L and Pi first, and leave out the other groups.
+      </p>
 
       <Sub>How to learn a new algorithm</Sub>
       <ol>

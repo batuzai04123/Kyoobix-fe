@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom'
+import { NeedsAdvanced } from '../../app/ModeSwitch'
 import { Lesson, Sub } from '../../app/StepPage'
 import { AlgDemo } from '../../components/AlgDemo'
 import { Alg, Callout, Piece } from '../../components/Bits'
 import { CaseGallery } from '../../components/CaseGallery'
 import { CubeStage } from '../../components/CubeStage'
+import { PairRule } from '../../components/PairRule'
 import { DepthChart } from '../../components/widgets'
 import * as demo from '../../content/demosSb'
-import { FB_NAMES, SB_NAMES, STEP_MASKS, buildMask } from '../../cube/mask'
+import { LAST_PAIRS, type PairId } from '../../content/lastPair'
+import { FB_NAMES, LAST_PAIR_MASKS, SB_NAMES, STEP_MASKS, buildMask } from '../../cube/mask'
 
 const NO_MOVES: readonly string[] = []
 const DR_MASK = buildMask({ bright: ['DR'], dim: [...FB_NAMES, 'R'], rest: 'ignored' })
@@ -514,6 +517,106 @@ export function FromFirstBlock() {
           extra planning takes more time than it saves.
         </p>
       </Callout>
+    </Lesson>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+
+const ruleMask = (stepsDone: number) => (stepsDone === 0 ? LAST_PAIR_MASKS.front : STEP_MASKS.cmll)
+
+function RuleFigure({ pair }: { pair: PairId }) {
+  return (
+    <figure className="rounded-xl border border-line bg-white p-4">
+      <figcaption className="mb-3 font-semibold">{LAST_PAIRS[pair].name}</figcaption>
+      <PairRule pair={pair} />
+    </figure>
+  )
+}
+
+export function TwoCornerRule() {
+  return (
+    <Lesson
+      id="two-corner-rule"
+      lead="There is more than one way to put the last pair in. Look at two corners before you choose. Then the next step, CMLL, is always an O, L or Pi case. So you need 14 corner algorithms, not 42."
+    >
+      <Sub>Is this for you?</Sub>
+      <p>
+        Use this rule when you know the <Link to="/cmll/cases">O, L and Pi cases</Link>, but not all the others. Do you know only
+        the nine algorithms of the two-look method? Then learn L and Pi first. Do you know all 42 cases? Then you do not need this
+        rule.
+      </p>
+
+      <Sub>The front pair</Sub>
+      <p>
+        Finish the back square first. Join the front pair, and bring it to the front-left, with orange in front. Now look at the
+        top corner at the front-right, and at the corner below it. <strong>Where is yellow on these two corners?</strong> Find your
+        picture. It shows how to put the pair in.
+      </p>
+      <RuleFigure pair="front" />
+      <p>
+        The words below each picture say where yellow is: first on the top corner, then on the lower corner. {LAST_PAIRS.front.hidden}
+      </p>
+
+      <AlgDemo {...demo.TWO_CORNERS} block="sb" maskAt={ruleMask} showMap={false} />
+
+      <Sub>The back pair</Sub>
+      <p>
+        Did you finish the front square first? Then the back pair is the last one. Join it, and bring it to the back-left, with blue
+        on top. Now look at the two top corners at the front: first the left one, then the right one.
+      </p>
+      <RuleFigure pair="back" />
+      <p>{LAST_PAIRS.back.hidden}</p>
+
+      <Sub>When orange is on top</Sub>
+      <p>
+        A pair can also be joined at the right side, with orange on top. The pictures do not fit then. First turn the pair over, and
+        then look at the two corners:
+      </p>
+      <ul>
+        <li>
+          front pair: <Alg>{LAST_PAIRS.front.over}</Alg>
+        </li>
+        <li>
+          back pair: <Alg>{LAST_PAIRS.back.over}</Alg>
+        </li>
+      </ul>
+      <p>This needs three more turns. So join the pair with orange on the side when you can choose.</p>
+
+      <Sub>Why does it work?</Sub>
+      <p>
+        In every O, L and Pi case, the top corners fit together in the same way. Take two corners that are diagonal to each other.
+        Either both have yellow on top, or they are twisted in opposite directions. In the other five groups, this is not true. Each
+        of the three ways twists the corners differently, and the two corners tell you which way makes them fit.
+      </p>
+
+      <Sub>How many moves does it save?</Sub>
+      <p>
+        We tested it with a computer on 8,000 scrambles. You need 18 algorithms: 14 for the corners, and 4 new ways for the last
+        pair. Somebody who knows the same 14, but uses two looks for the other cases, needs about four more moves in each solve.
+        Somebody who knows all 42 cases needs about one move less than you.
+      </p>
+      <p>
+        The computer always joins the pair first. People do not always do that, so you may save less. And looking at the two corners
+        also takes time. So practise until you see the picture quickly.
+      </p>
+
+      <Sub>How to practise it</Sub>
+      <NeedsAdvanced />
+      <Callout tone="tip">
+        <p>
+          Practise in the <Link to="/cmll/trainer">Corner trainer</Link>. Choose the exercise "Two corners, last pair". Start with the
+          front pair only, because it has just two new ways.
+        </p>
+      </Callout>
+
+      <p>
+        The idea to use the last pair for this comes from James Straughan. Read more on his page about{' '}
+        <a href="https://sites.google.com/site/athefre/roux/cmll-prediction" target="_blank" rel="noreferrer">
+          CMLL prediction
+        </a>
+        .
+      </p>
     </Lesson>
   )
 }

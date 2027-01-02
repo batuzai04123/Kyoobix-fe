@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Alg, Moves, STICKER_HEX, Segmented } from '../../components/Bits'
+import { Alg, Moves, Segmented } from '../../components/Bits'
 import { CubeStage } from '../../components/CubeStage'
-import { IsoCube } from '../../components/IsoCube'
+import { PairRule } from '../../components/PairRule'
 import {
   InlineLink,
   MovesBar,
@@ -29,7 +29,6 @@ import {
   type Seen,
 } from '../../content/lastPair'
 import { topCorners } from '../../cube/cmll'
-import type { Sticker } from '../../cube/isoView'
 import { LAST_PAIR_MASKS } from '../../cube/mask'
 import { parseAlg } from '../../cube/moves'
 import type { Puzzle } from '../../cube/puzzle'
@@ -54,23 +53,6 @@ const PICTURES = PAIR_IDS.flatMap((pair) =>
 const nameOf = (key: string) => {
   const p = PICTURES.find((x) => x.key === key)
   return p && `${LAST_PAIRS[p.pair].name}: ${seenWords(p.seen)}`
-}
-
-/** Where the joined pair is in the pictures, and the two corners to look at. */
-const DRAWN: Record<PairId, { pair: string[]; colors: Partial<Record<Sticker['side'], string>>; corners: string[] }> = {
-  front: { pair: ['UFL', 'UF'], colors: { U: STICKER_HEX.green, F: STICKER_HEX.orange }, corners: ['UFR', 'DFR'] },
-  back: { pair: ['UBL', 'UB'], colors: { U: STICKER_HEX.blue }, corners: ['UFL', 'UFR'] },
-}
-
-/** The joined pair and the two corners. Their stickers are light, and yellow where yellow can be seen. */
-function SeenPicture({ pair, seen }: { pair: PairId; seen: Seen }) {
-  const { pair: joined, colors, corners } = DRAWN[pair]
-  const color = ({ side, piece }: Sticker) => {
-    if (joined.includes(piece)) return colors[side] ?? null
-    const k = corners.indexOf(piece)
-    return k < 0 ? null : seen[k] === side ? STICKER_HEX.yellow : '#e3e7ee'
-  }
-  return <IsoCube color={color} label={`Yellow: ${seenWords(seen)}`} className="h-20 w-full" />
 }
 
 interface Case {
@@ -230,8 +212,8 @@ export function PairTrainer({
       intro={
         <>
           Only the last pair of the Second Block is missing. Put it in the right way, and the top corners are always an O, L or Pi
-          case. So you need 14 corner algorithms, not 42. Do you know only nine? Then first learn L and Pi in{' '}
-          <InlineLink to="/cmll/cases">All 42 cases</InlineLink>.
+          case. So you need 14 corner algorithms, not 42. Is this new for you? Read{' '}
+          <InlineLink to="/second-block#two-corner-rule">the two-corner rule</InlineLink> first.
         </>
       }
       chosen={chosen}
@@ -338,27 +320,9 @@ export function PairTrainer({
                 <p className="text-[0.9rem] text-ink-2">
                   The two corners are light in the pictures. Find your picture. {rule.hidden}
                 </p>
-                <ul className="mt-3 flex flex-col gap-4">
-                  {rule.ways.map((way) => (
-                    <li key={way.alg} className="border-t border-line pt-3">
-                      <Alg>{way.alg}</Alg>
-                      <div className="mt-2 grid grid-cols-3 gap-2">
-                        {way.seen.map((seen) => {
-                          const here = answer && current && seenKey(seen) === seenKey(current.seen)
-                          return (
-                            <figure
-                              key={seenKey(seen)}
-                              className={`rounded-lg border-[1.5px] py-1.5 text-center ${here ? 'border-st-green bg-st-green/15' : 'border-transparent'}`}
-                            >
-                              <SeenPicture pair={pair} seen={seen} />
-                              <figcaption className="mt-1 text-[0.8rem] text-ink-2">{seenWords(seen)}</figcaption>
-                            </figure>
-                          )
-                        })}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-3">
+                  <PairRule pair={pair} here={answer && current ? current.seen : undefined} />
+                </div>
                 <p className="mt-4 border-t border-line pt-3 text-[0.86rem] text-ink-2">
                   {rule.other} First do <Alg>{rule.over}</Alg>. Now it is joined like here, and you can use the rule.
                 </p>
